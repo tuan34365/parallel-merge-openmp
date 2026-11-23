@@ -1,0 +1,19 @@
+# Chương trình đã build
+bin/
+*.exe
+*.o
+
+# Dữ liệu lớn: không commit, sinh lại bằng script với seed cố định
+data/large/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor / hệ điều hành
+.vscode/
+.idea/
+Thumbs.db
+~$*.docx
+~$*.pptx

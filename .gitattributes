@@ -1,0 +1,6 @@
+# Script bash phải giữ xuống dòng kiểu LF, nếu không Git Bash báo lỗi $'\r': command not found
+*.sh text eol=lf
+*.py text eol=lf
+*.cpp text
+*.hpp text
+*.md text
