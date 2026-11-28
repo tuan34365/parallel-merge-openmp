@@ -43,10 +43,13 @@ double dot_par_partial(const double* x, const double* y, std::size_t n, int p, b
         const std::size_t end = n * static_cast<std::size_t>(t + 1) / nt;
 
         // Cố ý cộng thẳng vào bộ nhớ dùng chung (không dùng biến cục bộ) để thấy rõ false sharing.
-        // Vì acc và x, y cùng kiểu double nên compiler không được giữ *acc trong thanh ghi,
-        // mỗi vòng lặp đều phải ghi ra bộ nhớ.
-        double* acc = padded ? &pad[t].v : &plain[t];
-        for (std::size_t i = begin; i < end; ++i) *acc += x[i] * y[i];
+        // BẮT BUỘC có volatile: không có nó, g++ -O2 biết acc trỏ vào vùng nhớ vừa cấp phát bằng
+        // new (không thể trùng x, y), nên giữ tổng trong thanh ghi và chỉ ghi ra bộ nhớ MỘT lần ở
+        // cuối -> không còn false sharing để đo (đã kiểm tra mã máy ngày 28/11).
+        // volatile buộc mỗi vòng lặp đọc và ghi *acc ra bộ nhớ. Cả hai bản (padded / không padded)
+        // đều dùng volatile nên so sánh vẫn công bằng: chênh lệch còn lại chỉ do false sharing.
+        volatile double* acc = padded ? &pad[t].v : &plain[t];
+        for (std::size_t i = begin; i < end; ++i) *acc = *acc + x[i] * y[i];
     }
 
     double sum = 0.0;
