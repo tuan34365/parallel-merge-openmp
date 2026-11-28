@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Phạm Minh Tuấn | 20237400 | tuan34365 | Trưởng nhóm; hạ tầng repo (`common.hpp`, `build.sh`); bài chung tích vô hướng; README; ghép báo cáo, slide |
 | 2 | | | | Thuật toán merge (tuần tự, v1, Merge Path) và merge sort; kiểm thử tính đúng |
-| 3 | | | | Sinh dữ liệu; benchmark; thống kê và biểu đồ; chương thực nghiệm |
+| 3 | Khoa Đăng Trọng | 20237394 | KhoDanTro | Sinh dữ liệu; benchmark; thống kê và biểu đồ; chương thực nghiệm |
 
 ## Chi tiết
 
@@ -15,3 +15,6 @@
 ### Người 2
 
 ### Người 3
+- Sinh dữ liệu (datagen): PR #1
+- Chương trình benchmark: PR #2
+- Script chạy đo, thống kê, vẽ hình: PR #3
