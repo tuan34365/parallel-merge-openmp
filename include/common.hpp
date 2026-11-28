@@ -2,8 +2,7 @@
 // Chủ sở hữu: Người 1. Muốn đổi cột CSV phải báo cả nhóm (xem mục 7.4 file phân công).
 #pragma once
 
-#include <omp.h>
-
+#include <chrono>
 #include <cstddef>
 #include <ctime>
 #include <fstream>
@@ -12,8 +11,14 @@
 #include <vector>
 
 // ---------------------------------------------------------------- Đo giờ
-// omp_get_wtime() trả về giây (kiểu double), độ phân giải cỡ micro-giây.
-inline double now_ms() { return omp_get_wtime() * 1000.0; }
+// Dùng std::chrono::steady_clock: đồng hồ đơn điệu (không nhảy khi chỉnh giờ hệ thống),
+// độ phân giải dưới 1 micro-giây trên cả Windows (MinGW) lẫn Linux/WSL.
+// KHÔNG dùng omp_get_wtime(): trên MinGW nó gọi _ftime64, độ phân giải chỉ 1 ms
+// (omp_get_wtick() = 0.001), nên các đoạn ngắn như t_partition sẽ đo ra 0.
+inline double now_ms() {
+    using namespace std::chrono;
+    return duration<double, std::milli>(steady_clock::now().time_since_epoch()).count();
+}
 
 class Timer {
 public:
