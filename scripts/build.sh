@@ -32,7 +32,8 @@ build() {
     $CXX $CXXFLAGS "$@" -o "bin/$name" $LDFLAGS
 }
 
-build test_dot   tests/test_dot.cpp src/dot/dot.cpp
+build test_dot     tests/test_dot.cpp src/dot/dot.cpp
+build test_datagen tests/test_datagen.cpp src/datagen/datagen.cpp
 build test_merge tests/test_merge.cpp src/merge/merge_seq.cpp src/merge/merge_par_naive.cpp \
                  src/merge/merge_path.cpp src/merge/mergesort.cpp src/datagen/datagen.cpp
 build bench      bench/bench_main.cpp src/dot/dot.cpp src/merge/merge_seq.cpp \
