@@ -100,6 +100,32 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: tự chạy lại mọi lệnh kiểm tra trên bản đã commit (kết quả ghi ở mục 3, 4).
 - Commit/issue liên quan: 81add0e, PR #1, #2, #3
 
+### 9
+- Thời gian: 23/11/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: (a) giải thích từng dòng `src/dot/dot.cpp` bằng ví dụ số để tự học; (b) soạn nháp Chương 1, mục 1.1–1.4 (bài toán, PCAM, mã giả, cài đặt).
+- Prompt hoặc tóm tắt prompt: "Giải thích dot.cpp từng dòng bằng ví dụ số cụ thể; soạn nháp PCAM và mã giả cho Chương 1 để tôi sửa lại."
+- Kết quả: file giải thích `T1_GIAI_THICH_CODE_DOT.md` và bản nháp `T3_NHAP_CHUONG1.md` (để ngoài repo).
+- Phần đã sử dụng: ___
+- Chỉnh sửa của nhóm: ___ *(viết lại bằng lời của mình khi đưa vào BaoCao.docx)*
+- Kiểm chứng: tự làm bài kiểm tra 8 câu trong file giải thích; tự tính tay ví dụ chia khối n = 10, p = 3 và đối chiếu với code; đối chiếu mã giả với `dot.cpp`.
+- Commit/issue liên quan: ___ *(nhánh docs/chuong1)*
+
+### 10
+- Thời gian: 25/11/2026 và 28/11/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: (a) kiểm chứng ý kiến của N3 về `omp_get_wtime` và sửa `now_ms()`; (b) hỗ trợ review PR #1, #2, #3 của N3; (c) phát hiện và sửa lỗi bản `partial` không đo được false sharing; (d) thêm `test_datagen` vào `build.sh`.
+- Prompt hoặc tóm tắt prompt: "Người 3 bảo dùng steady_clock, bạn thấy sao"; "Bạn đọc PR đi".
+- Kết quả:
+  - Xem mã máy của `libgomp.a` (MSYS2): `omp_get_wtime` gọi `_ftime64`, `omp_get_wtick` = 0.001 → đổi `now_ms()` sang `std::chrono::steady_clock`.
+  - Xem mã máy của `dot_par_partial`: g++ -O2 giữ tổng trong thanh ghi nên không có false sharing → thêm `volatile`.
+- Phần đã sử dụng: sửa `include/common.hpp`, `src/dot/dot.cpp`, `scripts/build.sh`; nhận xét review.
+- Chỉnh sửa của nhóm: ___
+- Kiểm chứng: `test_dot` 336 pass sau khi sửa; mã máy có lệnh ghi `movsd %xmm0, (%rdx)` trong vòng lặp; chạy thử D2 (chỉ để kiểm tra, không dùng cho báo cáo) thấy bản không padding chậm hơn bản có padding từ 2 luồng; merge thử 3 PR theo thứ tự không xung đột; `run_all.sh --quick` 7 lượt không lỗi trên WSL.
+- Commit/issue liên quan: review và merge PR #1, #2, #3 (28/11); nhánh `fix/timer-va-false-sharing`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
