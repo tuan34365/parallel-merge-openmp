@@ -3,7 +3,7 @@
 | Người | Họ tên | MSSV | Tài khoản Git | Phần việc chính |
 |---|---|---|---|---|
 | 1 | Phạm Minh Tuấn | 20237400 | tuan34365 | Trưởng nhóm; hạ tầng repo (`common.hpp`, `build.sh`); bài chung tích vô hướng; README; ghép báo cáo, slide |
-| 2 | | | | Thuật toán merge (tuần tự, v1, Merge Path) và merge sort; kiểm thử tính đúng |
+| 2 | Phạm Toàn Thắng | 20237388 | thangthichdua | Thuật toán merge (tuần tự, v1, Merge Path) và merge sort; kiểm thử tính đúng |
 | 3 | Khoa Đăng Trọng | 20237394 | KhoDanTro | Sinh dữ liệu; benchmark; thống kê và biểu đồ; chương thực nghiệm |
 
 ## Chi tiết
