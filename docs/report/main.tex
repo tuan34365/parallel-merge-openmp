@@ -1,0 +1,48 @@
+% main.tex - Khung báo cáo. Chủ sở hữu: Người 1 (chỉ N1 sửa file này).
+% Mỗi người chỉ sửa file chương của mình (xem bảng bên dưới), commit dần, mở PR.
+%
+%   File                     Người viết   Nội dung
+%   loinoidau.tex            N1           Lời nói đầu, bảng phân công
+%   chuong1.tex              N1           1.1–1.5, 1.7
+%   chuong1_thucnghiem.tex   N3           1.6 (bảng, hình từ results/)
+%   chuong2_thuattoan.tex    N2           2.1–2.5
+%   chuong2_thucnghiem.tex   N3           2.6–2.7
+%   chuong2_thaoluan.tex     N2 + N3      2.8
+%   ketluan.tex              N1           Kết luận và hướng phát triển
+%   tailieu.tex              N1           Tài liệu tham khảo (ai dẫn nguồn nào thì báo N1 thêm vào)
+%   phuluc.tex               N1           Phụ lục A, B, C
+%
+% Biên dịch: bash scripts/build_docs.sh  (ra docs/BaoCao.pdf)
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\input{../common/kieu}
+\captionsetup{font=small, labelfont=bf}
+\usepackage[hidelinks]{hyperref}
+
+\IfFileExists{../common/thongtin.tex}{\input{../common/thongtin}}{\input{../common/thongtin_mau}}
+
+\begin{document}
+
+\input{bia}
+
+\pagenumbering{roman}
+\input{loinoidau}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+\input{chuong1}
+\input{chuong2_thuattoan}
+\input{chuong2_thucnghiem}
+\input{chuong2_thaoluan}
+\input{ketluan}
+\input{tailieu}
+
+\appendix
+\input{phuluc}
+
+\end{document}

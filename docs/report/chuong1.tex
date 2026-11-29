@@ -1,0 +1,45 @@
+% chuong1.tex - Chương 1: Tích vô hướng. Chủ sở hữu: Người 1 (mục 1.1–1.5, 1.7). Mục 1.6 nằm ở chuong1_thucnghiem.tex (N3).
+\chapter{Tích vô hướng hai vector}
+\label{ch:dot}
+
+\section{Bài toán}
+\label{sec:dot-baitoan}
+\TODO{N1: định nghĩa $s = \sum_{i=0}^{n-1} x_i y_i$, kiểu dữ liệu (double), độ phức tạp $O(n)$, vì sao bài toán bị giới hạn bởi băng thông bộ nhớ (16 byte đọc cho 2 phép tính).}
+
+\section{Thiết kế PCAM}
+\label{sec:dot-pcam}
+\TODO{N1: Partitioning, Communication, Agglomeration, Mapping.}
+
+\section{Thuật toán tuần tự và song song}
+\label{sec:dot-thuattoan}
+\TODO{N1: mã giả, có xử lý phần dư khi $n$ không chia hết cho $p$. Ví dụ khung mã giả:}
+
+\begin{algorithm}[h]
+\caption{Tích vô hướng song song, chia khối (mẫu, N1 sửa)}
+\label{alg:dot-partial}
+\begin{algorithmic}[1]
+\Require $x, y$ độ dài $n$; số luồng $p$
+\Ensure $s = \sum x_i y_i$
+\ForAll{luồng $t = 0, \dots, p-1$ \textbf{song song}}
+  \State $b \gets \lfloor n t / p \rfloor$, \quad $e \gets \lfloor n (t+1) / p \rfloor$
+  \State $\mathit{acc}_t \gets \sum_{i=b}^{e-1} x_i y_i$
+\EndFor
+\State $s \gets \sum_{t=0}^{p-1} \mathit{acc}_t$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Cài đặt}
+\label{sec:dot-caidat}
+\TODO{N1: 4 phiên bản seq, reduction, partial, partial\_pad; false sharing, \texttt{alignas(64)}, vì sao cần \texttt{volatile}. Trích code thật, ví dụ:}
+
+\trichcode[firstline=1, lastline=20]{dot/dot.cpp}{Trích \texttt{src/dot/dot.cpp} (N1 chọn lại dòng cần trích)}
+
+\section{Kiểm thử tính đúng và sai số làm tròn}
+\label{sec:dot-kiemthu}
+\TODO{N1: \texttt{test\_dot} (336 kiểm tra), so với \texttt{long double}, sai số theo số luồng (\texttt{dot\_error.csv}).}
+
+\input{chuong1_thucnghiem}
+
+\section{Nhận xét}
+\label{sec:dot-nhanxet}
+\TODO{N1: trả lời RQ5 bằng số liệu ở mục \ref{sec:dot-thucnghiem}. Không dùng số đo chạy thử.}

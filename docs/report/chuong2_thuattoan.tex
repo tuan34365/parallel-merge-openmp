@@ -1,0 +1,24 @@
+% chuong2_thuattoan.tex - Chương 2, mục 2.1–2.5. Chủ sở hữu: Người 2.
+% Phần này không cần số liệu đo, viết được ngay.
+\chapter{Trộn hai danh sách đã sắp xếp}
+\label{ch:merge}
+
+\section{Bài toán và ứng dụng}
+\label{sec:merge-baitoan}
+\TODO{N2: định nghĩa, quy tắc bằng nhau lấy A trước (trộn ổn định), ứng dụng (merge sort, cơ sở dữ liệu...).}
+
+\section{Thuật toán tuần tự}
+\label{sec:merge-tuantu}
+\TODO{N2: hai con trỏ, $O(n+m)$. Mã giả hoặc trích \texttt{src/merge/merge\_seq.cpp}.}
+
+\section{Thiết kế PCAM}
+\label{sec:merge-pcam}
+\TODO{N2.}
+
+\section{Song song hóa: chia theo A và Merge Path}
+\label{sec:merge-songsong}
+\TODO{N2: v1 (điểm cắt \texttt{lower\_bound}, vì sao không dùng \texttt{upper\_bound}); v2 Merge Path và \texttt{co\_rank}, hình đường trộn; phân tích cân bằng tải, tỉ lệ lệch lý thuyết $(p+1)/2$ của v1.}
+
+\section{Merge sort song song}
+\label{sec:merge-sort}
+\TODO{N2: task + cutoff, đổi vai a/tmp, bộ nhớ phụ $4n$ byte, ngưỡng insertion sort 32 (ngưỡng thường dùng, chưa đo trên máy nhóm).}

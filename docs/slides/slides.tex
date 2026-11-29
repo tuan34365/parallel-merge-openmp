@@ -1,0 +1,34 @@
+% slides.tex - Khung slide (Beamer, 16:9). Chủ sở hữu: Người 1 (chỉ N1 sửa file này).
+% Mỗi người chỉ sửa file phần của mình:
+%   slide_n1.tex  N1  Giới thiệu, bài chung tích vô hướng, kết luận
+%   slide_n2.tex  N2  Thuật toán merge, Merge Path, merge sort
+%   slide_n3.tex  N3  Môi trường đo, kết quả thực nghiệm
+% Biên dịch: bash scripts/build_docs.sh  (ra docs/Slide.pdf)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\input{../common/kieu}
+\IfFileExists{../common/thongtin.tex}{\input{../common/thongtin}}{\input{../common/thongtin_mau}}
+
+\title[Parallel Merge]{Song song hóa bài toán trộn hai danh sách đã sắp xếp}
+\subtitle{Chủ đề 12 và bài chung tích vô hướng -- \HocPhan}
+\author[\TenNhom]{\ThanhVienMot \\ \ThanhVienHai \\ \ThanhVienBa}
+\date{\ThangNam}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{Nội dung}
+\tableofcontents
+\end{frame}
+
+\input{slide_n1}
+\input{slide_n2}
+\input{slide_n3}
+\input{slide_n1_ketluan}
+
+\end{document}
