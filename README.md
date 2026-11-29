@@ -18,7 +18,7 @@ tests/     test_dot.cpp, test_merge.cpp
 scripts/   build.sh, run_tests.sh, run_all.sh, collect_env.py, summarize.py, plot.py
 data/      sample/ (dữ liệu mẫu nhỏ)
 results/   raw/, summary/, figures/, env.json
-docs/      báo cáo, slide
+docs/      report/ (báo cáo LaTeX), slides/ (Beamer), common/ (kiểu chữ dùng chung)
 ```
 
 ## 2. Cài đặt môi trường (Windows 10/11)
@@ -40,6 +40,18 @@ Chạy trong Git Bash, tại thư mục gốc của repo:
 bash scripts/build.sh        # build vào bin/ với cờ -std=c++17 -O2 -fopenmp
 bash scripts/run_tests.sh    # chạy mọi bin/test_*
 ```
+
+## 3b. Báo cáo và slide (LaTeX)
+
+Báo cáo ở `docs/report/`, slide (Beamer) ở `docs/slides/`. Mỗi người chỉ sửa file của mình (bảng ở đầu `docs/report/main.tex` và `docs/slides/slides.tex`).
+
+- **Không cài gì:** push lên GitHub, vào tab **Actions** → lần chạy mới nhất → **Artifacts** → tải `pdf`.
+- **Trên máy (WSL Ubuntu):** cài một lần
+  `sudo apt install texlive-xetex texlive-latex-extra texlive-lang-other texlive-science latexmk fonts-texgyre`,
+  rồi chạy `bash scripts/build_docs.sh` → `docs/BaoCao.pdf`, `docs/Slide.pdf`.
+- Hình lấy tự động từ `results/figures/` bằng lệnh `\hinh{tên.png}`; chưa có hình thì hiện khung đỏ. Code trích từ file thật bằng `\trichcode`.
+- Chỗ chưa viết đánh dấu `\TODO{...}` (chữ đỏ); script in ra số chỗ còn lại.
+- Trang bìa: chép `docs/common/thongtin_mau.tex` thành `docs/common/thongtin.tex` (không commit) để điền họ tên, MSSV. Không tải file này lên Overleaf/Prism.
 
 ## 4. Chạy thí nghiệm
 
