@@ -21,16 +21,18 @@ static void check(bool ok, const std::string& what) {
     }
 }
 
-// Mọi thuật toán merge gọi qua cùng một kiểu hàm; bản tuần tự bỏ qua p.
-using MergeFn = void (*)(const int32_t* A, std::size_t n, const int32_t* B, std::size_t m, int32_t* C, int p);
+// Mọi thuật toán merge gọi qua cùng một kiểu hàm (giống chữ ký merge_par_*); bản tuần tự bỏ qua p, st.
+using MergeFn = void (*)(const int32_t* A, std::size_t n, const int32_t* B, std::size_t m, int32_t* C, int p,
+                         MergeStats* st);
 struct MergeAlgo {
     const char* name;
     MergeFn fn;
-    bool parallel;  // true: chạy với mọi p trong kThreads; false: chạy 1 lần
+    bool parallel;  // true: chạy với mọi p trong kThreads và kiểm tra MergeStats; false: chạy 1 lần
 };
 
 static const MergeAlgo kMergeAlgos[] = {
-    {"seq", [](const int32_t* A, std::size_t n, const int32_t* B, std::size_t m, int32_t* C, int) { merge_seq(A, n, B, m, C); }, false},
+    {"seq", [](const int32_t* A, std::size_t n, const int32_t* B, std::size_t m, int32_t* C, int, MergeStats*) { merge_seq(A, n, B, m, C); }, false},
+    {"naive", merge_par_naive, true},
 };
 
 using SortFn = void (*)(int32_t* a, std::size_t n, int p, std::size_t cutoff);
@@ -66,12 +68,54 @@ static void test_merge_all() {
                     for (int p : kThreads) {
                         if (!algo.parallel && p != 1) continue;
                         std::vector<int32_t> C(n + m, kPoison);
-                        algo.fn(A.data(), n, B.data(), m, C.data(), p);
-                        check(C == ref, std::string("merge algo=") + algo.name + " dist=" + dist_name(d) +
-                                            " n=" + std::to_string(n) + " m=" + std::to_string(m) +
-                                            " p=" + std::to_string(p));
+                        MergeStats st;
+                        algo.fn(A.data(), n, B.data(), m, C.data(), p, &st);
+                        const std::string label = std::string("merge algo=") + algo.name + " dist=" + dist_name(d) +
+                                                  " n=" + std::to_string(n) + " m=" + std::to_string(m) +
+                                                  " p=" + std::to_string(p);
+                        check(C == ref, label);
+                        if (!algo.parallel) continue;
+                        // MergeStats: đúng p phần tử, tổng số phần tử các luồng = n + m (bench đọc để ghi loadbalance.csv).
+                        std::size_t sum = 0;
+                        for (std::size_t e : st.elems) sum += e;
+                        check(st.elems.size() == static_cast<std::size_t>(p) &&
+                                  st.time_ms.size() == static_cast<std::size_t>(p) && sum == n + m,
+                              label + " MergeStats (elems.size=" + std::to_string(st.elems.size()) +
+                                  " tong elems=" + std::to_string(sum) + ")");
                     }
             }
+}
+
+// Quy tắc bằng nhau ưu tiên A ở điểm cắt của v1 (ví dụ (c) trong notes/merge_path_vidu.md).
+// So với std::merge không phát hiện được (giá trị như nhau), nên kiểm tra số phần tử mỗi đoạn:
+// lower_bound cho {2, 5}; nếu lỡ dùng upper_bound sẽ ra {4, 3}.
+static void test_tie_rule() {
+    const int32_t A[] = {1, 2, 2, 5}, B[] = {2, 2, 3};
+    int32_t C[7];
+    MergeStats st;
+    merge_par_naive(A, 4, B, 3, C, 2, &st);
+    check(st.elems == std::vector<std::size_t>{2, 5}, "naive: diem cat uu tien A khi bang nhau (elems = {2, 5})");
+}
+
+// In (không phải test) tỉ lệ max/mean số phần tử mỗi luồng, để so với lý thuyết (p + 1) / 2 của v1.
+static void print_load_balance() {
+    const std::size_t n = 1000000, m = 1000000;
+    const int p = 8;
+    std::vector<int32_t> A, B;
+    gen_sorted_pair(Dist::NearlySorted, n, m, 42, A, B);
+    std::vector<int32_t> C(n + m);
+    for (const MergeAlgo& algo : kMergeAlgos) {
+        if (!algo.parallel) continue;
+        MergeStats st;
+        algo.fn(A.data(), n, B.data(), m, C.data(), p, &st);
+        const double mean = static_cast<double>(n + m) / p;
+        const std::size_t mx = *std::max_element(st.elems.begin(), st.elems.end());
+        std::printf("  %-6s nearly_sorted n=m=1e6 p=%d: max/mean = %.3f (ly thuyet v1: (p+1)/2 = %.1f)\n",
+                    algo.name, p, mx / mean, (p + 1) / 2.0);
+        std::printf("         elems:");
+        for (std::size_t e : st.elems) std::printf(" %zu", e);
+        std::printf("\n");
+    }
 }
 
 static void test_sort_all() {
@@ -98,8 +142,11 @@ static void test_sort_all() {
 int main() {
     std::printf("Test merge: so voi std::merge, 3 phan phoi x n, m thuoc {0, 1, 7, 1000, 1e6}\n");
     test_merge_all();
+    test_tie_rule();
     std::printf("Test sort: so voi std::stable_sort (%zu thuat toan)\n", kSortAlgos.size());
     test_sort_all();
+    std::printf("Can bang tai (chi in ra, khong tinh pass/fail):\n");
+    print_load_balance();
 
     std::printf("\nKet qua: %d pass, %d fail\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
