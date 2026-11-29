@@ -13,6 +13,11 @@
 ### Người 1
 
 ### Người 2
+- Trộn tuần tự `merge_seq`: PR #5
+- v1 `merge_par_naive` (chia theo A) và v2 `merge_par_path` (Merge Path, `co_rank`), có ghi MergeStats cho `loadbalance.csv`: PR #5
+- Bộ kiểm thử `test_merge` (3 phân phối × n, m × p, co_rank tính tay, cân bằng tải v2, chạy lặp 100 lần): PR #5
+- Chạy thử bench lượt M1, M2 với code merge thật: PR #5
+- Merge sort (`mergesort_seq`, `mergesort_par`): chưa xong, hạn T3 01/12
 
 ### Người 3
 - Sinh dữ liệu (datagen): PR #1

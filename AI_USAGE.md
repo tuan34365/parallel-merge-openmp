@@ -126,6 +126,66 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: `test_dot` 336 pass sau khi sửa; mã máy có lệnh ghi `movsd %xmm0, (%rdx)` trong vòng lặp; chạy thử D2 (chỉ để kiểm tra, không dùng cho báo cáo) thấy bản không padding chậm hơn bản có padding từ 2 luồng; merge thử 3 PR theo thứ tự không xung đột; `run_all.sh --quick` 7 lượt không lỗi trên WSL.
 - Commit/issue liên quan: review và merge PR #1, #2, #3 (28/11); nhánh `fix/timer-va-false-sharing`
 
+### 11
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: học Merge Path trước khi code: v1 chia theo A, co-rank, quy tắc bằng nhau ưu tiên A, tỉ lệ lệch tải của v1, vì sao không có race condition.
+- Prompt hoặc tóm tắt prompt: "Giải thích bằng ví dụ số n = 5, m = 4, p = 3: v1 với upper_bound; Merge Path có lưới ký tự, đường chéo k = 3 và k = 6, tìm nhị phân từng bước; ví dụ có phần tử trùng; tỉ lệ max/mean của v1 khi mọi B lớn hơn A; vì sao không có race. Không viết code."
+- Kết quả: ghi chú `notes/merge_path_vidu.md` (để ngoài repo, dùng cho mục 2.4 báo cáo). AI chỉ ra điểm cắt của v1 phải là `lower_bound(B, A[a_t])` (số phần tử B nhỏ hơn hẳn), không phải `upper_bound` như file phân công ghi; tỉ lệ lệch tải lý thuyết của v1 là (p + 1)/2.
+- Phần đã sử dụng: toàn bộ ghi chú; quyết định dùng `lower_bound` cho v1.
+- Chỉnh sửa của nhóm: không sửa ghi chú.
+- Kiểm chứng: AI kiểm tra các con số bằng script nhỏ (so co-rank và v1 với trộn ổn định trên 3000 cặp A, B ngẫu nhiên). Tự làm lại phần Merge Path bằng giấy bút với một cặp A, B khác. Tỉ lệ (p + 1)/2 = 4,5 khi p = 8 khớp số Người 1 đo được với nearly_sorted.
+- Commit/issue liên quan: không có (ghi chú ngoài repo).
+
+### 12
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết `merge_seq`, 3 file tạm để build được bench, và khung `test_merge`.
+- Prompt hoặc tóm tắt prompt: "Viết merge_seq hai con trỏ, size_t, bằng nhau lấy A; tạo merge_par_naive, merge_par_path, mergesort ở dạng TẠM; viết test_merge giống phong cách test_dot, so với std::merge trên gen_sorted_pair, 3 phân phối × n, m ∈ {0, 1, 7, 1000, 1e6}, thêm thuật toán sau này chỉ cần 1 dòng."
+- Kết quả: `src/merge/merge_seq.cpp`, bản tạm `merge_par_naive.cpp`, `merge_path.cpp`, `mergesort.cpp`, `tests/test_merge.cpp`.
+- Phần đã sử dụng: toàn bộ.
+- Chỉnh sửa của nhóm: không sửa code; tự đọc hiểu.
+- Kiểm chứng: AI build bằng `bash scripts/build.sh` (không cảnh báo), `test_merge` 75 pass, 0 fail; cố ý làm hỏng merge_seq (bỏ vòng chép nốt B) thì test báo 47 fail. Tự chạy lại `bash scripts/build.sh && ./bin/test_merge` trong Git Bash, 0 fail. Tự giải thích lại từng dòng `merge_seq`.
+- Commit/issue liên quan: 48ea8c1, 24cb182, PR #5
+
+### 13
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết `merge_par_naive` (v1, chia theo A) có ghi MergeStats, và thêm v1 vào `test_merge`.
+- Prompt hoặc tóm tắt prompt: "Chia A thành p đoạn (xử lý n % p, p > n), điểm cắt trên B ưu tiên A khi bằng nhau, omp parallel num_threads(p), MergeStats đủ p phần tử, đo bằng Timer; test ma trận 3 phân phối × n, m × p ∈ {1, 2, 3, 8, 16, p > n + m}; in max/mean với nearly_sorted n = m = 1e6, p = 8; chỉ chỗ có thể gây race."
+- Kết quả: `src/merge/merge_par_naive.cpp` (dùng `std::lower_bound`, có giải thích trong comment), test MergeStats (`elems.size() == p`, tổng elems = n + m) và test quy tắc ưu tiên A ở điểm cắt.
+- Phần đã sử dụng: toàn bộ.
+- Chỉnh sửa của nhóm: không sửa code; đồng ý dùng `lower_bound` thay cho `upper_bound`.
+- Kiểm chứng: AI chạy `test_merge` 976 pass, 0 fail; max/mean in ra 4,500, khớp lý thuyết (p + 1)/2; đổi thử sang `upper_bound` thì chỉ test quy tắc ưu tiên A báo sai (so với std::merge vẫn pass). Tự chạy lại `test_merge`, 0 fail.
+- Commit/issue liên quan: 9de0dc6, PR #5
+
+### 14
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết `merge_par_path` (v2, Merge Path) và hàm `co_rank`, thêm test.
+- Prompt hoặc tóm tắt prompt: "co_rank tìm nhị phân trên [max(0, k − m), min(k, n)], ưu tiên A, cẩn thận tràn số size_t; chia đều C; MergeStats đo giống v1; test co_rank với ví dụ tính tay, cân bằng tải v2 với nearly_sorted, chạy lặp 100 lần p = 16 thay cho ThreadSanitizer; giải thích từng dòng co_rank và 3 trường hợp biên."
+- Kết quả: `src/merge/merge_path.cpp`, `src/merge/co_rank.hpp` (để ở header riêng cho test gọi được, không đổi `merge.hpp`), các test mới trong `tests/test_merge.cpp`.
+- Phần đã sử dụng: toàn bộ.
+- Chỉnh sửa của nhóm: không sửa code; tự đọc hiểu.
+- Kiểm chứng: AI build không cảnh báo, chạy `test_merge` 3 lần liền đều 1895 pass, 0 fail; co_rank khớp số tính tay (k = 3 → (2, 1), k = 6 → (3, 3)); v2 với nearly_sorted chia 250000 × 8 phần tử; lặp 100 lần 0 lần sai; đổi `<=` thành `<` trong co_rank thì test phần tử trùng báo sai. Tự chạy lại `test_merge`, 0 fail. Tự giải thích lại co_rank bằng lưới đường trộn.
+- Commit/issue liên quan: e6986a0, 89338b1, PR #5
+
+### 15
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: chạy thử bench của Người 3 với code merge thật (chỉ kiểm tra chạy được, số đo không đưa vào báo cáo).
+- Prompt hoặc tóm tắt prompt: "Build bench với code thật, chạy run_all.sh --quick --only M1 và --only M2; kiểm tra correct toàn 1, loadbalance.csv có cả naive và path; không commit results_quick/ và bin/."
+- Kết quả: M1, M2 bản rút gọn chạy không lỗi (mỗi lượt khoảng 13 giây); phát hiện `results_quick/` chưa có trong `.gitignore`.
+- Phần đã sử dụng: thêm `results_quick/` vào `.gitignore`.
+- Chỉnh sửa của nhóm: tự quyết định thêm `results_quick/` vào `.gitignore` trên nhánh của mình.
+- Kiểm chứng: AI kiểm tra 375/375 dòng `merge.csv` có correct = 1; `loadbalance.csv` có dòng naive và path cho M1, M2; nearly_sorted: naive max/mean đúng (p + 1)/2, path bằng 1. Tự mở `results_quick/raw/loadbalance.csv` xem số.
+- Commit/issue liên quan: 4c97664, PR #5
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
