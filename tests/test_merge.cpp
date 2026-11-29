@@ -88,7 +88,7 @@ static void test_merge_all() {
             }
 }
 
-// Quy tắc bằng nhau ưu tiên A ở điểm cắt của v1 (ví dụ (c) trong notes/merge_path_vidu.md).
+// Quy tắc bằng nhau ưu tiên A ở điểm cắt của v1.
 // So với std::merge không phát hiện được (giá trị như nhau), nên kiểm tra số phần tử mỗi đoạn:
 // lower_bound cho {2, 5}; nếu lỡ dùng upper_bound sẽ ra {4, 3}.
 static void test_tie_rule() {
@@ -99,7 +99,7 @@ static void test_tie_rule() {
     check(st.elems == std::vector<std::size_t>{2, 5}, "naive: diem cat uu tien A khi bang nhau (elems = {2, 5})");
 }
 
-// co_rank so với số tính tay trong notes/merge_path_vidu.md, mục (b) và (c).
+// co_rank so với số tính tay (ví dụ n = 5, m = 4 và ví dụ có giá trị trùng).
 static void test_co_rank() {
     // Ví dụ n = 5, m = 4: đường trộn đi qua (i, j) = (0,0) (1,0) (1,1) (2,1) (2,2) (3,2) (3,3) (4,3) (4,4) (5,4).
     const int32_t A[] = {1, 3, 5, 7, 9}, B[] = {2, 4, 6, 8};

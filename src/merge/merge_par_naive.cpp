@@ -5,8 +5,9 @@
 //          n đoạn đầu nhận 1 phần tử, các đoạn sau rỗng).
 //   b(t) = số phần tử B NHỎ HƠN HẲN A[a(t)] = std::lower_bound(B, A[a(t)]).
 //          Bằng nhau thì A đứng trước (giống std::merge), nên B[j] == A[a(t)] thuộc đoạn t, không thuộc đoạn t-1.
-//          (Tài liệu nhóm ghi upper_bound; upper_bound đặt các B bằng A[a(t)] lên TRƯỚC A[a(t)], sai quy tắc
-//          ưu tiên A khi có giá trị trùng vắt qua điểm cắt. Xem notes/merge_path_vidu.md mục (c).)
+//          (Tài liệu nhóm ghi upper_bound. Với int thì C vẫn đúng, nhưng upper_bound đặt các B bằng A[a(t)]
+//          vào đoạn t-1, nên khi có giá trị trùng vắt qua điểm cắt thì cách chia elems khác và không giữ
+//          quy tắc ưu tiên A. Ví dụ: A = [1,2,2,5], B = [2,2,3], p = 2 → lower_bound {2, 5}, upper_bound {4, 3}.)
 //   b(0) = 0 và b(p) = m luôn đúng; a(t) == n (hết A) thì b(t) = m.
 //
 // Đo giờ (Timer trong common.hpp, steady_clock; không dùng omp_get_wtime):
