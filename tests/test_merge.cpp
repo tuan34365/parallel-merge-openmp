@@ -41,18 +41,18 @@ using SortFn = void (*)(int32_t* a, std::size_t n, int p, std::size_t cutoff);
 struct SortAlgo {
     const char* name;
     SortFn fn;
-    bool parallel;  // true: chạy với mọi p trong kThreads và mọi cutoff trong kCutoffs
+    bool parallel;  // true: chạy với mọi p trong kSortThreads và mọi cutoff trong kCutoffs
 };
 
-// Chưa test merge sort ở bước này (mergesort.cpp còn là bản tạm).
 static const std::vector<SortAlgo> kSortAlgos = {
-    // {"ms_seq", [](int32_t* a, std::size_t n, int, std::size_t) { mergesort_seq(a, n); }, false},
-    // {"ms_par", [](int32_t* a, std::size_t n, int p, std::size_t c) { mergesort_par(a, n, p, c); }, true},
+    {"ms_seq", [](int32_t* a, std::size_t n, int, std::size_t) { mergesort_seq(a, n); }, false},
+    {"ms_par", [](int32_t* a, std::size_t n, int p, std::size_t c) { mergesort_par(a, n, p, c); }, true},
 };
 
 static const Dist kDists[] = {Dist::Random, Dist::NearlySorted, Dist::DupHeavy};
 static const std::size_t kSizes[] = {0, 1, 7, 1000, 1000000};
 static const int kThreads[] = {1, 2, 3, 8, 16, 64};  // 64 > n + m ở các cỡ nhỏ (0, 1, 7)
+static const int kSortThreads[] = {1, 2, 3, 8, 16};
 static const std::size_t kCutoffs[] = {1024, 16384, 262144};
 
 // Giá trị lạ không bao giờ có trong dữ liệu (datagen sinh số >= 0): ô nào thuật toán quên ghi sẽ lộ ra.
@@ -185,7 +185,7 @@ static void test_sort_all() {
             std::vector<int32_t> ref(orig);
             std::stable_sort(ref.begin(), ref.end());
             for (const SortAlgo& algo : kSortAlgos)
-                for (int p : kThreads)
+                for (int p : kSortThreads)
                     for (std::size_t cutoff : kCutoffs) {
                         if (!algo.parallel && (p != 1 || cutoff != kCutoffs[0])) continue;
                         std::vector<int32_t> a(orig);
@@ -195,6 +195,23 @@ static void test_sort_all() {
                                             " cutoff=" + std::to_string(cutoff));
                     }
         }
+}
+
+// Như test_repeat nhưng cho merge sort song song: 100 lần, p = 16, random n = 1e6, cutoff mặc định.
+static void test_sort_repeat() {
+    const std::size_t n = 1000000;
+    const int p = 16, kRepeat = 100;
+    std::vector<int32_t> orig;
+    gen_array(Dist::Random, n, 42, orig);
+    std::vector<int32_t> ref(orig);
+    std::stable_sort(ref.begin(), ref.end());
+    int bad = 0;
+    for (int rep = 0; rep < kRepeat; ++rep) {
+        std::vector<int32_t> a(orig);
+        mergesort_par(a.data(), n, p);
+        if (a != ref) ++bad;
+    }
+    check(bad == 0, "lap 100 lan ms_par random n=1e6 p=16: " + std::to_string(bad) + " lan sai");
 }
 
 int main() {
@@ -207,6 +224,8 @@ int main() {
     test_repeat();
     std::printf("Test sort: so voi std::stable_sort (%zu thuat toan)\n", kSortAlgos.size());
     test_sort_all();
+    std::printf("Chay lap 100 lan ms_par, p = 16, random n = 1e6\n");
+    test_sort_repeat();
     std::printf("Can bang tai (chi in ra, khong tinh pass/fail):\n");
     print_load_balance();
 
