@@ -6,6 +6,9 @@ bin/
 # Dữ liệu lớn: không commit, sinh lại bằng script với seed cố định
 data/large/
 
+# Kết quả chạy thử (run_all.sh --quick): chỉ để kiểm tra chạy được, không đưa vào báo cáo
+results_quick/
+
 # Python
 __pycache__/
 *.pyc
