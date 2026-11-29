@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "../src/merge/co_rank.hpp"
 #include "datagen.hpp"
 #include "merge.hpp"
 
@@ -33,6 +34,7 @@ struct MergeAlgo {
 static const MergeAlgo kMergeAlgos[] = {
     {"seq", [](const int32_t* A, std::size_t n, const int32_t* B, std::size_t m, int32_t* C, int, MergeStats*) { merge_seq(A, n, B, m, C); }, false},
     {"naive", merge_par_naive, true},
+    {"path", merge_par_path, true},
 };
 
 using SortFn = void (*)(int32_t* a, std::size_t n, int p, std::size_t cutoff);
@@ -97,6 +99,62 @@ static void test_tie_rule() {
     check(st.elems == std::vector<std::size_t>{2, 5}, "naive: diem cat uu tien A khi bang nhau (elems = {2, 5})");
 }
 
+// co_rank so với số tính tay trong notes/merge_path_vidu.md, mục (b) và (c).
+static void test_co_rank() {
+    // Ví dụ n = 5, m = 4: đường trộn đi qua (i, j) = (0,0) (1,0) (1,1) (2,1) (2,2) (3,2) (3,3) (4,3) (4,4) (5,4).
+    const int32_t A[] = {1, 3, 5, 7, 9}, B[] = {2, 4, 6, 8};
+    const std::size_t expect_i[] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5};  // i tại k = 0..9
+    for (std::size_t k = 0; k <= 9; ++k)
+        check(co_rank(k, A, 5, B, 4) == expect_i[k], "co_rank vi du n=5 m=4 k=" + std::to_string(k));
+    check(co_rank(3, A, 5, B, 4) == 2 && co_rank(6, A, 5, B, 4) == 3, "co_rank duong cheo k=3 -> (2,1), k=6 -> (3,3)");
+
+    // Bằng nhau ưu tiên A: A = [1,2,2,5], B = [2,2,3], k = 3 -> 3 phần tử đầu là 1, 2a, 2a -> i = 3.
+    const int32_t A2[] = {1, 2, 2, 5}, B2[] = {2, 2, 3};
+    check(co_rank(3, A2, 4, B2, 3) == 3, "co_rank uu tien A khi bang nhau (k=3 -> i=3)");
+
+    // Trường hợp biên: k = 0, k = n + m, n = 0, m = 0 (A, B có thể là nullptr khi rỗng).
+    check(co_rank(0, A, 5, B, 4) == 0, "co_rank k=0 -> 0");
+    check(co_rank(9, A, 5, B, 4) == 5, "co_rank k=n+m -> n");
+    check(co_rank(3, nullptr, 0, B, 4) == 0, "co_rank n=0 -> 0");
+    check(co_rank(3, A, 5, nullptr, 0) == 3, "co_rank m=0 -> k");
+}
+
+// v2: số phần tử các luồng chênh nhau tối đa 1, kể cả với nearly_sorted (v1 lệch 4,5 lần ở đây).
+static void test_path_balance() {
+    const std::size_t n = 1000000, m = 1000000;
+    const int p = 8;
+    std::vector<int32_t> A, B;
+    gen_sorted_pair(Dist::NearlySorted, n, m, 42, A, B);
+    std::vector<int32_t> C(n + m);
+    MergeStats st;
+    merge_par_path(A.data(), n, B.data(), m, C.data(), p, &st);
+    const auto mm = std::minmax_element(st.elems.begin(), st.elems.end());
+    check(*mm.second - *mm.first <= 1, "path nearly_sorted n=m=1e6 p=8: elems chenh nhau toi da 1");
+}
+
+// Thay cho ThreadSanitizer (MinGW không có): chạy lặp 100 lần, lần nào cũng phải đúng.
+// Nếu có race, kết quả sẽ sai ở một vài lần chạy.
+static void test_repeat() {
+    const std::size_t n = 1000000, m = 1000000;
+    const int p = 16, kRepeat = 100;
+    std::vector<int32_t> A, B;
+    gen_sorted_pair(Dist::Random, n, m, 42, A, B);
+    std::vector<int32_t> ref(n + m), C(n + m);
+    std::merge(A.begin(), A.end(), B.begin(), B.end(), ref.begin());
+    for (const MergeAlgo& algo : kMergeAlgos) {
+        if (!algo.parallel) continue;
+        int bad = 0;
+        for (int rep = 0; rep < kRepeat; ++rep) {
+            std::fill(C.begin(), C.end(), kPoison);
+            MergeStats st;
+            algo.fn(A.data(), n, B.data(), m, C.data(), p, &st);
+            if (C != ref) ++bad;
+        }
+        check(bad == 0, std::string("lap 100 lan algo=") + algo.name + " random n=m=1e6 p=16: " +
+                            std::to_string(bad) + " lan sai");
+    }
+}
+
 // In (không phải test) tỉ lệ max/mean số phần tử mỗi luồng, để so với lý thuyết (p + 1) / 2 của v1.
 static void print_load_balance() {
     const std::size_t n = 1000000, m = 1000000;
@@ -143,6 +201,10 @@ int main() {
     std::printf("Test merge: so voi std::merge, 3 phan phoi x n, m thuoc {0, 1, 7, 1000, 1e6}\n");
     test_merge_all();
     test_tie_rule();
+    test_co_rank();
+    test_path_balance();
+    std::printf("Chay lap 100 lan, p = 16, random n = m = 1e6\n");
+    test_repeat();
     std::printf("Test sort: so voi std::stable_sort (%zu thuat toan)\n", kSortAlgos.size());
     test_sort_all();
     std::printf("Can bang tai (chi in ra, khong tinh pass/fail):\n");
