@@ -93,6 +93,9 @@ def f_n_plain(v):
 def write_table(out, name, header, rows, note, align=None, groups=None, convert=True):
     """header: list ô tiêu đề (đã là LaTeX); rows: list list (chuỗi đã định dạng, '.' thập phân).
     groups: list (chỉ số hàng bắt đầu nhóm) để chèn \\midrule giữa các khối (ví dụ theo dist)."""
+    if not rows:
+        print(f"tables: BO QUA {name}: khong co du lieu ({note})")
+        return
     align = align or ("l" + "r" * (len(header) - 1))
     groups = set(groups or [])
     # CSV: giữ dấu chấm, bỏ ký hiệu LaTeX.
@@ -167,7 +170,8 @@ def tab_dot(s, out):
         rows = []
         for n in sorted(d1["n"].unique()):
             rows.append([f_n(n)] + [f_time(med(d1, algo=a, n=n)) for a in algos])
-        p = int(d1[d1["algo"] != "seq"]["threads"].iloc[0])
+        par1 = d1[d1["algo"] != "seq"]
+        p = int(par1["threads"].iloc[0]) if len(par1) else 0
         write_table(out, "tab_dot_D1", ["$n$"] + [ALGO_VI[("dot", a)] for a in algos], rows,
                     f"D1: median (ms), random, p = {p} (seq: 1 luong).")
     d2 = s[s["tag"] == "D2"]
@@ -203,7 +207,8 @@ def tab_merge(s, lbs, raw, L, out):
                              f_time(med(g, algo="path", n=n)),
                              f_sp(col(g, "speedup", algo="naive", n=n)),
                              f_sp(col(g, "speedup", algo="path", n=n))])
-        p = int(m1[m1["algo"] != "seq"]["threads"].iloc[0])
+        par1 = m1[m1["algo"] != "seq"]
+        p = int(par1["threads"].iloc[0]) if len(par1) else 0
         write_table(out, "tab_merge_M1",
                     ["Phân phối", "$n = m$", "seq (ms)", "v1 (ms)", "v2 (ms)", "$S_{v1}$", "$S_{v2}$"],
                     rows, f"M1: median, p = {p}.", align="llrrrrr", groups=groups)
@@ -213,6 +218,10 @@ def tab_merge(s, lbs, raw, L, out):
         return
     n2 = int(m2["n"].iloc[0])
     ps = sorted(m2[m2["algo"] != "seq"]["threads"].unique())
+    if not ps:
+        print("tables: BO QUA tab_merge_M2, tab_v1_vs_v2, tab_bandwidth, tab_loadbalance, tab_breakdown: "
+              "luot M2 khong co ban song song nao (xem run_all.log)")
+        return
 
     rows, groups = [], []
     for d in DISTS:
@@ -325,8 +334,9 @@ def tab_sort(s, out):
                              f_time(med(g, algo="ms_seq", n=n)), f_time(med(g, algo="ms_par", n=n)),
                              f_time(med(g, algo="std_sort", n=n)),
                              f_sp(col(g, "speedup", algo="ms_par", n=n))])
-        p = int(s1[s1["algo"] == "ms_par"]["threads"].iloc[0])
-        cut = int(s1[s1["algo"] == "ms_par"]["m"].iloc[0])
+        par1 = s1[s1["algo"] == "ms_par"]
+        p = int(par1["threads"].iloc[0]) if len(par1) else 0
+        cut = int(par1["m"].iloc[0]) if len(par1) else 0
         write_table(out, "tab_sort_S1",
                     ["Phân phối", "$n$", "ms\\_seq (ms)", "ms\\_par (ms)", "std::sort (ms)", "$S$"],
                     rows, f"S1: median, p = {p}, cutoff = {cut}.", align="llrrrr", groups=groups)
@@ -343,7 +353,7 @@ def tab_sort(s, out):
                              f_time(med(g, algo="ms_par", threads=p)),
                              f_sp(col(g, "speedup", algo="ms_par", threads=p)),
                              f_sp(col(g, "efficiency", algo="ms_par", threads=p))])
-        groups = list(range(0, len(rows), len(ps)))
+        groups = list(range(0, len(rows), len(ps))) if ps else []
         write_table(out, "tab_sort_S2", ["Phân phối", "$p$", "ms\\_par (ms)", "$S$", "$E$"], rows,
                     f"S2: median, n = {f_n_plain(s2['n'].iloc[0])}.", align="lrrrr", groups=groups)
     s3 = s[s["tag"] == "S3"]
