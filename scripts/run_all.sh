@@ -2,7 +2,7 @@
 # scripts/run_all.sh  (Người 3)
 #
 # Chạy toàn bộ ma trận thí nghiệm (mục 7.5c): D1, D2, M1, M2, S1, S2, S3,
-# rồi gọi collect_env.py, summarize.py, plot.py. Chạy từ thư mục gốc repo, trong Git Bash:
+# rồi gọi collect_env.py, summarize.py, plot.py, tables.py. Chạy từ thư mục gốc repo, trong Git Bash:
 #
 #   bash scripts/build.sh                    # build bin/bench trước (N1)
 #   bash scripts/run_all.sh                  # đo chính thức -> results/
@@ -168,5 +168,7 @@ if [ "$DO_PLOT" = 1 ]; then
     [ "${PIPESTATUS[0]}" -eq 0 ] || { FAILS=$((FAILS + 1)); log "  !! LOI: summarize.py"; }
     "$PYTHON" scripts/plot.py --root "$ROOT" 2>&1 | tee -a "$LOG"
     [ "${PIPESTATUS[0]}" -eq 0 ] || { FAILS=$((FAILS + 1)); log "  !! LOI: plot.py"; }
+    "$PYTHON" scripts/tables.py --root "$ROOT" 2>&1 | tee -a "$LOG"
+    [ "${PIPESTATUS[0]}" -eq 0 ] || { FAILS=$((FAILS + 1)); log "  !! LOI: tables.py"; }
 fi
 [ "$FAILS" -eq 0 ] || { log "CO $FAILS LENH LOI: xem $LOG"; exit 1; }

@@ -138,22 +138,66 @@ def summarize_problem(df, problem, metric, report):
     s["gbps"] = [bytes_moved(problem, n, m) / (med * 1e-3) / 1e9 if med > 0 else np.nan
                  for n, m, med in zip(s["n"], s["m"], s["median_ms"])]
     s["runs"] = s["runs"].astype(int)
+    plausibility(s, problem, report)
     return s[SUM_COLS]
 
 
+# Ngưỡng kiểm tra độ hợp lý (chỉ cảnh báo, không loại số liệu). Đặt ở đây để ghi vào mục 2.6.7.
+SPREAD_MAX = 0.10     # IQR/median > 10 %: phép đo dao động mạnh
+SPREAD_MIN_MS = 1.0   # chỉ xét cấu hình có median >= 1 ms (phép đo rất ngắn vốn dao động tương đối lớn)
+SLOW_MAX = 2.0        # bản song song (p <= L) chậm hơn bản tuần tự quá 2 lần ở kích thước lớn nhất
+GROW_MIN = 2.0        # n tăng 10 lần mà median tăng chưa tới 2 lần: có thể bị chặn dưới bởi nhiễu
+GROW_FROM_MS = 0.1    # chỉ xét khi median ở n nhỏ >= 0,1 ms (dưới mức này chi phí tạo luồng chiếm phần lớn)
+
+
+def plausibility(s, problem, report):
+    """Phát hiện số liệu khả nghi do máy bận (tiến trình nền, hạ xung, luồng bị hệ điều hành
+    tạm dừng). Gặp cảnh báo ở đây thì nên chạy lại CẢ lượt đó bằng run_all.sh --only <tag>."""
+    seq_algo = SEQ_ALGO[problem]
+    sp = s[(s["median_ms"] >= SPREAD_MIN_MS) & (s["iqr_ms"] / s["median_ms"] > SPREAD_MAX)]
+    if len(sp):
+        report.append(f"[{problem}] {len(sp)} cau hinh co IQR/median > {SPREAD_MAX:.0%} (do dao dong manh, chi xet median >= {SPREAD_MIN_MS:g} ms):")
+        report.extend(f"    {r.tag} {r.algo} {r.dist} n={r.n} p={r.threads}: "
+                      f"IQR/median = {r.iqr_ms / r.median_ms:.0%}" for r in sp.itertuples())
+    # p = 1 và dot partial/partial_pad (volatile có chủ ý để lộ false sharing) không xét.
+    par = s[(s["algo"] != seq_algo) & s["speedup"].notna() & (s["threads"] > 1)
+            & ~((problem == "dot") & s["algo"].isin(["partial", "partial_pad"]))]
+    for (tag, dist), g in par.groupby(["tag", "dist"]):
+        g = g[g["n"] == g["n"].max()]
+        slow = g[g["speedup"] < 1.0 / SLOW_MAX]
+        for r in slow.itertuples():
+            report.append(f"[{problem}] {tag} {r.algo} {dist} n={r.n} p={r.threads}: speedup = "
+                          f"{r.speedup:.2f} (cham hon ban tuan tu > {SLOW_MAX:g} lan) - kha nghi may ban.")
+    grp = ["tag", "algo", "dist", "threads"] + (["m"] if problem == "sort" else [])  # sort: m = cutoff
+    for key, g in s.groupby(grp):
+        tag, algo, dist, p = key[:4]
+        g = g.sort_values("n")
+        if len(g) < 2:
+            continue
+        n0, t0 = g["n"].iloc[:-1].values, g["median_ms"].iloc[:-1].values
+        n1, t1 = g["n"].iloc[1:].values, g["median_ms"].iloc[1:].values
+        for a, ta, b, tb in zip(n0, t0, n1, t1):
+            if b >= 10 * a and ta >= GROW_FROM_MS and tb / ta < GROW_MIN:
+                report.append(f"[{problem}] {tag} {algo} {dist} p={p}: n {a} -> {b} ma median chi "
+                              f"{ta:.4g} -> {tb:.4g} ms (thoi gian bi chan duoi? may ban?).")
+
+
 def summarize_loadbalance(lb):
-    """Độ mất cân bằng mỗi lần đo = max/mean theo luồng; báo cáo median qua các lần đo."""
+    """Độ mất cân bằng mỗi lần đo = max/mean theo luồng, thời gian chờ W; báo cáo median qua các lần đo."""
     g = lb.groupby(["tag", "algo", "dist", "n", "m", "threads", "run"])
     per_run = g.agg(p_used=("thread_id", "nunique"),
                     elems_max=("elems", "max"), elems_mean=("elems", "mean"),
                     time_max=("time_ms", "max"), time_mean=("time_ms", "mean")).reset_index()
     per_run["imb_elems"] = per_run["elems_max"] / per_run["elems_mean"]
     per_run["imb_time"] = per_run["time_max"] / per_run["time_mean"]
+    # W = tổng thời gian các luồng chờ ở rào chắn cuối vùng song song = sum_i (max_j tau_j - tau_i)
+    per_run["wait"] = per_run["p_used"] * (per_run["time_max"] - per_run["time_mean"])
     out = per_run.groupby(["tag", "algo", "dist", "n", "m", "threads"]).agg(
         runs=("run", "nunique"), p_used=("p_used", "median"),
         imb_elems_median=("imb_elems", "median"), imb_time_median=("imb_time", "median"),
         max_thread_time_ms_median=("time_max", "median"),
-        mean_thread_time_ms_median=("time_mean", "median")).reset_index()
+        mean_thread_time_ms_median=("time_mean", "median"),
+        wait_ms_median=("wait", "median")).reset_index()
     return out
 
 
