@@ -1,0 +1,30 @@
+% chuong2_thucnghiem.tex - Chương 2, mục 2.6–2.7. Chủ sở hữu: Người 3.
+% Chỉ dùng số liệu trong results/ (đo chính thức). Hình chèn bằng \hinh{...}, bảng sinh từ results/summary/, không gõ tay.
+\section{Môi trường và phương pháp đo}
+\label{sec:merge-moitruong}
+\TODO{N3: bảng môi trường lấy từ \texttt{results/env.json}; warm-up, 5 lần đo, median/IQR; định nghĩa $S = T_{seq}/T_p$, $E = S/p$, GB/s.}
+
+\section{Kết quả}
+\label{sec:merge-ketqua}
+\TODO{N3: theo kích thước (M1, S1), theo số luồng (M2, S2), theo phân phối, cân bằng tải v1 và v2, cutoff (S3), băng thông.}
+
+\begin{figure}[h]
+\centering
+\hinh{merge_speedup_random.png}
+\caption{Speedup của v1 và Merge Path theo số luồng, dữ liệu random (lượt M2)}
+\label{fig:merge-speedup}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\hinh{merge_loadbalance_nearly_sorted.png}
+\caption{Cân bằng tải v1 và Merge Path, dữ liệu nearly\_sorted (lượt M2)}
+\label{fig:merge-loadbalance}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\hinh{sort_cutoff_random.png}
+\caption{Ảnh hưởng của cutoff tới merge sort song song (lượt S3)}
+\label{fig:sort-cutoff}
+\end{figure}

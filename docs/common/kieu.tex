@@ -1,0 +1,54 @@
+% kieu.tex - Kiểu chữ, tiếng Việt và các lệnh dùng chung cho báo cáo và slide. Chủ sở hữu: Người 1.
+% Biên dịch bằng XeLaTeX (latexmk -xelatex). Không dùng pdfLaTeX.
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+
+% Font gọi theo tên file để chạy giống nhau trên WSL, GitHub Actions và Overleaf/Prism (TeX Live đầy đủ).
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.95]
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+% ---------------------------------------------------------------- hình từ results/figures
+% \hinh[chiều rộng]{tên file .png}: chèn hình do scripts/plot.py sinh ra. KHÔNG vẽ hoặc sửa hình bằng tay.
+% Tìm lần lượt: figures/ (khi tải lên Overleaf/Prism) rồi ../../results/figures/ (trong repo).
+% Chưa đo chính thức thì hiện khung báo "chưa có hình" để vẫn biên dịch được.
+\newcommand{\hinhdir}{../../results/figures/}
+\newcommand{\hinh}[2][0.85\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
+  \IfFileExists{\hinhdir #2}{\includegraphics[width=#1]{\hinhdir #2}}{%
+  \fbox{\parbox[c][0.3\linewidth][c]{#1}{\centering\small\color{red}
+    Chưa có hình \texttt{\detokenize{#2}}\\(chạy \texttt{bash scripts/run\_all.sh} để sinh)}}}}}
+
+% ---------------------------------------------------------------- việc cần làm
+% \TODO{...}: chữ đỏ, nhắc phần chưa viết. Trước khi nộp: tìm "\TODO" trong docs/, phải còn 0 chỗ.
+\newcommand{\TODO}[1]{{\color{red}\textbf{[TODO]} #1}}
+
+% ---------------------------------------------------------------- mã nguồn
+% \trichcode[firstline=a, lastline=b]{đường dẫn trong src/}{chú thích}: trích code từ FILE THẬT, không chép tay.
+% Dùng fvextra thay cho listings: listings + XeLaTeX làm đảo vị trí chữ có dấu (à, í, ó...) trong comment.
+\usepackage{caption}
+\usepackage{fvextra}
+\fvset{fontsize=\small, numbers=left, numbersep=6pt, frame=single, framesep=4pt,
+       breaklines=true, tabsize=4}
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=lol, listname={Danh sách mã nguồn}, name={Mã nguồn}]{maNguon}
+\newcommand{\srcdir}{../../src/}
+\newcommand{\trichcode}[3][]{\par\VerbatimInput[#1]{\srcdir #2}\captionof{maNguon}{#3}\par}
+
+% Tên tiếng Việt cho các thành phần
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\listalgorithmname}{Danh sách thuật toán}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}

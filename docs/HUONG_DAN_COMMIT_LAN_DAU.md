@@ -25,7 +25,7 @@ Vì sao phải làm: đề bắt buộc **mỗi người commit bằng tài kho�
 
 - Tuấn sẽ mời bạn sau khi nhận được tên tài khoản. Bạn sẽ nhận email *"tuan34365 invited you to collaborate"*.
 - Bấm **View invitation** → **Accept invitation**.
-- Không thấy email thì vào https://github.com/tuan34365/ttss-ck-chude12/invitations.
+- Không thấy email thì vào https://github.com/tuan34365/parallel-merge-openmp/invitations.
 
 ### Bước 5. Tải repo về máy
 
@@ -34,14 +34,14 @@ Vì sao phải làm: đề bắt buộc **mỗi người commit bằng tài kho�
 
 ```bash
 cd /d
-git clone https://github.com/tuan34365/ttss-ck-chude12.git
-cd ttss-ck-chude12
+git clone https://github.com/tuan34365/parallel-merge-openmp.git
+cd parallel-merge-openmp
 git config --global user.name "Họ Tên Của Bạn"
 git config --global user.email "email-an-o-buoc-2@users.noreply.github.com"
 ```
 
 - Lần đầu clone sẽ hiện cửa sổ đăng nhập GitHub. Chọn **Sign in with your browser** → **Authorize**.
-- Repo được tải về `D:\ttss-ck-chude12`. **Đừng** đặt repo trong thư mục có dấu tiếng Việt.
+- Repo được tải về `D:\parallel-merge-openmp`. **Đừng** đặt repo trong thư mục có dấu tiếng Việt.
 
 ### Bước 6. Điền tên của bạn
 
@@ -66,7 +66,7 @@ git push
 
 ### Bước 8. Kiểm tra
 
-- Mở https://github.com/tuan34365/ttss-ck-chude12/commits/main
+- Mở https://github.com/tuan34365/parallel-merge-openmp/commits/main
 - Thấy commit *"docs: them thong tin Nguoi X"* kèm **tên tài khoản của bạn** là xong. Chụp màn hình gửi vào nhóm.
 
 ### Lỗi thường gặp

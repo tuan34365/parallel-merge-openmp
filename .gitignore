@@ -20,3 +20,13 @@ __pycache__/
 Thumbs.db
 ~$*.docx
 ~$*.pptx
+
+# LaTeX: file trung gian khi biên dịch (bash scripts/build_docs.sh)
+docs/report/build/
+docs/slides/build/
+docs/**/build.log
+# Thông tin cá nhân trang bìa: chỉ để trên máy, không commit, không tải lên Overleaf/Prism
+docs/common/thongtin.tex
+# PDF sinh ra khi biên dịch; bản nộp cuối commit bằng: git add -f docs/BaoCao.pdf docs/Slide.pdf
+docs/BaoCao.pdf
+docs/Slide.pdf

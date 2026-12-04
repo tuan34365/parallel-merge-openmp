@@ -186,6 +186,20 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: AI kiểm tra 375/375 dòng `merge.csv` có correct = 1; `loadbalance.csv` có dòng naive và path cho M1, M2; nearly_sorted: naive max/mean đúng (p + 1)/2, path bằng 1. Tự mở `results_quick/raw/loadbalance.csv` xem số.
 - Commit/issue liên quan: 4c97664, PR #5
 
+### 16
+- Thời gian: 29/11/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: (a) review, chạy thử và merge PR #5, #6 của Người 2; (b) so sánh Word / Google Docs / LaTeX / Prism theo yêu cầu đề; (c) dựng khung báo cáo và slide LaTeX, script biên dịch, GitHub Actions.
+- Prompt hoặc tóm tắt prompt: "Review đi để merge"; "Phương án nào sát với yêu cầu của thầy nhất?"; "Dựng khung báo cáo, slide (LaTeX)".
+- Kết quả:
+  - Merge thử #5 → #6 trên bản clone riêng: không xung đột, `test_merge` 2136 pass (cả khi `OMP_THREAD_LIMIT=3`), quick M1, M2, S1, S3 mọi dòng correct = 1.
+  - `docs/common/kieu.tex`, `docs/report/*.tex` (mỗi người một file chương, nội dung để `\TODO`), `docs/slides/*.tex`, `scripts/build_docs.sh`, `.github/workflows/docs.yml`, README mục 3b.
+- Phần đã sử dụng: ___
+- Chỉnh sửa của nhóm: ___
+- Kiểm chứng: biên dịch trong WSL (TeX Live 2022, XeLaTeX) ra `BaoCao.pdf` 16 trang, `Slide.pdf` 13 trang; xem ảnh từng trang: tiếng Việt đúng ở bìa, tiêu đề, chú thích và code trích từ `src/`. Phát hiện `listings` + XeLaTeX đảo vị trí chữ có dấu trong comment → đổi sang `fvextra`. Thử chèn 1 hình chạy thử để kiểm tra `\hinh` (đã xóa, không dùng cho báo cáo). *(Người 1 tự chạy lại `bash scripts/build_docs.sh` và ghi xác nhận.)*
+- Commit/issue liên quan: review PR #5, #6; nhánh `docs/khung-latex`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
