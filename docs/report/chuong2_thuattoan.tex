@@ -1,24 +1,488 @@
 % chuong2_thuattoan.tex - Chương 2, mục 2.1–2.5. Chủ sở hữu: Người 2.
-% Phần này không cần số liệu đo, viết được ngay.
+% Phần này không dùng số đo thời gian. Các con số đếm phần tử (elems) là tất định, in ra từ test_merge.
 \chapter{Trộn hai danh sách đã sắp xếp}
 \label{ch:merge}
 
 \section{Bài toán và ứng dụng}
 \label{sec:merge-baitoan}
-\TODO{N2: định nghĩa, quy tắc bằng nhau lấy A trước (trộn ổn định), ứng dụng (merge sort, cơ sở dữ liệu...).}
+
+Cho hai mảng số nguyên đã sắp xếp không giảm $A = (A_0, \dots, A_{n-1})$ và $B = (B_0, \dots, B_{m-1})$.
+Cần tạo mảng $C$ gồm $N = n + m$ phần tử, là hoán vị của các phần tử của $A$ và $B$, cũng sắp xếp không giảm.
+Kiểu dữ liệu trong cài đặt là \texttt{int32\_t} (4 byte), chỉ số dùng \texttt{std::size\_t}.
+Ký hiệu $A[x..y)$ là các phần tử $A_x, \dots, A_{y-1}$ (nửa mở, giống C++).
+
+\paragraph{Quy tắc khi bằng nhau: ưu tiên A.}
+Khi $A_i = B_j$, nhóm quy ước lấy $A_i$ trước. Như vậy
+\[
+  A_i \text{ đứng trước } B_j \iff A_i \le B_j, \qquad B_j \text{ đứng trước } A_i \iff B_j < A_i .
+\]
+Đây chính là quy tắc của \texttt{std::merge}, và làm phép trộn \emph{ổn định}: các phần tử bằng nhau giữ
+thứ tự nguồn gốc (mọi phần tử của $A$ trước mọi phần tử bằng nó của $B$). Với số nguyên thuần, hai cách
+xử lý khác nhau vẫn cho cùng giá trị $C$; nhưng khi trộn bản ghi theo khóa, hoặc khi phép trộn là bước con
+của merge sort ổn định, thì quy tắc này phải được giữ \emph{ở mọi chỗ}: trong trộn tuần tự, trong điểm cắt
+của bản song song v1 và trong hàm \texttt{co\_rank} của bản v2. Mục~\ref{sec:merge-songsong} cho thấy chỉ
+cần một chỗ dùng sai là cách chia việc giữa các luồng thay đổi.
+
+\paragraph{Ứng dụng.}
+\begin{itemize}
+  \item \textbf{Merge sort}: bước trộn là phần việc chính ở mỗi mức đệ quy (mục~\ref{sec:merge-sort}).
+  \item \textbf{Sắp xếp ngoài} (external sort): sắp từng khối vừa bộ nhớ rồi trộn các khối đã sắp.
+  \item \textbf{Cơ sở dữ liệu}: phép nối sort-merge join, gộp kết quả đã sắp của nhiều phân vùng, gộp các
+        tệp đã sắp trong cây LSM.
+  \item \textbf{Tìm kiếm văn bản}: hợp hoặc giao hai danh sách chỉ mục ngược (posting list) đã sắp theo mã tài liệu.
+\end{itemize}
 
 \section{Thuật toán tuần tự}
 \label{sec:merge-tuantu}
-\TODO{N2: hai con trỏ, $O(n+m)$. Mã giả hoặc trích \texttt{src/merge/merge\_seq.cpp}.}
+
+Thuật toán hai con trỏ: $i$ chạy trên $A$, $j$ chạy trên $B$, $k$ là vị trí ghi trên $C$. Mỗi bước so sánh
+$A_i$ với $B_j$, ghi phần tử nhỏ hơn (bằng nhau thì lấy $A_i$) rồi tăng con trỏ tương ứng. Khi một mảng hết,
+chép nốt phần còn lại của mảng kia.
+
+\trichcode[firstline=4, lastline=13]{merge/merge_seq.cpp}{Trộn tuần tự, trích \texttt{src/merge/merge\_seq.cpp}}
+\label{code:merge-seq}
+
+\paragraph{Độ phức tạp.}
+Mỗi phần tử của $C$ được ghi đúng một lần, nên thời gian là $\Theta(n + m)$, với tối đa $n + m - 1$ phép so sánh.
+Bộ nhớ phụ $O(1)$ (ghi thẳng vào $C$). Với mỗi phần tử của $C$, thuật toán đọc 4 byte, ghi 4 byte và chỉ làm
+một phép so sánh, nên khi $N$ lớn (mảng vượt cache) tốc độ bị giới hạn bởi băng thông bộ nhớ chứ không bởi
+khả năng tính toán. Điều này ảnh hưởng đến mức tăng tốc có thể đạt được khi song song hóa (thảo luận ở
+mục~\ref{sec:merge-thaoluan}).
 
 \section{Thiết kế PCAM}
 \label{sec:merge-pcam}
-\TODO{N2.}
+
+Áp dụng phương pháp PCAM (Partitioning, Communication, Agglomeration, Mapping) cho bài trộn.
+
+\paragraph{Partitioning (phân hoạch).}
+Phân hoạch theo miền dữ liệu, có hai cách:
+\begin{itemize}
+  \item \emph{Theo đầu vào $A$} (dẫn tới v1): tác vụ nhỏ nhất là ``đặt $A_i$ vào đúng vị trí trong $C$''.
+        Vị trí đó là $i + \#\{j : B_j < A_i\}$, tìm được bằng tìm kiếm nhị phân trên $B$. Phần tử của $B$
+        được gán theo $A$, nên khối lượng việc của mỗi tác vụ phụ thuộc vào giá trị dữ liệu.
+  \item \emph{Theo đầu ra $C$} (dẫn tới v2, Merge Path): tác vụ nhỏ nhất là ``tính $C_k$''. Muốn biết
+        $C_k$ đến từ $A$ hay $B$ chỉ cần biết trong $k$ phần tử đầu của $C$ có bao nhiêu phần tử của $A$,
+        tức giá trị $\mathrm{co\_rank}(k)$ (mục~\ref{sec:merge-songsong}). Mọi tác vụ có khối lượng như nhau.
+\end{itemize}
+
+\paragraph{Communication (truyền thông).}
+$A$ và $B$ chỉ được đọc, nên các tác vụ đọc chung không cần đồng bộ. Mỗi tác vụ ghi một vùng riêng của $C$,
+không có ghi chung. Phụ thuộc duy nhất giữa các tác vụ kề nhau là \emph{điểm cắt}: tác vụ sau bắt đầu đúng
+chỗ tác vụ trước kết thúc. Thay vì truyền điểm cắt từ tác vụ này sang tác vụ kia, mỗi tác vụ \emph{tự tính lại}
+hai điểm cắt ở hai đầu của mình bằng tìm kiếm nhị phân (tính trùng một ít để khỏi phải trao đổi). Đồng bộ duy nhất
+là rào chắn ngầm cuối vùng \texttt{\#pragma omp parallel}.
+
+\paragraph{Agglomeration (gộp).}
+Một tác vụ cho mỗi phần tử thì mỗi phần tử tốn một lần tìm nhị phân, $O(N \log N)$, tệ hơn trộn tuần tự.
+Vì vậy gộp các phần tử liên tiếp thành $p$ khối: v1 gộp theo đoạn liên tiếp của $A$, v2 gộp theo đoạn liên tiếp
+của $C$, mỗi khối dài $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$. Trong một khối, các phần tử được tính bằng
+trộn tuần tự (Mã nguồn~\ref{code:merge-seq}), chỉ cần tìm nhị phân ở hai đầu khối. Chi phí tìm điểm cắt
+còn $O(p \log N)$, rất nhỏ so với $O(N)$ phần trộn.
+
+\paragraph{Mapping (ánh xạ).}
+Mỗi khối gán cho một luồng OpenMP, cố định (tĩnh): khối $t$ cho luồng $t$, trong vùng
+\texttt{\#pragma omp parallel num\_threads(p)}. Phòng khi OpenMP cấp ít hơn $p$ luồng, luồng \texttt{tid} làm
+các khối \texttt{tid}, \texttt{tid + nth}, \dots{} nên mọi khối vẫn được làm. Với v2, các khối dài bằng nhau nên
+ánh xạ tĩnh là đủ; với v1, ánh xạ tĩnh để lộ rõ mất cân bằng tải (mục~\ref{sec:merge-songsong}), đúng mục đích
+so sánh.
+
+\begin{table}[h]
+\centering
+\caption{Tóm tắt PCAM cho hai phương án trộn song song}
+\label{tab:merge-pcam}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+ & \textbf{v1: chia theo A} & \textbf{v2: Merge Path} \\
+\midrule
+Phân hoạch & $p$ đoạn đều của $A$ & $p$ đoạn đều của $C$ \\
+Truyền thông & mỗi luồng tự tìm 2 điểm cắt trên $B$ (\texttt{lower\_bound}) & mỗi luồng tự tính 2 lần \texttt{co\_rank} \\
+Gộp & đoạn $A$ + phần $B$ tương ứng, trộn tuần tự & $\approx N/p$ phần tử của $C$, trộn tuần tự \\
+Ánh xạ & tĩnh, khối $t$ cho luồng $t$ & tĩnh, khối $t$ cho luồng $t$ \\
+Khối lượng mỗi luồng & phụ thuộc dữ liệu & $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Song song hóa: chia theo A và Merge Path}
 \label{sec:merge-songsong}
-\TODO{N2: v1 (điểm cắt \texttt{lower\_bound}, vì sao không dùng \texttt{upper\_bound}); v2 Merge Path và \texttt{co\_rank}, hình đường trộn; phân tích cân bằng tải, tỉ lệ lệch lý thuyết $(p+1)/2$ của v1.}
+
+Cả hai phương án có chung khung: tìm điểm cắt để chia bài toán thành $p$ bài trộn con độc lập, mỗi luồng trộn
+một bài con bằng \texttt{merge\_seq} vào một đoạn riêng của $C$. Hai phương án chỉ khác ở cách chọn điểm cắt.
+Ví dụ dùng xuyên suốt mục này:
+\begin{gather*}
+  A = [1, 3, 5, 7, 9],\quad B = [2, 4, 6, 8],\quad n = 5,\ m = 4,\ p = 3,\\
+  N = 9,\quad C = [1, 2, 3, 4, 5, 6, 7, 8, 9].
+\end{gather*}
+
+\subsection{v1: chia đều A, điểm cắt trên B bằng lower\_bound}
+\label{subsec:merge-v1}
+
+Chia $A$ thành $p$ đoạn gần bằng nhau. Với $q = \lfloor n/p \rfloor$, $r = n \bmod p$, điểm cắt thứ $t$ trên $A$ là
+$a_t = t q + \min(t, r)$: $r$ đoạn đầu nhận thêm một phần tử, nên độ dài các đoạn $A$ chênh nhau tối đa 1 (nếu $p > n$
+thì các đoạn cuối rỗng). Điểm cắt tương ứng trên $B$ là số phần tử của $B$ phải đứng trước $A_{a_t}$ trong $C$,
+tức số phần tử $B$ \emph{nhỏ hơn hẳn} $A_{a_t}$:
+\[
+  b_t = \#\{ j : B_j < A_{a_t} \} = \texttt{lower\_bound}(B, A_{a_t}), \qquad b_0 = 0,\quad b_p = m,
+\]
+và khi $a_t = n$ (hết $A$) thì $b_t = m$. Luồng $t$ trộn $A[a_t..a_{t+1})$ với $B[b_t..b_{t+1})$, ghi vào $C$ từ
+vị trí $a_t + b_t$ (Thuật toán~\ref{alg:merge-v1}).
+
+\begin{algorithm}[h]
+\caption{v1 -- chia đều $A$ (\texttt{merge\_par\_naive})}
+\label{alg:merge-v1}
+\begin{algorithmic}[1]
+\Require $A$ độ dài $n$, $B$ độ dài $m$ đã sắp; số luồng $p$
+\Ensure $C = \mathrm{merge}(A, B)$
+\State $q \gets \lfloor n/p \rfloor$, \quad $r \gets n \bmod p$
+\ForAll{luồng $t = 0, \dots, p-1$ \textbf{song song}}
+  \State $a_0 \gets t q + \min(t, r)$, \quad $a_1 \gets (t+1) q + \min(t+1, r)$
+  \State $b_0 \gets \textsc{Cut}(t, a_0)$, \quad $b_1 \gets \textsc{Cut}(t+1, a_1)$
+  \State $\textsc{MergeSeq}(A[a_0..a_1),\ B[b_0..b_1),\ C + a_0 + b_0)$
+\EndFor
+\Statex
+\Function{Cut}{$t, a$} \Comment{số phần tử $B$ đứng trước $A_a$}
+  \If{$t = 0$} \Return $0$ \EndIf
+  \If{$a = n$} \Return $m$ \EndIf
+  \State \Return $\texttt{lower\_bound}(B, A_a)$ \Comment{$\#\{j : B_j < A_a\}$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Trên ví dụ: $q = 1$, $r = 2$, nên $a = (0, 2, 4, 5)$ và $b = (0, 2, 4, 4)$. Ba luồng trộn
+$[1,3]+[2,4]$, $[5,7]+[6,8]$ và $[9]+[\,]$, số phần tử lần lượt $4, 4, 1$: ngay cả với dữ liệu xen kẽ đều,
+v1 đã lệch, vì nó chỉ chia đều $A$, còn số phần tử $B$ mỗi luồng nhận phụ thuộc vào giá trị.
+
+\paragraph{Vì sao dùng \texttt{lower\_bound} mà không dùng \texttt{upper\_bound}.}
+\texttt{upper\_bound} đếm cả các $B_j = A_{a_t}$, tức đặt chúng \emph{trước} $A_{a_t}$, trái với quy tắc ưu tiên $A$.
+Ví dụ $A = [1, 2^a, 2^a, 5]$, $B = [2^b, 2^b, 3]$, $p = 2$ (chữ mũ ghi nguồn gốc). Điểm cắt trên $A$ là $a_1 = 2$,
+$A_2 = 2$.
+\begin{itemize}
+  \item \texttt{lower\_bound} cho $b_1 = 0$: luồng 0 trộn $[1, 2^a]$, luồng 1 trộn $[2^a, 5] + [2^b, 2^b, 3]$.
+        Kết quả $1, 2^a, 2^a, 2^b, 2^b, 3, 5$, đúng như \texttt{std::merge}; số phần tử mỗi luồng $\{2, 5\}$.
+  \item \texttt{upper\_bound} cho $b_1 = 2$: luồng 0 trộn $[1, 2^a] + [2^b, 2^b]$, luồng 1 trộn $[2^a, 5] + [3]$.
+        Kết quả $1, 2^a, 2^b, 2^b, 2^a, 3, 5$: giá trị vẫn tăng dần nhưng $2^a$ thứ hai bị đẩy ra sau các $2^b$
+        (mất tính ổn định), và số phần tử mỗi luồng thành $\{4, 3\}$.
+\end{itemize}
+Với \texttt{int32\_t}, so sánh $C$ với \texttt{std::merge} không phân biệt được hai cách, nên \texttt{test\_merge}
+kiểm tra riêng số phần tử mỗi luồng của ví dụ này phải là $\{2, 5\}$ (mục~\ref{subsec:merge-kiemthu}).
+
+\subsection{v2: Merge Path và co-rank}
+\label{subsec:merge-v2}
+
+\paragraph{Đường trộn.}
+Xem phép trộn như một đường đi trên lưới $(n+1) \times (m+1)$ điểm, từ góc $(0, 0)$ tới $(n, m)$: lấy một phần tử
+của $A$ thì đi xuống ($i \gets i + 1$), lấy một phần tử của $B$ thì đi sang phải ($j \gets j + 1$). Sau $k$ bước ta
+đứng ở điểm $(i, j)$ với $i + j = k$: đã ghi xong $k$ phần tử đầu của $C$, gồm $i$ phần tử của $A$ và $j$ phần tử
+của $B$. Các điểm có $i + j = k$ nằm trên một đường chéo, và đường trộn cắt mỗi đường chéo đúng một lần.
+Muốn mỗi luồng trộn đúng $N/p$ phần tử, ta chia $C$ tại $k_t = t \lfloor N/p \rfloor + \min(t, N \bmod p)$ rồi
+tìm chỗ đường trộn cắt các đường chéo $i + j = k_t$ (Hình~\ref{fig:merge-path}).
+\TODO{N1: thêm trích dẫn bài báo gốc về Merge Path (Odeh và cộng sự) sau khi tự mở kiểm tra nguồn.}
+
+\begin{figure}[h]
+\centering
+\setlength{\unitlength}{1.05cm}
+\begin{picture}(7.2,7.4)(-1.6,-6.2)
+  % nhãn cột: j và B[j] (B[j] nằm giữa cột j và j+1: đi sang phải qua đó là lấy B[j])
+  \put(0,0.3){\makebox(0,0)[b]{\scriptsize $j{=}0$}}
+  \put(1,0.3){\makebox(0,0)[b]{\scriptsize $1$}}
+  \put(2,0.3){\makebox(0,0)[b]{\scriptsize $2$}}
+  \put(3,0.3){\makebox(0,0)[b]{\scriptsize $3$}}
+  \put(4,0.3){\makebox(0,0)[b]{\scriptsize $4$}}
+  \put(0.5,0.75){\makebox(0,0)[b]{\small $2$}}
+  \put(1.5,0.75){\makebox(0,0)[b]{\small $4$}}
+  \put(2.5,0.75){\makebox(0,0)[b]{\small $6$}}
+  \put(3.5,0.75){\makebox(0,0)[b]{\small $8$}}
+  \put(-0.45,0.75){\makebox(0,0)[br]{\small $B$:}}
+  % nhãn hàng: i và A[i] (A[i] nằm giữa hàng i và i+1)
+  \put(-0.3,0){\makebox(0,0)[r]{\scriptsize $i{=}0$}}
+  \put(-0.3,-1){\makebox(0,0)[r]{\scriptsize $1$}}
+  \put(-0.3,-2){\makebox(0,0)[r]{\scriptsize $2$}}
+  \put(-0.3,-3){\makebox(0,0)[r]{\scriptsize $3$}}
+  \put(-0.3,-4){\makebox(0,0)[r]{\scriptsize $4$}}
+  \put(-0.3,-5){\makebox(0,0)[r]{\scriptsize $5$}}
+  \put(-1.0,-0.5){\makebox(0,0)[r]{\small $1$}}
+  \put(-1.0,-1.5){\makebox(0,0)[r]{\small $3$}}
+  \put(-1.0,-2.5){\makebox(0,0)[r]{\small $5$}}
+  \put(-1.0,-3.5){\makebox(0,0)[r]{\small $7$}}
+  \put(-1.0,-4.5){\makebox(0,0)[r]{\small $9$}}
+  \put(-1.0,0.3){\makebox(0,0)[rb]{\small $A$}}
+  % lưới điểm
+  \multiput(0,0)(1,0){5}{\multiput(0,0)(0,-1){6}{\circle*{0.07}}}
+  % hai đường chéo k = 3 và k = 6
+  {\color{gray}
+  \put(0,-3){\line(1,1){3}}
+  \put(1,-5){\line(1,1){3}}
+  \put(3.1,0.05){\makebox(0,0)[bl]{\scriptsize $k{=}3$}}
+  \put(4.1,-1.95){\makebox(0,0)[bl]{\scriptsize $k{=}6$}}}
+  % đường trộn: A=1, B=2, A=3, B=4, A=5, B=6, A=7, B=8, A=9
+  {\color{blue}\linethickness{1.2pt}
+  \put(0,0){\line(0,-1){1}}  \put(0,-1){\line(1,0){1}}
+  \put(1,-1){\line(0,-1){1}} \put(1,-2){\line(1,0){1}}
+  \put(2,-2){\line(0,-1){1}} \put(2,-3){\line(1,0){1}}
+  \put(3,-3){\line(0,-1){1}} \put(3,-4){\line(1,0){1}}
+  \put(4,-4){\line(0,-1){1}}}
+  % điểm cắt
+  {\color{red}
+  \put(1,-2){\circle*{0.22}} \put(3,-3){\circle*{0.22}}
+  \put(1.15,-2.15){\makebox(0,0)[tl]{\scriptsize $(2,1)$}}
+  \put(3.15,-3.15){\makebox(0,0)[tl]{\scriptsize $(3,3)$}}}
+  \put(0,0){\circle{0.22}} \put(4,-5){\circle{0.22}}
+  % luồng phụ trách từng đoạn đường
+  \put(0.9,-1.5){\makebox(0,0)[r]{\scriptsize luồng 0}}
+  \put(2.1,-2.5){\makebox(0,0)[l]{\scriptsize luồng 1}}
+  \put(3.9,-4.5){\makebox(0,0)[r]{\scriptsize luồng 2}}
+\end{picture}
+\caption{Đường trộn (xanh) của $A = [1,3,5,7,9]$, $B = [2,4,6,8]$. Đi xuống: lấy phần tử $A$ ghi bên trái;
+đi sang phải: lấy phần tử $B$ ghi bên trên. Chia $C$ cho $p = 3$ luồng tại $k = 3$ và $k = 6$; điểm cắt (đỏ) là
+giao của đường trộn với hai đường chéo $i + j = k$ (xám).}
+\label{fig:merge-path}
+\end{figure}
+
+\paragraph{Co-rank.}
+Đặt $\mathrm{co\_rank}(k) = i$ là số phần tử của $A$ nằm trong $k$ phần tử đầu của $C$; khi đó $j = k - i$.
+Không cần đi cả đường trộn để biết điểm cắt: tìm nhị phân $i$ trên đoạn hợp lệ của đường chéo,
+$i \in [\max(0, k - m),\ \min(k, n)]$ (không lấy quá $m$ phần tử $B$, không lấy quá $n$ phần tử $A$).
+Ở bước thử $i = \mathit{mid}$, đã lấy $\mathit{mid}$ phần tử $A$ và $k - \mathit{mid}$ phần tử $B$; phần tử $A$
+kế tiếp là $A_{\mathit{mid}}$, phần tử $B$ lấy sau cùng là $B_{k-\mathit{mid}-1}$.
+\begin{itemize}
+  \item Nếu $A_{\mathit{mid}} \le B_{k-\mathit{mid}-1}$: $A_{\mathit{mid}}$ lẽ ra phải đứng trước phần tử $B$ đó
+        (bằng nhau thì $A$ trước), tức lấy quá ít $A$, nên $\mathit{lo} \gets \mathit{mid} + 1$.
+  \item Ngược lại: đã đủ $A$, nên $\mathit{hi} \gets \mathit{mid}$.
+\end{itemize}
+Khi $\mathit{mid}$ tăng thì $A_{\mathit{mid}}$ không giảm còn $B_{k-\mathit{mid}-1}$ không tăng, nên điều kiện
+``đúng rồi sai'' theo $\mathit{mid}$ và tìm nhị phân hợp lệ. Độ dài đoạn tìm không quá $\min(n, m)$, nên mỗi lần
+gọi tốn $O(\log \min(n, m))$ bước. Chỉ số luôn trong mảng: $\mathit{mid} < \mathit{hi} \le n$ và
+$0 \le k - \mathit{mid} - 1 \le m - 1$. Phép so sánh $\le$ ở đây là cùng một quy tắc ưu tiên $A$ với
+\texttt{merge\_seq}; đổi thành $<$ thì \texttt{test\_merge} báo sai ở ví dụ có phần tử trùng.
+
+\trichcode[firstline=13, lastline=24]{merge/co_rank.hpp}{Hàm \texttt{co\_rank}, trích \texttt{src/merge/co\_rank.hpp}}
+
+Trên ví dụ, với $k = 3$: đoạn tìm $[0, 3]$; thử $\mathit{mid} = 1$: $A_1 = 3 \le B_1 = 4$ nên $\mathit{lo} = 2$;
+thử $\mathit{mid} = 2$: $A_2 = 5 \le B_0 = 2$ sai nên $\mathit{hi} = 2$; dừng ở $i = 2$, $j = 1$. Với $k = 6$: đoạn
+$[2, 5]$; $\mathit{mid} = 3$: $A_3 = 7 \le B_2 = 6$ sai, $\mathit{hi} = 3$; $\mathit{mid} = 2$: $A_2 = 5 \le B_3 = 8$
+đúng, $\mathit{lo} = 3$; dừng ở $i = 3$, $j = 3$. Ba luồng trộn $[1,3]+[2]$, $[5]+[4,6]$, $[7,9]+[8]$, mỗi luồng
+đúng 3 phần tử, so với $4, 4, 1$ của v1 trên cùng dữ liệu.
+
+\begin{algorithm}[h]
+\caption{v2 -- Merge Path (\texttt{merge\_par\_path})}
+\label{alg:merge-v2}
+\begin{algorithmic}[1]
+\Require $A$ độ dài $n$, $B$ độ dài $m$ đã sắp; số luồng $p$
+\Ensure $C = \mathrm{merge}(A, B)$
+\State $N \gets n + m$, \quad $q \gets \lfloor N/p \rfloor$, \quad $r \gets N \bmod p$
+\ForAll{luồng $t = 0, \dots, p-1$ \textbf{song song}}
+  \State $k_0 \gets t q + \min(t, r)$, \quad $k_1 \gets (t+1) q + \min(t+1, r)$
+  \State $i_0 \gets \mathrm{co\_rank}(k_0)$, \quad $i_1 \gets \mathrm{co\_rank}(k_1)$
+  \State $j_0 \gets k_0 - i_0$, \quad $j_1 \gets k_1 - i_1$
+  \State $\textsc{MergeSeq}(A[i_0..i_1),\ B[j_0..j_1),\ C + k_0)$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Các trường hợp biên đều không cần xử lý riêng: $k = 0$ cho $i = 0$; $k = N$ cho $i = n$; $n = 0$ cho $i = 0$;
+$m = 0$ cho $i = k$. Trong cả bốn trường hợp vòng tìm nhị phân không chạy lần nào. Nếu $p > N$, các luồng thừa
+nhận đoạn rỗng ($k_0 = k_1$) và không trộn gì.
+
+\subsection{Không có tranh chấp dữ liệu}
+
+Tranh chấp dữ liệu (race condition) chỉ xảy ra khi hai luồng cùng truy cập một ô nhớ, ít nhất một luồng ghi, mà
+không có đồng bộ. Ở cả hai phương án:
+\begin{itemize}
+  \item $A$ và $B$ chỉ được đọc.
+  \item Luồng $t$ chỉ ghi đoạn riêng của $C$: v1 ghi $C[a_t + b_t .. a_{t+1} + b_{t+1})$, v2 ghi $C[k_t .. k_{t+1})$.
+        Vì $a_t$ tăng và $b_t$ không giảm (v1), $k_t$ tăng (v2), các đoạn nối tiếp nhau, không giao nhau và phủ
+        đúng $C[0..N)$.
+  \item Điểm cắt chung giữa luồng $t$ và $t+1$ được hai luồng tự tính, bằng cùng một hàm trên cùng dữ liệu, nên
+        ra cùng kết quả: không hở, không chồng.
+  \item Thống kê \texttt{MergeStats} được cấp phát đủ $p$ ô \emph{trước} vùng song song; luồng $t$ chỉ ghi ô thứ $t$.
+\end{itemize}
+Vì vậy chỉ cần một rào chắn ngầm ở cuối vùng song song; ngoài nó không có khóa hay phép nguyên tử nào.
+
+\subsection{Phân tích cân bằng tải}
+\label{subsec:merge-canbang}
+
+Thời gian của bước trộn song song do luồng nặng nhất quyết định. Đo độ mất cân bằng bằng tỉ số
+\[
+  \lambda = \frac{\max_t e_t}{\overline{e}}, \qquad \overline{e} = \frac{N}{p},
+\]
+với $e_t$ là số phần tử luồng $t$ trộn (cột \texttt{elems} trong \texttt{loadbalance.csv}); $\lambda = 1$ là cân bằng hoàn toàn.
+
+\paragraph{v2.} Mọi đoạn dài $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ với \emph{mọi} phân phối dữ liệu, nên
+$\lambda = \lceil N/p \rceil / (N/p) \le 1 + p/N$, thực tế bằng 1 khi $N \gg p$.
+
+\paragraph{v1, trường hợp xấu nhất.}
+Giả sử $n = m$ và mọi phần tử của $B$ lớn hơn mọi phần tử của $A$ (gần với phân phối \texttt{nearly\_sorted}: $A|B$
+gần như đã sắp xếp). Với $t = 1, \dots, p-1$, $A_{a_t}$ nhỏ hơn mọi $B_j$ nên $b_t = 0$, còn $b_p = m$. Vậy $p - 1$
+luồng đầu chỉ trộn $n/p$ phần tử của $A$, còn luồng cuối trộn $n/p + m$ phần tử, gồm cả mảng $B$:
+\[
+  \max_t e_t = \frac{n}{p} + n = \frac{n(p+1)}{p}, \qquad \overline{e} = \frac{2n}{p}, \qquad
+  \lambda_{\text{v1}} = \frac{p + 1}{2}.
+\]
+Thời gian trộn song song xấp xỉ thời gian luồng nặng nhất, gấp $(p+1)/2$ lần lý tưởng, nên tăng tốc của bước trộn
+v1 trên dữ liệu này bị chặn bởi
+\[
+  S_{\text{v1}} \le \frac{p}{(p+1)/2} = \frac{2p}{p+1} < 2
+\]
+dù có bao nhiêu luồng (Bảng~\ref{tab:merge-lambda}). Ngược lại, khi $A$ và $B$ xen kẽ đều (phân phối \texttt{random}),
+mỗi đoạn $A$ kéo theo xấp xỉ $m/p$ phần tử $B$ và v1 gần cân bằng.
+
+\begin{table}[h]
+\centering
+\caption{Độ mất cân bằng lý thuyết của v1 khi mọi $B$ lớn hơn mọi $A$ ($n = m$), và cận trên tăng tốc của bước trộn}
+\label{tab:merge-lambda}
+\begin{tabular}{lcccc}
+\toprule
+$p$ & 2 & 4 & 8 & 16 \\
+\midrule
+$\lambda_{\text{v1}} = (p+1)/2$ & 1{,}5 & 2{,}5 & 4{,}5 & 8{,}5 \\
+Cận tăng tốc $2p/(p+1)$ & 1{,}33 & 1{,}60 & 1{,}78 & 1{,}88 \\
+$\lambda_{\text{v2}}$ & 1 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Phân phối \texttt{nearly\_sorted} của nhóm chỉ cho $A$ và $B$ chồng lấn một phần nhỏ miền giá trị ở cuối $A$; các phần tử
+chồng lấn đều nằm trong đoạn $A$ cuối cùng, nên $b_1 = \dots = b_{p-1} = 0$ và công thức trên vẫn đúng. \texttt{test\_merge}
+in ra số phần tử mỗi luồng với $n = m = 10^6$, $p = 8$: v1 cho $125\,000$ ở 7 luồng đầu và $1\,125\,000$ ở luồng cuối,
+$\lambda = 4{,}5$, trùng với lý thuyết; v2 cho $250\,000$ ở cả 8 luồng, $\lambda = 1$. Các con số này là đếm tất định,
+không phải đo thời gian; số liệu thời gian từng luồng ở mục~\ref{sec:merge-ketqua}.
+
+\subsection{Độ phức tạp và đo thời gian từng pha}
+
+\begin{table}[h]
+\centering
+\caption{Độ phức tạp của các thuật toán trộn ($N = n + m$, $p$ luồng)}
+\label{tab:merge-dophuctap}
+\small
+\begin{tabular}{lccc}
+\toprule
+Thuật toán & Tìm điểm cắt (mỗi luồng) & Trộn (luồng nặng nhất) & Bộ nhớ phụ \\
+\midrule
+\texttt{merge\_seq} & -- & $\Theta(N)$ & $O(1)$ \\
+v1 \texttt{merge\_par\_naive} & $O(\log m)$ & $O(n/p + m)$ xấu nhất & $O(p)$ \\
+v2 \texttt{merge\_par\_path} & $O(\log \min(n, m))$ & $\lceil N/p \rceil$ phần tử, $O(N/p)$ & $O(p)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bộ nhớ phụ $O(p)$ chỉ gồm các điểm cắt và mảng thống kê; không có buffer cỡ $N$ vì các luồng ghi thẳng vào $C$.
+Để tách thời gian theo pha, mỗi luồng đo riêng thời gian tìm hai điểm cắt và thời gian trộn của mình bằng đồng hồ
+\texttt{steady\_clock} (lớp \texttt{Timer} trong \texttt{common.hpp}). Hai pha không có rào chắn ở giữa (mỗi luồng tìm điểm
+cắt xong là trộn ngay), nên \texttt{t\_partition\_ms} và \texttt{t\_merge\_ms} được lấy là \emph{giá trị lớn nhất} theo các
+luồng. v1 và v2 đo theo đúng cùng một cách để so sánh công bằng.
 
 \section{Merge sort song song}
 \label{sec:merge-sort}
-\TODO{N2: task + cutoff, đổi vai a/tmp, bộ nhớ phụ $4n$ byte, ngưỡng insertion sort 32 (ngưỡng thường dùng, chưa đo trên máy nhóm).}
+
+\subsection{Merge sort tuần tự}
+
+Merge sort chia đôi mảng, sắp hai nửa bằng đệ quy rồi trộn hai nửa bằng \texttt{merge\_seq}, với nửa trái luôn ở vị trí
+$A$ nên bằng nhau thì lấy nửa trái trước: thuật toán ổn định, cho kết quả như \texttt{std::stable\_sort}.
+Cài đặt có hai điểm đáng chú ý.
+
+\paragraph{Một buffer phụ, đổi vai \texttt{a} và \texttt{tmp}.}
+Chỉ cấp phát một buffer \texttt{tmp} cỡ $n$ một lần ở hàm ngoài cùng, rồi truyền con trỏ xuống mọi mức đệ quy. Cách viết
+thông thường (trộn sang \texttt{tmp} rồi chép ngược về \texttt{a}) đọc và ghi mỗi phần tử hai lần ở mỗi mức. Để bỏ lần chép
+ngược, có hai hàm đệ quy gọi lẫn nhau:
+\begin{itemize}
+  \item \texttt{sort\_in\_place(a, tmp, n)}: kết quả nằm trong \texttt{a}; sắp hai nửa \emph{vào} \texttt{tmp} rồi trộn về \texttt{a}.
+  \item \texttt{sort\_to(a, out, n)}: kết quả nằm trong \texttt{out}; sắp hai nửa \emph{tại chỗ} trong \texttt{a} rồi trộn sang \texttt{out}.
+\end{itemize}
+Mỗi mức đệ quy chỉ còn đúng một lần trộn ($n$ lần đọc, $n$ lần ghi).
+
+\paragraph{Insertion sort ở lá.}
+Đoạn có không quá 32 phần tử được sắp bằng insertion sort thay vì đệ quy tiếp: ít lời gọi hàm, dữ liệu nằm gọn trong
+cache L1, và insertion sort ổn định (dời phần tử khi $a_{j-1} > x$, không dời khi bằng). Ngưỡng 32 là giá trị thường dùng,
+nhóm chưa đo để chọn trên máy đo.
+
+\trichcode[firstline=43, lastline=64]{merge/mergesort.cpp}{Hai hàm đệ quy đổi vai \texttt{a}/\texttt{tmp}, trích \texttt{src/merge/mergesort.cpp}}
+
+\subsection{Song song bằng OpenMP task và cutoff}
+
+\texttt{mergesort\_par} mở một vùng \texttt{\#pragma omp parallel num\_threads(p)} duy nhất, trong đó \texttt{single} gọi hàm
+đệ quy; bên trong chỉ dùng \texttt{task}. Ở mỗi nút đệ quy (Thuật toán~\ref{alg:mergesort-par}): nửa trái là một task cho
+luồng khác nhận, nửa phải do luồng hiện tại tự làm, \texttt{taskwait} chờ cả hai xong rồi mới trộn.
+
+\paragraph{Cutoff.} Đoạn có không quá \texttt{cutoff} phần tử thì sắp tuần tự, không tạo task nữa (mặc định $2^{14} = 16\,384$).
+Cutoff nhỏ thì nhiều task, chi phí tạo và điều phối task lớn; cutoff lớn thì ít task, khó chia đều cho $p$ luồng. Lượt đo S3
+thử $\texttt{cutoff} \in \{1024,\ 16\,384,\ 262\,144\}$ để chọn (kết quả ở mục~\ref{sec:merge-ketqua}).
+
+\paragraph{Trộn song song ở các mức trên.}
+Nếu chỉ song song hai nửa mà trộn tuần tự, thời gian không thể nhỏ hơn tổng thời gian trộn dọc một nhánh từ gốc xuống,
+$n + n/2 + n/4 + \dots \approx 2n$ bước, trong khi tổng công việc khoảng $n \log_2(n/32)$ bước. Với $n = 10^7$ thì
+$\log_2(n/32) \approx 18$, nên tăng tốc tối đa chỉ khoảng 9 dù có bao nhiêu luồng. Vì vậy bước trộn ở các mức trên được chia
+thành nhiều task theo đúng ý tưởng Merge Path: hàm \texttt{merge\_tasks} chia đoạn kết quả thành \texttt{parts} đoạn đều nhau,
+mỗi task tự tính \texttt{co\_rank} ở hai đầu đoạn của mình rồi gọi \texttt{merge\_seq}. Ở gốc $\texttt{parts} = p$, mỗi mức
+xuống chia đôi (vì có hai nút trộn song song), và không chia thành mẩu ngắn hơn cutoff:
+$\texttt{parts} = \max(1, \min(\texttt{parts}, \lfloor n/\texttt{cutoff} \rfloor))$. Như vậy khoảng $\log_2 p$ mức trên cùng
+trộn song song, mỗi mức có đủ $p$ mẩu việc; các mức dưới đã có $\ge p$ nút chạy song song nên trộn tuần tự là đủ.
+
+Không gọi thẳng \texttt{merge\_par\_path} ở bước trộn: hàm đó có vùng \texttt{\#pragma omp parallel} riêng, gọi từ trong một
+task là song song lồng nhau. Mặc định libgomp chỉ cấp 1 luồng cho vùng bên trong (trộn ở gốc thành tuần tự); nếu bật lồng
+nhau thì lại tạo tới $p \times p$ luồng. \texttt{merge\_tasks} dùng lại chính $p$ luồng đã có.
+
+\begin{algorithm}[h]
+\caption{Merge sort song song (\texttt{mergesort\_par}), nhánh kết quả nằm trong $a$}
+\label{alg:mergesort-par}
+\begin{algorithmic}[1]
+\Function{PSortInPlace}{$a, \mathit{tmp}, n, \mathit{cutoff}, \mathit{parts}$}
+  \If{$n \le \mathit{cutoff}$} \State $\textsc{SortInPlace}(a, \mathit{tmp}, n)$; \Return \EndIf
+  \State $h \gets \lfloor n/2 \rfloor$, \quad $s \gets \max(1, \lfloor \mathit{parts}/2 \rfloor)$
+  \State \textbf{task:} $\textsc{PSortTo}(a, \mathit{tmp}, h, \mathit{cutoff}, s)$ \Comment{nửa trái vào $\mathit{tmp}[0..h)$}
+  \State $\textsc{PSortTo}(a + h, \mathit{tmp} + h, n - h, \mathit{cutoff}, s)$ \Comment{nửa phải, luồng hiện tại}
+  \State \textbf{taskwait}
+  \State $\textsc{MergeTasks}(\mathit{tmp}[0..h),\ \mathit{tmp}[h..n),\ a,\ \max(1, \min(\mathit{parts}, \lfloor n/\mathit{cutoff} \rfloor)))$
+\EndFunction
+\Statex \Comment{\textsc{PSortTo} giống hệt, đổi vai: sắp hai nửa tại chỗ trong $a$, trộn sang $\mathit{out}$}
+\Function{MergeTasks}{$L, R, \mathit{out}, \mathit{parts}$}
+  \If{$\mathit{parts} = 1$} \State $\textsc{MergeSeq}(L, R, \mathit{out})$; \Return \EndIf
+  \For{$t = 0, \dots, \mathit{parts} - 1$}
+    \State \textbf{task:} trộn đoạn $t$ của $\mathit{out}$ như Thuật toán~\ref{alg:merge-v2} (hai lần $\mathrm{co\_rank}$ + \textsc{MergeSeq})
+  \EndFor
+  \State \textbf{taskwait}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Không có tranh chấp dữ liệu.} Task nửa trái chỉ ghi \texttt{a[0..h)} và \texttt{tmp[0..h)}, nửa phải chỉ ghi
+\texttt{[h..n)}; bước trộn chỉ bắt đầu sau \texttt{taskwait}, khi cả hai nửa đã sắp xong và chỉ được đọc. Mỗi task trộn ghi
+một đoạn riêng của mảng đích, như v2. Cuối \texttt{single} có rào chắn ngầm, nên mọi task đã xong trước khi \texttt{tmp} được
+giải phóng.
+
+\subsection{Độ phức tạp và bộ nhớ phụ}
+
+\begin{itemize}
+  \item \textbf{Thời gian}: $\Theta(n \log n)$ công việc cho cả hai bản (đệ quy sâu khoảng $\log_2(n/32)$ mức, mỗi mức trộn
+        $n$ phần tử, cộng $O(32\,n)$ cho insertion sort ở lá). Với $p$ luồng, mỗi mức đều chia được thành $\ge p$ mẩu việc
+        (mức trên nhờ \texttt{merge\_tasks}, mức dưới nhờ số nút), nên thời gian lý tưởng là $O\big((n \log n)/p\big)$ cộng
+        chi phí tạo task và $O(\log n)$ lần \texttt{co\_rank} trên mỗi nhánh.
+  \item \textbf{Bộ nhớ phụ}: đúng một buffer \texttt{tmp} $n$ phần tử, tức $4n$ byte với \texttt{int32\_t} (ví dụ 40~MB khi
+        $n = 10^7$), dùng chung cho mọi task; không cấp phát trong đệ quy. Cộng thêm ngăn xếp đệ quy $O(\log n)$ khung và các
+        task đang chờ (số task không quá $O(n/\texttt{cutoff} + p \log p)$).
+\end{itemize}
+
+\subsection{Kiểm thử tính đúng}
+\label{subsec:merge-kiemthu}
+
+Chương trình \texttt{tests/test\_merge.cpp} (chạy: \texttt{bash scripts/run\_tests.sh}) kiểm tra:
+\begin{itemize}
+  \item \textbf{Trộn}: \texttt{merge\_seq}, v1, v2 so với \texttt{std::merge} trên mọi tổ hợp 3 phân phối
+        (\texttt{random}, \texttt{nearly\_sorted}, \texttt{dup\_heavy}) $\times$ $n, m \in \{0, 1, 7, 1000, 10^6\}$
+        $\times$ $p \in \{1, 2, 3, 8, 16, 64\}$ ($p = 64 > n + m$ ở các cỡ nhỏ). Mảng $C$ được điền trước một giá trị lạ
+        không có trong dữ liệu, nên ô nào thuật toán quên ghi sẽ lộ ra. Với bản song song kiểm tra thêm \texttt{MergeStats}
+        có đúng $p$ ô và tổng số phần tử các luồng bằng $n + m$.
+  \item \textbf{Quy tắc bằng nhau}: ví dụ ở mục~\ref{subsec:merge-v1} phải cho số phần tử mỗi luồng $\{2, 5\}$ (dùng
+        \texttt{upper\_bound} sẽ ra $\{4, 3\}$); \texttt{co\_rank} với phần tử trùng phải ưu tiên $A$.
+  \item \textbf{co\_rank}: khớp ví dụ tính tay ở Hình~\ref{fig:merge-path} ($k = 3 \to (2, 1)$, $k = 6 \to (3, 3)$) và
+        bốn trường hợp biên $k = 0$, $k = N$, $n = 0$, $m = 0$.
+  \item \textbf{Cân bằng tải v2}: \texttt{nearly\_sorted}, $n = m = 10^6$, $p = 8$, số phần tử các luồng chênh nhau tối đa 1.
+  \item \textbf{Merge sort}: \texttt{mergesort\_seq} và \texttt{mergesort\_par} so với \texttt{std::stable\_sort} trên 3 phân
+        phối $\times$ $n \in \{0, 1, 7, 1000, 10^6\}$ $\times$ $p \in \{1, 2, 3, 8, 16\}$ $\times$
+        $\texttt{cutoff} \in \{1024, 16\,384, 262\,144\}$.
+  \item \textbf{Chạy lặp}: MinGW không có ThreadSanitizer, nên thay bằng chạy lặp 100 lần v1, v2 ($n = m = 10^6$) và
+        \texttt{mergesort\_par} ($n = 10^6$) với $p = 16$; lần nào cũng phải đúng. Một lỗi tranh chấp dữ liệu thường làm kết quả
+        sai ngẫu nhiên ở vài lần chạy.
+\end{itemize}
+Trên mã nguồn hiện tại, \texttt{test\_merge} cho 2136 kiểm tra đạt, 0 lỗi. Ngoài ra đã thử cố ý đổi $\le$ thành $<$
+trong \texttt{co\_rank}: test phần tử trùng báo sai, cho thấy test bắt được lỗi vi phạm quy tắc ưu tiên $A$.

@@ -200,6 +200,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: biên dịch trong WSL (TeX Live 2022, XeLaTeX) ra `BaoCao.pdf` 16 trang, `Slide.pdf` 13 trang; xem ảnh từng trang: tiếng Việt đúng ở bìa, tiêu đề, chú thích và code trích từ `src/`. Phát hiện `listings` + XeLaTeX đảo vị trí chữ có dấu trong comment → đổi sang `fvextra`. Thử chèn 1 hình chạy thử để kiểm tra `\hinh` (đã xóa, không dùng cho báo cáo). *(Người 1 tự chạy lại `bash scripts/build_docs.sh` và ghi xác nhận.)*
 - Commit/issue liên quan: review PR #5, #6; nhánh `docs/khung-latex`
 
+### 17
+- Thời gian: 04/12/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết bản nháp Chương 2 mục 2.1–2.5 (`docs/report/chuong2_thuattoan.tex`).
+- Prompt hoặc tóm tắt prompt: "Theo tin nhắn nhóm 04/12, bắt đầu viết chuong2_thuattoan.tex": bài toán và quy tắc ưu tiên A, thuật toán tuần tự, PCAM, v1 (lower_bound, vì sao không upper_bound), v2 Merge Path + co_rank có hình đường trộn, cân bằng tải (p + 1)/2, merge sort task + cutoff, bộ nhớ phụ, kiểm thử; dựa trên code trong `src/merge/` và ghi chú tính tay `notes/merge_path_vidu.md`.
+- Kết quả: chương 2.1–2.5 đầy đủ (4 thuật toán mã giả, 3 bảng, 1 hình vẽ bằng môi trường `picture` vì khung chung chưa nạp TikZ, 3 đoạn code trích từ file thật bằng `\trichcode`). Chưa có số đo thời gian; con số elems lấy từ output tất định của `test_merge`.
+- Phần đã sử dụng: ___
+- Chỉnh sửa của nhóm: ___
+- Kiểm chứng: AI build lại, `test_merge` 2136 pass, 0 fail (con số ghi trong mục 2.5.4); `bash scripts/build_docs.sh report` biên dịch được, 0 dòng tràn lề, 0 tham chiếu thiếu; xem ảnh từng trang chương 2. Trích dẫn bài báo Merge Path để `\TODO` cho N1 vì chưa ai mở kiểm tra nguồn. *(Người 2 tự đọc lại chương, đối chiếu ví dụ với ghi chú tính tay và ghi xác nhận.)*
+- Commit/issue liên quan: nhánh `docs/chuong2-thuattoan`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
