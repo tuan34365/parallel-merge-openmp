@@ -1,5 +1,13 @@
 % chuong1_thucnghiem.tex - Mục 1.6: Thực nghiệm tích vô hướng. Chủ sở hữu: Người 3.
-% Chỉ dùng số liệu trong results/ (đo chính thức). Hình chèn bằng \hinh{...}, bảng sinh từ results/summary/, không gõ tay.
+% Chỉ dùng số liệu trong results/ (đo chính thức). Hình chèn bằng \hinh{...}, bảng bằng \bang{...}
+% (sinh từ results/summary/ bởi scripts/tables.py), không gõ số tay.
+
+% \bang{tên}: xem chuong2_thucnghiem.tex (định nghĩa giống hệt, file nào \input trước thì dùng bản đó).
+\providecommand{\bangdir}{../../results/tables/}
+\providecommand{\bang}[1]{%
+  \IfFileExists{\bangdir #1.tex}{\input{\bangdir #1.tex}}{%
+  \fbox{\parbox{0.8\linewidth}{\centering\small\color{red}
+    Chưa có bảng \texttt{\detokenize{#1}}\\(chạy \texttt{python scripts/tables.py})}}}}
 \section{Thực nghiệm}
 \label{sec:dot-thucnghiem}
 
@@ -18,3 +26,19 @@
 \caption{Speedup tích vô hướng theo số luồng, $n = 10^8$ (lượt D2)}
 \label{fig:dot-speedup}
 \end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Tích vô hướng: trung vị $t_{alg}$ (ms) theo kích thước, $p = L$ (lượt D1)}
+\label{tab:dot-d1}
+\small
+\bang{tab_dot_D1}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Tích vô hướng: trung vị và speedup theo số luồng, $n = 10^8$ (lượt D2)}
+\label{tab:dot-d2}
+\small
+\bang{tab_dot_D2}
+\end{table}

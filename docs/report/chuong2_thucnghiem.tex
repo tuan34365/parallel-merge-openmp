@@ -1,12 +1,247 @@
 % chuong2_thucnghiem.tex - Chương 2, mục 2.6–2.7. Chủ sở hữu: Người 3.
-% Chỉ dùng số liệu trong results/ (đo chính thức). Hình chèn bằng \hinh{...}, bảng sinh từ results/summary/, không gõ tay.
-\section{Môi trường và phương pháp đo}
-\label{sec:merge-moitruong}
-\TODO{N3: bảng môi trường lấy từ \texttt{results/env.json}; warm-up, 5 lần đo, median/IQR; định nghĩa $S = T_{seq}/T_p$, $E = S/p$, GB/s.}
+% Chỉ dùng số liệu trong results/ (đo chính thức). Hình chèn bằng \hinh{...}, bảng bằng \bang{...}
+% (sinh từ results/summary/ bởi scripts/tables.py), không gõ số tay.
 
+% \bang{tên}: chèn results/tables/<tên>.tex do scripts/tables.py sinh ra. Chưa có thì hiện khung đỏ.
+% (providecommand: chuong1_thucnghiem.tex cũng định nghĩa, file nào được \input trước thì dùng bản đó.)
+\providecommand{\bangdir}{../../results/tables/}
+\providecommand{\bang}[1]{%
+  \IfFileExists{\bangdir #1.tex}{\input{\bangdir #1.tex}}{%
+  \fbox{\parbox{0.8\linewidth}{\centering\small\color{red}
+    Chưa có bảng \texttt{\detokenize{#1}}\\(chạy \texttt{python scripts/tables.py})}}}}
+
+\section{Môi trường thực nghiệm và phương pháp đo}
+\label{sec:merge-moitruong}
+
+Mục này mô tả máy đo, dữ liệu, ma trận thí nghiệm, quy trình đo và cách tính các chỉ số. Thực nghiệm tích vô hướng ở mục~\ref{sec:dot-thucnghiem} dùng cùng máy và cùng phương pháp.
+
+\subsection{Môi trường phần cứng và phần mềm}
+\label{ssec:moitruong-may}
+
+Toàn bộ số liệu trong mục~\ref{sec:dot-thucnghiem} và Chương~\ref{ch:merge} được đo trên \textbf{một máy duy nhất} (máy của \TODO{N3: tên chủ máy}); không có số liệu nào ghép từ máy khác. Thông tin máy được \texttt{scripts/collect\_env.py} ghi tự động vào \texttt{results/env.json} ngay trước khi đo (Bảng~\ref{tab:env}).
+
+\begin{table}[h]
+\centering
+\caption{Cấu hình máy đo chính thức (sinh từ \texttt{results/env.json})}
+\label{tab:env}
+\bang{tab_env}
+\end{table}
+
+\TODO{N3: bổ sung các thông số không có trong env.json, kèm lệnh đã dùng: vi kiến trúc và loại lõi (đồng nhất hay lai P-core/E-core), xung cơ sở/tối đa, cache L2/L3 (\texttt{Get-CimInstance Win32\_Processor}), loại RAM, tốc độ, số thanh (\texttt{Win32\_PhysicalMemory}), chế độ nguồn (\texttt{powercfg /getactivescheme}), laptop hay desktop.}
+
+\paragraph{Lõi vật lý và luồng logic.}
+Trong báo cáo, $P$ là số lõi vật lý, $L$ là số luồng phần cứng (luồng logic) mà hệ điều hành nhìn thấy, còn $p$ là số luồng OpenMP chương trình yêu cầu. Khi CPU có siêu phân luồng (SMT, Hyper-Threading), hai luồng logic trên cùng một lõi vật lý dùng chung đơn vị thực thi, bộ nhớ đệm L1/L2 và đường truy cập bộ nhớ, nên không tương đương hai lõi độc lập. Vì vậy có ba vùng cần phân biệt khi đọc kết quả:
+\begin{itemize}
+  \item $p \le P$: mỗi luồng có thể chạy trên một lõi vật lý riêng (nhóm không ghim luồng, việc xếp luồng do hệ điều hành quyết định);
+  \item $P < p \le L$: các luồng bắt đầu chia sẻ lõi qua SMT, mức tăng tốc biên được kỳ vọng giảm rõ;
+  \item $p = 2L$: số luồng phần mềm vượt số luồng phần cứng (quá tải, \emph{oversubscription}); hệ điều hành phải luân phiên các luồng, phát sinh chi phí chuyển ngữ cảnh và chờ ở rào chắn cuối vùng song song.
+\end{itemize}
+Trên mọi đồ thị theo số luồng, hai mốc $p = P$ và $p = L$ được đánh dấu bằng đường dọc nét đứt (do \texttt{scripts/plot.py} đọc từ \texttt{env.json}).
+
+\paragraph{Cấu hình runtime OpenMP.}
+Số luồng được đặt tường minh bằng \texttt{omp\_set\_num\_threads(p)} trước mỗi nhóm lần đo. Các biến \texttt{OMP\_PROC\_BIND}, \texttt{OMP\_PLACES} không được đặt (giữ mặc định của libgomp), \texttt{OMP\_DYNAMIC} giữ mặc định \texttt{false} để runtime không tự giảm số luồng.
+
+\subsection{Dữ liệu thử nghiệm}
+\label{ssec:dulieu}
+
+Dữ liệu được sinh trong bộ nhớ bởi \texttt{src/datagen} với bộ sinh \texttt{std::mt19937\_64} và hạt giống cố định \texttt{seed = 42}. Chuẩn C++ quy định chính xác dãy bit của \texttt{std::mt19937\_64}, nhưng không quy định thuật toán của \texttt{std::uniform\_int\_distribution}; vì vậy phép rút số đều được nhóm tự cài đặt trên dãy bit đó, để cùng \texttt{seed} cho cùng dữ liệu trên mọi trình biên dịch. Mảng $A$ và $B$ dùng hai dòng số độc lập, tách từ \texttt{seed} gốc bằng hàm trộn SplitMix64. Kiểu phần tử là \texttt{int32\_t} cho merge và merge sort, \texttt{double} trong $[0, 1)$ cho tích vô hướng.
+
+\begin{table}[h]
+\centering
+\caption{Ba phân phối dữ liệu}
+\label{tab:phanphoi}
+\small
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+Phân phối & Merge ($A$, $B$ đã sắp xếp) & Merge sort (mảng vào) & Mục đích \\
+\midrule
+\texttt{random} & $A$, $B$ rút đều trên $[0, 10^9)$ rồi sắp xếp & Rút đều trên $[0, 10^9)$ & Trường hợp điển hình \\
+\texttt{nearly\_sorted} & $A$ trên $[0;\ 5{,}05\cdot10^8)$, $B$ trên $[4{,}95\cdot10^8;\ 10^9)$: hai mảng chỉ chồng lấn 1\% miền giá trị, nên $A \| B$ gần như đã có thứ tự & Sắp xếp tăng dần rồi hoán đổi $n/100$ cặp vị trí ngẫu nhiên (tối đa 2\% vị trí) & Trường hợp xấu nhất về cân bằng tải của v1 (chia theo $A$) \\
+\texttt{dup\_heavy} & Giá trị trong $[0, 16)$ & Giá trị trong $[0, 16)$ & Nhiều khóa bằng nhau: điểm cắt và tính ổn định khi có giá trị trùng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dữ liệu được sinh \textbf{một lần} cho mỗi cặp (phân phối, kích thước) và dùng lại cho mọi số luồng $p$ của lượt đó, nên mọi so sánh giữa các $p$ đều trên cùng một đầu vào. Với merge sort (sắp xếp tại chỗ), trước mỗi lần đo chương trình chép lại mảng gốc chưa sắp xếp; thời gian chép không nằm trong vùng đo.
+
+\subsection{Ma trận thí nghiệm}
+\label{ssec:matran}
+
+Gọi $T = \{1, 2, 4, 8, L, 2L\}$ (bỏ giá trị trùng); tập $T$ thực tế của máy đo ghi ở Bảng~\ref{tab:env}. Thay vì chạy mọi tổ hợp, thí nghiệm chia thành các lượt: lượt ``đổi kích thước'' cố định $p = L$, lượt ``đổi số luồng'' cố định kích thước lớn nhất (Bảng~\ref{tab:luot}). Toàn bộ ma trận chạy bằng một lệnh \texttt{bash scripts/run\_all.sh}.
+
+\begin{table}[h]
+\centering
+\caption{Các lượt thí nghiệm}
+\label{tab:luot}
+\small
+\begin{tabularx}{\linewidth}{llXlll}
+\toprule
+Lượt & Bài & Thuật toán & Phân phối & Kích thước & $p$ \\
+\midrule
+D1 & dot & seq, reduction, partial, partial\_pad & random & $n \in \{10^6, 10^7, 10^8\}$ & $L$ \\
+D2 & dot & như D1 & random & $n = 10^8$ & $T$ \\
+M1 & merge & seq, naive (v1), path (v2) & cả 3 & $n = m \in \{10^5, 10^6, 10^7, 5\cdot10^7\}$ & $L$ \\
+M2 & merge & seq, naive, path & cả 3 & $n = m = 5\cdot10^7$ & $T$ \\
+S1 & sort & ms\_seq, ms\_par, std::sort & cả 3 & $n \in \{10^6, 10^7, 5\cdot10^7\}$ & $L$ \\
+S2 & sort & ms\_seq, ms\_par & cả 3 & $n = 5\cdot10^7$ & $T$ \\
+S3 & sort & ms\_par, cutoff $\in \{1024, 16384, 262144\}$ & random & $n = 5\cdot10^7$ & $L$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở S1, S2, \texttt{ms\_par} dùng cutoff mặc định $16384$; \texttt{std::sort} chỉ là mốc tham chiếu, không dùng làm mẫu số của speedup. Lượt M2 ghi thêm số phần tử và thời gian trộn của từng luồng vào \texttt{results/raw/loadbalance.csv} để phân tích cân bằng tải. \TODO{N3: điền tổng số cấu hình và tổng số lần đo (không kể warm-up), đếm từ results/summary.}
+
+\subsection{Quy trình đo}
+\label{ssec:quytrinh}
+
+\begin{enumerate}
+  \item \textbf{Biên dịch} một lần bằng \texttt{bash scripts/build.sh} với cờ ở Bảng~\ref{tab:env}.
+  \item \textbf{Điều kiện máy:} cắm sạc, chế độ nguồn hiệu năng cao, đóng trình duyệt và ứng dụng nền, tạm dừng cập nhật và đồng bộ đám mây, không thao tác trên máy trong lúc đo.
+  \item \textbf{Khởi động (warm-up):} với mỗi cấu hình chạy 1 lần không ghi nhận, để khởi tạo đội luồng OpenMP và chạm trang bộ nhớ của mảng kết quả lần đầu (lỗi trang khi cấp phát). Thiếu bước này, lần đo đầu thường chậm hơn hẳn vì các chi phí một lần.
+  \item \textbf{Lặp đo:} sau warm-up chạy $R = 5$ lần, mỗi lần ghi một dòng vào \texttt{results/raw/<bài>.csv}.
+  \item \textbf{Kiểm tra tính đúng sau mỗi lần chạy}, nằm ngoài vùng đo giờ: merge so từng byte với \texttt{std::merge}; merge sort so với kết quả của \texttt{std::sort}; tích vô hướng so với tham chiếu tính bằng \texttt{long double}, chấp nhận sai lệch tương đối $10^{-9}\sum|x_i y_i|$. Kết quả ghi vào cột \texttt{correct}; lần đo sai bị loại khỏi thống kê và liệt kê trong \texttt{check\_report.txt}. Với merge, mảng kết quả $C$ được ghi đè bằng giá trị lạ trước mỗi lần chạy để một lần chạy sai không ``ăn may'' nhờ kết quả của lần trước.
+  \item \textbf{Chạy lại:} nếu một lượt bị gián đoạn hoặc có số khả nghi (mục~\ref{ssec:tincay}), chạy lại \textbf{cả lượt} (bản tuần tự lẫn song song) bằng \texttt{run\_all.sh -{}-only <lượt>}; script chuyển dữ liệu cũ của lượt đó sang \texttt{results/raw/backup/}, nên không có số liệu của hai lần chạy khác nhau bị trộn.
+\end{enumerate}
+
+\paragraph{Đồng hồ.}
+Thời gian đo bằng \texttt{std::chrono::steady\_clock} (đơn điệu; trên MinGW dựa trên \texttt{QueryPerformanceCounter}, trên Linux là \texttt{CLOCK\_MONOTONIC}). Nhóm không dùng \texttt{omp\_get\_wtime()} vì với libgomp trên Windows, chương trình \texttt{bench/clock\_resolution.cpp} cho thấy giá trị của nó chỉ nhảy theo bước cỡ 1~ms, có lúc 15--16~ms, nên phép đo dưới 1~ms ra 0. \TODO{N3: chạy bin/clock\_resolution trên máy đo, ghi bước nhảy trung vị của hai đồng hồ.}
+
+\paragraph{Các phạm vi thời gian.}
+Mỗi dòng CSV tách thời gian thành các phạm vi theo yêu cầu đề (Bảng~\ref{tab:phamvi}).
+
+\begin{table}[h]
+\centering
+\caption{Các cột thời gian trong \texttt{results/raw/*.csv}}
+\label{tab:phamvi}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Cột & Ý nghĩa \\
+\midrule
+\texttt{t\_init\_ms} & Cấp phát và sinh dữ liệu, đo một lần cho mỗi (phân phối, kích thước) \\
+\texttt{t\_io\_ms} & Đọc tệp khi dùng \texttt{-{}-input}; bằng 0 khi dữ liệu sinh trong bộ nhớ \\
+\texttt{t\_partition\_ms} & Tìm điểm cắt: \texttt{lower\_bound} trên $B$ (v1) hoặc \texttt{co\_rank} trên đường chéo (v2). Mỗi luồng tự tìm hai điểm cắt rồi trộn ngay, không có rào chắn giữa hai pha, nên giá trị ghi là \textbf{lớn nhất theo các luồng}. Bằng 0 với bản tuần tự và merge sort \\
+\texttt{t\_compute\_ms} & Thời gian của lời gọi hàm trừ \texttt{t\_partition\_ms} \\
+\texttt{t\_total\_ms} & Tổng bốn cột trên \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Thời gian thuật toán.}
+Đặt $t_{alg} = t_{partition} + t_{compute}$, tức thời gian thực (wall-clock) của đúng một lời gọi hàm merge, sort hoặc dot. Mọi thống kê, speedup và băng thông đều tính trên $t_{alg}$, không tính trên $t_{total}$: $t_{init}$ là phần sinh dữ liệu tuần tự, giống nhau cho mọi thuật toán, nếu cộng vào sẽ làm loãng khác biệt giữa các thuật toán. Ngược lại $t_{partition}$ bắt buộc nằm trong $t_{alg}$ để so sánh v1 và v2 công bằng, vì v2 trả thêm chi phí tìm kiếm nhị phân để đổi lấy cân bằng tải. Tỉ trọng các phạm vi được trình bày riêng ở mục~\ref{ssec:phanra}.
+
+\subsection{Thống kê mô tả và độ phân tán}
+\label{ssec:thongke}
+
+Với mỗi cấu hình (lượt, thuật toán, phân phối, $n$, $m$, $p$), gọi $x_{(1)} \le \dots \le x_{(R)}$ là $R = 5$ giá trị $t_{alg}$ của các lần đo đúng, đã sắp xếp. \texttt{scripts/summarize.py} tính các đại lượng ở Bảng~\ref{tab:thongke}.
+
+\begin{table}[h]
+\centering
+\caption{Các đại lượng thống kê (với $R = 5$)}
+\label{tab:thongke}
+\small
+\begin{tabular}{lll}
+\toprule
+Đại lượng & Công thức & Cột trong summary \\
+\midrule
+Trung vị & $\tilde t = x_{(3)}$ & \texttt{median\_ms} \\
+Tứ phân vị dưới, trên & $Q_1 = x_{(2)}$, $Q_3 = x_{(4)}$ & \texttt{q1\_ms}, \texttt{q3\_ms} \\
+Khoảng tứ phân vị & $\mathit{IQR} = Q_3 - Q_1$ & \texttt{iqr\_ms} \\
+Nhỏ nhất, lớn nhất & $x_{(1)}$, $x_{(5)}$ & \texttt{min\_ms}, \texttt{max\_ms} \\
+Độ lệch chuẩn mẫu & $s = \sqrt{\frac{1}{R-1}\sum_{r=1}^{R}(x_r - \bar x)^2}$ & \texttt{std\_ms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tứ phân vị tính bằng nội suy tuyến tính (\texttt{numpy.percentile}, phương pháp mặc định, loại 7 theo Hyndman--Fan): vị trí của phân vị $q$ là $h = (R-1)q + 1$, với $R = 5$ rơi đúng vào các vị trí 2 và 4. Độ lệch chuẩn chia cho $R - 1$. Hai lựa chọn này được nêu rõ vì phần mềm khác có thể cho $Q_1, Q_3$ khác.
+
+\paragraph{Vì sao dùng trung vị.}
+Thời gian chạy trên máy tính cá nhân có phân phối lệch phải: nhiễu từ hệ điều hành (ngắt, tiến trình nền, thay đổi xung nhịp) chỉ làm chương trình chậm đi, không làm nhanh hơn. Với $R = 5$, một lần đo bất thường kéo trung bình lệch đáng kể nhưng không đổi trung vị. Vì vậy trung vị là đại lượng đại diện; $\mathit{IQR}$ và khoảng min--max cho biết độ ổn định; độ lệch chuẩn được báo cáo theo yêu cầu đề nhưng cần đọc thận trọng vì nhạy với ngoại lai.
+
+Mọi bảng số ở mục~\ref{sec:merge-ketqua} và~\ref{sec:dot-thucnghiem} được \texttt{scripts/tables.py} sinh tự động từ \texttt{results/summary/}, với quy tắc làm tròn thống nhất: thời gian 3 chữ số có nghĩa (ms), speedup và efficiency 2 chữ số thập phân, băng thông 1 chữ số thập phân. Nhờ vậy một cấu hình luôn có cùng một con số ở mọi chỗ trong báo cáo.
+
+\subsection{Các chỉ số hiệu năng}
+\label{ssec:chiso}
+
+\paragraph{Tăng tốc và hiệu suất.}
+\begin{equation}
+S(p) = \frac{\tilde t_{seq}}{\tilde t_{par}(p)}, \qquad E(p) = \frac{S(p)}{p},
+\label{eq:speedup}
+\end{equation}
+trong đó $\tilde t_{seq}$ là trung vị $t_{alg}$ của \textbf{bản tuần tự} (\texttt{merge\_seq}, \texttt{mergesort\_seq}, \texttt{dot\_seq}) cùng phân phối, cùng kích thước, cùng lượt đo; $\tilde t_{par}(p)$ là trung vị của bản song song với $p$ luồng. Đây là speedup tuyệt đối (so với thuật toán tuần tự), không phải speedup tương đối $\tilde t_{par}(1)/\tilde t_{par}(p)$. Hiệu $\tilde t_{par}(1) - \tilde t_{seq}$ được dùng như ước lượng chi phí phụ của bản song song khi không có song song thật (dựng vùng song song, phân hoạch). Lượt S3 không có bản tuần tự riêng nên $\tilde t_{seq}$ lấy từ lượt S1 cùng phân phối và kích thước. Lưu ý tỉ số của hai trung vị không phải trung vị của các tỉ số; $S(p)$ là ước lượng điểm.
+
+$E(p)$ được tính với $p$ là số luồng, kể cả khi $p > P$. Khi $p$ vượt số lõi vật lý, $E(p)$ giảm là tất yếu vì các luồng chia sẻ lõi, nên khi nhận xét cần tách giới hạn do thuật toán khỏi giới hạn do phần cứng.
+
+\paragraph{Băng thông hiệu dụng.}
+Trộn $n + m$ phần tử \texttt{int32\_t} phải đọc $A$, $B$ và ghi $C$, tức tối thiểu $4(n+m)$ byte đọc và $4(n+m)$ byte ghi; tích vô hướng đọc hai vector \texttt{double}, tức $16n$ byte:
+\begin{equation}
+BW_{merge} = \frac{8(n+m)}{\tilde t_{alg}}, \qquad BW_{dot} = \frac{16n}{\tilde t_{alg}} \quad (\text{GB/s},\ 1~\text{GB} = 10^9~\text{byte}).
+\label{eq:bw}
+\end{equation}
+Đây là \textbf{cận dưới} của lưu lượng thật: khi ghi vào $C$, CPU thường phải đọc dòng cache của $C$ trước khi ghi (\emph{write-allocate}), nên lưu lượng thực có thể tới $12(n+m)$ byte. Băng thông hiệu dụng được so với băng thông lý thuyết của RAM
+\[
+B_{peak} = (\text{số kênh}) \times (\text{tốc độ truyền, MT/s}) \times 8~\text{byte},
+\]
+ví dụ DDR4-3200 hai kênh cho $2 \times 3200\cdot10^6 \times 8 = 51{,}2$~GB/s, và với $BW_{dot}$ đo được trên cùng máy (mốc ``chỉ đọc'' thực tế). Nếu $BW_{merge}$ tiến sát các mốc này và không tăng thêm khi tăng $p$ thì bài toán bị giới hạn bởi băng thông bộ nhớ (\emph{memory-bound}). Với merge sort không tính băng thông vì lưu lượng phụ thuộc số mức đệ quy và cutoff. \TODO{N3: thay ví dụ bằng $B_{peak}$ của máy đo; nếu không chắc số kênh thì ghi ``giả định''.}
+
+\paragraph{Cân bằng tải.}
+Với một lần chạy $p$ luồng của lượt M2, gọi $e_i$ là số phần tử luồng $i$ trộn và $\tau_i$ là thời gian trộn của luồng $i$:
+\begin{equation}
+\lambda_e = \frac{\max_i e_i}{\frac1p\sum_i e_i}, \qquad
+\lambda_\tau = \frac{\max_i \tau_i}{\frac1p\sum_i \tau_i}, \qquad
+W = \sum_{i=1}^{p}\Bigl(\max_j \tau_j - \tau_i\Bigr) = p\,(\tau_{max} - \bar\tau).
+\label{eq:lambda}
+\end{equation}
+$\lambda = 1$ là cân bằng hoàn hảo, $\lambda = p$ là một luồng làm toàn bộ việc. $W$ là tổng thời gian các luồng ngồi chờ ở rào chắn ngầm cuối vùng song song, dùng làm thước đo trực tiếp chi phí đồng bộ do mất cân bằng tải. Báo cáo dùng trung vị của các chỉ số này qua 5 lần đo (\texttt{loadbalance\_summary.csv}).
+
+\subsection{Các yếu tố ảnh hưởng tới độ tin cậy}
+\label{ssec:tincay}
+
+\paragraph{Kiểm tra tự động.}
+Ngoài cột \texttt{correct}, \texttt{summarize.py} ghi vào \texttt{results/summary/check\_report.txt} các cảnh báo sau, và mọi cảnh báo phải được xử lý (chạy lại lượt hoặc giải thích) trước khi dùng số liệu:
+\begin{itemize}
+  \item cấu hình có ít hơn 5 lần đo đúng, hoặc một (cấu hình, lần đo) xuất hiện hai lần (dấu hiệu trộn hai lần chạy);
+  \item cấu hình có $\tilde t \ge 1$~ms và $\mathit{IQR}/\tilde t > 10\%$ (dao động mạnh);
+  \item bản song song với $p \ge 2$ chậm hơn bản tuần tự quá 2 lần ở kích thước lớn nhất của lượt;
+  \item $n$ tăng 10 lần mà trung vị tăng chưa tới 2 lần (xét khi $\tilde t \ge 0{,}1$~ms), dấu hiệu thời gian bị chặn dưới bởi nhiễu chứ không phản ánh khối lượng tính.
+\end{itemize}
+Hai điều kiện cuối được thêm sau khi một lần chạy thử trên máy có tiến trình nền cho mọi cấu hình song song tại $p = L$ một thời gian gần như hằng số khoảng 8~ms bất kể $n$, trong khi lần chạy lại ngay sau đó cho kết quả bình thường. Kiểu sai này không làm sai cột \texttt{correct} nên chỉ phát hiện được bằng kiểm tra độ hợp lý.
+
+\paragraph{Các yếu tố không loại bỏ được.}
+\begin{itemize}
+  \item \textbf{Xung nhịp thay đổi theo số lõi hoạt động} (Turbo Boost): một lõi chạy thì xung cao hơn khi mọi lõi cùng chạy, nên $S(p)$ khó đạt tuyến tính kể cả khi thuật toán song song hoàn hảo.
+  \item \textbf{Nhiệt độ:} máy, đặc biệt laptop, có thể hạ xung khi nóng sau thời gian chạy dài.
+  \item \textbf{Không ghim luồng:} bộ lập lịch của hệ điều hành có thể di chuyển luồng giữa các lõi, hoặc xếp hai luồng lên cùng một lõi vật lý dù $p \le P$.
+  \item \textbf{CPU lai} (nếu có): luồng bị xếp lên lõi hiệu suất thấp chạy chậm hơn và trở thành luồng quyết định thời gian của cả vùng song song.
+  \item \textbf{Một máy, một hệ điều hành:} kết quả phản ánh máy đo cụ thể, không khái quát cho máy chủ nhiều socket hoặc hệ điều hành khác.
+  \item \textbf{Cấu hình rất nhỏ:} với $n = m = 10^5$ thời gian chỉ cỡ phần mười mili giây, cùng bậc với chi phí khởi động vùng song song; các cấu hình này chỉ dùng để xác định ngưỡng có lợi của song song hóa, không dùng để so sánh tinh giữa các thuật toán.
+\end{itemize}
+\TODO{N3: ghi các sự cố thực tế khi đo chính thức (nếu có), thứ tự chạy các lượt và thời gian chạy toàn bộ (run\_all.log).}
+
+% =====================================================================
 \section{Kết quả}
 \label{sec:merge-ketqua}
-\TODO{N3: theo kích thước (M1, S1), theo số luồng (M2, S2), theo phân phối, cân bằng tải v1 và v2, cutoff (S3), băng thông.}
+\TODO{N3: viết sau khi có số đo chính thức. Mỗi tiểu mục: hình hoặc bảng, nhận xét theo thứ tự quan sát, số liệu dẫn chứng, giải thích, liên hệ RQ.}
+
+\subsection{Tính đúng}
+\label{ssec:tinhdung}
+\TODO{N3: tổng số lần đo, 100\% correct = 1 (từ check\_report.txt).}
+
+\subsection{Thời gian theo kích thước dữ liệu}
+\label{ssec:theokichthuoc}
+
+\begin{table}[h]
+\centering
+\caption{Merge: trung vị $t_{alg}$ (ms) và speedup theo kích thước, $p = L$ (lượt M1)}
+\label{tab:merge-m1}
+\small
+\bang{tab_merge_M1}
+\end{table}
+
+\TODO{N3: RQ2, từ $n$ nào bản song song nhanh hơn tuần tự; hình merge\_time-size\_<dist>.png.}
+
+\subsection{Speedup theo số luồng}
+\label{ssec:theoluong}
 
 \begin{figure}[h]
 \centering
@@ -15,6 +250,32 @@
 \label{fig:merge-speedup}
 \end{figure}
 
+\begin{table}[h]
+\centering
+\caption{Merge: trung vị, speedup, efficiency theo số luồng (lượt M2)}
+\label{tab:merge-m2}
+\small
+\bang{tab_merge_M2}
+\end{table}
+
+\TODO{N3: speedup tăng đến $p$ nào thì bão hòa; $p = 2L$.}
+
+\subsection{So sánh v1 và Merge Path (RQ1)}
+\label{ssec:v1v2}
+
+\begin{table}[h]
+\centering
+\caption{Tỉ số trung vị v1/v2 theo phân phối và số luồng (lượt M2); lớn hơn 1 nghĩa là v2 nhanh hơn}
+\label{tab:v1v2}
+\small
+\bang{tab_v1_vs_v2}
+\end{table}
+
+\TODO{N3.}
+
+\subsection{Cân bằng tải}
+\label{ssec:canbang}
+
 \begin{figure}[h]
 \centering
 \hinh{merge_loadbalance_nearly_sorted.png}
@@ -22,9 +283,87 @@
 \label{fig:merge-loadbalance}
 \end{figure}
 
+\begin{table}[h]
+\centering
+\caption{Chỉ số mất cân bằng $\lambda_e$, $\lambda_\tau$ và thời gian chờ $W$ (lượt M2)}
+\label{tab:loadbalance}
+\small
+\bang{tab_loadbalance}
+\end{table}
+
+\TODO{N3: so $\lambda_e$ của v1 với lý thuyết $(p+1)/2$ cho nearly\_sorted.}
+
+\subsection{Phân rã thời gian và chi phí phân hoạch}
+\label{ssec:phanra}
+
+\begin{table}[h]
+\centering
+\caption{Trung vị từng phạm vi thời gian (ms) tại $p = L$ (lượt M2)}
+\label{tab:breakdown}
+\small
+\bang{tab_breakdown}
+\end{table}
+
+\TODO{N3.}
+
+\subsection{Băng thông bộ nhớ hiệu dụng (RQ3)}
+\label{ssec:bangthong}
+
+\begin{table}[h]
+\centering
+\caption{Băng thông hiệu dụng của merge theo số luồng (lượt M2)}
+\label{tab:bandwidth}
+\small
+\bang{tab_bandwidth}
+\end{table}
+
+\TODO{N3: so với $B_{peak}$ và $BW_{dot}$.}
+
+\subsection{Merge sort song song}
+\label{ssec:mergesort}
+
+\begin{table}[h]
+\centering
+\caption{Merge sort: trung vị (ms) theo kích thước, $p = L$ (lượt S1)}
+\label{tab:sort-s1}
+\small
+\bang{tab_sort_S1}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Merge sort song song: speedup, efficiency theo số luồng (lượt S2)}
+\label{tab:sort-s2}
+\small
+\bang{tab_sort_S2}
+\end{table}
+
+\TODO{N3.}
+
+\subsection{Ngưỡng cắt và bộ nhớ phụ (RQ4)}
+\label{ssec:cutoff}
+
 \begin{figure}[h]
 \centering
 \hinh{sort_cutoff_random.png}
 \caption{Ảnh hưởng của cutoff tới merge sort song song (lượt S3)}
 \label{fig:sort-cutoff}
 \end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Merge sort song song theo cutoff (lượt S3)}
+\label{tab:cutoff}
+\small
+\bang{tab_cutoff_S3}
+\end{table}
+
+\TODO{N3: cutoff tốt nhất; bộ nhớ phụ một buffer $n$ phần tử = $4n$ byte.}
+
+\subsection{Độ phân tán của phép đo}
+\label{ssec:phantan}
+\TODO{N3: hình *\_boxplot\_*, cấu hình có IQR/median lớn nhất.}
+
+\subsection{Tóm tắt kết quả}
+\label{ssec:tomtat}
+\TODO{N3: 4--6 ý, mỗi ý có số.}
