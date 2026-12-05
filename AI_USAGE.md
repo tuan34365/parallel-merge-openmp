@@ -207,10 +207,10 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Mục đích: viết bản nháp Chương 2 mục 2.1–2.5 (`docs/report/chuong2_thuattoan.tex`).
 - Prompt hoặc tóm tắt prompt: "Theo tin nhắn nhóm 04/12, bắt đầu viết chuong2_thuattoan.tex": bài toán và quy tắc ưu tiên A, thuật toán tuần tự, PCAM, v1 (lower_bound, vì sao không upper_bound), v2 Merge Path + co_rank có hình đường trộn, cân bằng tải (p + 1)/2, merge sort task + cutoff, bộ nhớ phụ, kiểm thử; dựa trên code trong `src/merge/` và ghi chú tính tay `notes/merge_path_vidu.md`.
 - Kết quả: chương 2.1–2.5 đầy đủ (4 thuật toán mã giả, 3 bảng, 1 hình vẽ bằng môi trường `picture` vì khung chung chưa nạp TikZ, 3 đoạn code trích từ file thật bằng `\trichcode`). Chưa có số đo thời gian; con số elems lấy từ output tất định của `test_merge`.
-- Phần đã sử dụng: ___
-- Chỉnh sửa của nhóm: ___
+- Phần đã sử dụng: toàn bộ bản nháp mục 2.1–2.5 (4 mã giả, 3 bảng, hình đường trộn, 3 đoạn trích code), đưa vào báo cáo qua PR #9.
+- Chỉnh sửa của nhóm: Người 1 review PR #9, tự tính lại các ví dụ (v1 n = 5, m = 4, p = 3; lower_bound/upper_bound; co_rank k = 3, 6), công thức λ = (p + 1)/2, cận 2p/(p + 1), bảng độ phức tạp và hình đường trộn: đúng, không phải sửa. Trích dẫn Merge Path để N1 tự kiểm tra nguồn rồi thêm `\bibitem{odeh2012}` (Odeh và cs., IPDPS Workshops 2012); hình giữ môi trường `picture`.
 - Kiểm chứng: AI build lại, `test_merge` 2136 pass, 0 fail (con số ghi trong mục 2.5.4); `bash scripts/build_docs.sh report` biên dịch được, 0 dòng tràn lề, 0 tham chiếu thiếu; xem ảnh từng trang chương 2. Trích dẫn bài báo Merge Path để `\TODO` cho N1 vì chưa ai mở kiểm tra nguồn. *(Người 2 tự đọc lại chương, đối chiếu ví dụ với ghi chú tính tay và ghi xác nhận.)*
-- Commit/issue liên quan: nhánh `docs/chuong2-thuattoan`
+- Commit/issue liên quan: commit b0e5646, PR #9 (nhánh `docs/chuong2-thuattoan`)
 
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
