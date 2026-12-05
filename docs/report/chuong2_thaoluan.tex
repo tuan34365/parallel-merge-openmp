@@ -1,4 +1,28 @@
 % chuong2_thaoluan.tex - Chương 2, mục 2.8. Chủ sở hữu: Người 2 + Người 3.
+% Dàn ý do N3 soạn trước khi có số đo; N2 sửa phần giải thích thuật toán. Mỗi con số phải lấy từ bảng ở mục 2.7.
 \section{Thảo luận}
 \label{sec:merge-thaoluan}
-\TODO{N2 + N3: trả lời RQ1–RQ4 bằng số liệu ở mục \ref{sec:merge-ketqua}; hạn chế (máy đo, WSL, giới hạn băng thông).}
+
+Mục này trả lời bốn câu hỏi nghiên cứu bằng số liệu ở mục~\ref{sec:merge-ketqua}, đối chiếu với phân tích lý thuyết ở mục~\ref{sec:merge-songsong} và~\ref{sec:merge-sort}.
+
+\subsection{RQ1: Merge Path so với chia theo A}
+\TODO{N3 + N2, viết sau khi có số. Thứ tự: (1) kết luận một câu; (2) tỉ số v1/v2 ở từng phân phối tại $p = P$ và $p = L$ (Bảng~\ref{tab:v1v2}); (3) đối chiếu $\lambda_e$ đo được của v1 trên nearly\_sorted với $(p+1)/2$ (Bảng~\ref{tab:merge-lambda} và~\ref{tab:loadbalance}); (4) vì sao trên random và dup\_heavy hai bản gần như ngang nhau; (5) chi phí phân hoạch của v2 so với lợi ích (Bảng~\ref{tab:breakdown}).}
+
+\subsection{RQ2: Speedup theo kích thước và số luồng}
+\TODO{N3: (1) ngưỡng $n$ từ đó bản song song nhanh hơn tuần tự (Bảng~\ref{tab:merge-m1}); (2) speedup tăng tới $p$ nào rồi bão hòa, so sánh với mốc $P$ và $L$; (3) $p = 2L$ chậm đi bao nhiêu và vì sao (quá tải, rào chắn); (4) liên hệ RQ3: bão hòa do băng thông hay do số lõi.}
+
+\subsection{RQ3: Giới hạn bởi băng thông hay tính toán}
+\TODO{N3: (1) băng thông hiệu dụng lớn nhất của merge (Bảng~\ref{tab:bandwidth}) so với $B_{peak}$ và với băng thông tích vô hướng đo trên cùng máy; (2) nếu GB/s không tăng khi tăng $p$ thì kết luận memory-bound; (3) nhắc lại $8(n+m)$ là cận dưới (write-allocate).}
+
+\subsection{RQ4: Cutoff và bộ nhớ phụ của merge sort}
+\TODO{N2 + N3: (1) cutoff tốt nhất trong ba giá trị và chênh lệch so với hai giá trị còn lại (Bảng~\ref{tab:cutoff}); (2) giải thích: cutoff nhỏ tốn chi phí task, cutoff lớn khó chia đều; (3) bộ nhớ phụ đúng một buffer $4n$ byte, ví dụ 200~MB khi $n = 5\cdot10^7$; (4) so với std::sort (Bảng~\ref{tab:sort-s1}).}
+
+\subsection{Hạn chế}
+\begin{itemize}
+  \item \textbf{Một máy đo.} Mọi kết luận về speedup và băng thông gắn với cấu hình ở Bảng~\ref{tab:env}; máy nhiều lõi hơn hoặc nhiều kênh bộ nhớ hơn có thể cho điểm bão hòa khác.
+  \item \textbf{Năm lần đo mỗi cấu hình.} Đủ để dùng trung vị và $\mathit{IQR}$, nhưng chưa đủ để ước lượng khoảng tin cậy chặt cho speedup.
+  \item \textbf{Không ghim luồng.} Nhóm không đặt \texttt{OMP\_PROC\_BIND}/\texttt{OMP\_PLACES}, nên với $p \le P$ hệ điều hành vẫn có thể xếp hai luồng lên cùng một lõi vật lý.
+  \item \textbf{Băng thông là cận dưới.} Lưu lượng thật lớn hơn $8(n+m)$ byte do write-allocate; nhóm không đo bằng bộ đếm hiệu năng phần cứng.
+  \item \textbf{Cutoff chỉ thử ba giá trị} và ngưỡng insertion sort 32 không được đo để chọn.
+  \item \TODO{N3: sự cố thực tế khi đo (nếu có).}
+\end{itemize}
