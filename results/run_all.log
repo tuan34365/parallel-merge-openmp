@@ -1,0 +1,442 @@
+[2026-12-06 09:02:57] ===== run_all bat dau: ROOT=results L=16 T=1,2,4,8,16,32 runs=5 warmup=1 seed=42 luot=D1,D2,M1,M2,S1,S2,S3
+collect_env: da ghi results/env.json
+  cpu_model       : AMD Ryzen 7 8745H with Radeon 780M Graphics
+  physical_cores  : 8
+  logical_cores   : 16
+  ram_gb          : 7.4
+  os              : Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35
+  compiler_version: 11.4.0
+  openmp_version  : 4.5 (_OPENMP=201511)
+[2026-12-06 09:02:58] --- D1: dot, doi kich thuoc, p = L
+[D1] dot/seq dist=random n=1000000 m=0 p=1: median 1.290 ms (5 lan)
+[2026-12-06 09:02:58]   xong D1 dot seq random n=1e6 trong 0 s
+[D1] dot/reduction dist=random n=1000000 m=0 p=16: median 1.108 ms (5 lan)
+[2026-12-06 09:02:58]   xong D1 dot reduction random n=1e6 trong 0 s
+[D1] dot/partial dist=random n=1000000 m=0 p=16: median 6.263 ms (5 lan)
+[2026-12-06 09:02:58]   xong D1 dot partial random n=1e6 trong 0 s
+[D1] dot/partial_pad dist=random n=1000000 m=0 p=16: median 2.373 ms (5 lan)
+[2026-12-06 09:02:58]   xong D1 dot partial_pad random n=1e6 trong 0 s
+[D1] dot/seq dist=random n=10000000 m=0 p=1: median 13.177 ms (5 lan)
+[2026-12-06 09:02:59]   xong D1 dot seq random n=1e7 trong 1 s
+[D1] dot/reduction dist=random n=10000000 m=0 p=16: median 7.273 ms (5 lan)
+[2026-12-06 09:03:00]   xong D1 dot reduction random n=1e7 trong 1 s
+[D1] dot/partial dist=random n=10000000 m=0 p=16: median 36.887 ms (5 lan)
+[2026-12-06 09:03:00]   xong D1 dot partial random n=1e7 trong 0 s
+[D1] dot/partial_pad dist=random n=10000000 m=0 p=16: median 13.720 ms (5 lan)
+[2026-12-06 09:03:01]   xong D1 dot partial_pad random n=1e7 trong 1 s
+[D1] dot/seq dist=random n=100000000 m=0 p=1: median 132.974 ms (5 lan)
+[2026-12-06 09:03:07]   xong D1 dot seq random n=1e8 trong 6 s
+[D1] dot/reduction dist=random n=100000000 m=0 p=16: median 38.012 ms (5 lan)
+[2026-12-06 09:03:12]   xong D1 dot reduction random n=1e8 trong 5 s
+[D1] dot/partial dist=random n=100000000 m=0 p=16: median 374.917 ms (5 lan)
+[2026-12-06 09:03:20]   xong D1 dot partial random n=1e8 trong 8 s
+[D1] dot/partial_pad dist=random n=100000000 m=0 p=16: median 66.897 ms (5 lan)
+[2026-12-06 09:03:26]   xong D1 dot partial_pad random n=1e8 trong 6 s
+[2026-12-06 09:03:26] --- D2: dot, n = 1e8, doi so luong
+[D2] dot/seq dist=random n=100000000 m=0 p=1: median 130.215 ms (5 lan)
+[2026-12-06 09:03:32]   xong D2 dot seq random n=1e8 trong 6 s
+[D2] dot/reduction dist=random n=100000000 m=0 p=1: median 134.348 ms (5 lan)
+[D2] dot/reduction dist=random n=100000000 m=0 p=2: median 67.499 ms (5 lan)
+[D2] dot/reduction dist=random n=100000000 m=0 p=4: median 33.883 ms (5 lan)
+[D2] dot/reduction dist=random n=100000000 m=0 p=8: median 31.577 ms (5 lan)
+[D2] dot/reduction dist=random n=100000000 m=0 p=16: median 34.004 ms (5 lan)
+[D2] dot/reduction dist=random n=100000000 m=0 p=32: median 32.347 ms (5 lan)
+[2026-12-06 09:03:39]   xong D2 dot reduction random n=1e8 trong 7 s
+[D2] dot/partial dist=random n=100000000 m=0 p=1: median 512.979 ms (5 lan)
+[D2] dot/partial dist=random n=100000000 m=0 p=2: median 642.423 ms (5 lan)
+[D2] dot/partial dist=random n=100000000 m=0 p=4: median 744.359 ms (5 lan)
+[D2] dot/partial dist=random n=100000000 m=0 p=8: median 529.356 ms (5 lan)
+[D2] dot/partial dist=random n=100000000 m=0 p=16: median 386.085 ms (5 lan)
+[D2] dot/partial dist=random n=100000000 m=0 p=32: median 196.268 ms (5 lan)
+[2026-12-06 09:04:02]   xong D2 dot partial random n=1e8 trong 23 s
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=1: median 529.512 ms (5 lan)
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=2: median 263.358 ms (5 lan)
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=4: median 129.995 ms (5 lan)
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=8: median 63.153 ms (5 lan)
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=16: median 46.893 ms (5 lan)
+[D2] dot/partial_pad dist=random n=100000000 m=0 p=32: median 39.422 ms (5 lan)
+[2026-12-06 09:04:13]   xong D2 dot partial_pad random n=1e8 trong 11 s
+[2026-12-06 09:04:13] --- M1: merge, doi kich thuoc, p = L
+[M1] merge/seq dist=random n=100000 m=100000 p=1: median 1.018 ms (5 lan)
+[2026-12-06 09:04:13]   xong M1 merge seq random n=1e5 trong 0 s
+[M1] merge/naive dist=random n=100000 m=100000 p=16: median 0.393 ms (5 lan)
+[2026-12-06 09:04:13]   xong M1 merge naive random n=1e5 trong 0 s
+[M1] merge/path dist=random n=100000 m=100000 p=16: median 3.067 ms (5 lan)
+[2026-12-06 09:04:13]   xong M1 merge path random n=1e5 trong 0 s
+[M1] merge/seq dist=random n=1000000 m=1000000 p=1: median 10.731 ms (5 lan)
+[2026-12-06 09:04:13]   xong M1 merge seq random n=1e6 trong 0 s
+[M1] merge/naive dist=random n=1000000 m=1000000 p=16: median 9.210 ms (5 lan)
+[2026-12-06 09:04:14]   xong M1 merge naive random n=1e6 trong 1 s
+[M1] merge/path dist=random n=1000000 m=1000000 p=16: median 0.776 ms (5 lan)
+[2026-12-06 09:04:14]   xong M1 merge path random n=1e6 trong 0 s
+[M1] merge/seq dist=random n=10000000 m=10000000 p=1: median 119.359 ms (5 lan)
+[2026-12-06 09:04:18]   xong M1 merge seq random n=1e7 trong 4 s
+[M1] merge/naive dist=random n=10000000 m=10000000 p=16: median 27.226 ms (5 lan)
+[2026-12-06 09:04:21]   xong M1 merge naive random n=1e7 trong 3 s
+[M1] merge/path dist=random n=10000000 m=10000000 p=16: median 24.162 ms (5 lan)
+[2026-12-06 09:04:24]   xong M1 merge path random n=1e7 trong 3 s
+[M1] merge/seq dist=random n=50000000 m=50000000 p=1: median 561.306 ms (5 lan)
+[2026-12-06 09:04:43]   xong M1 merge seq random n=5e7 trong 19 s
+[M1] merge/naive dist=random n=50000000 m=50000000 p=16: median 64.534 ms (5 lan)
+[2026-12-06 09:04:57]   xong M1 merge naive random n=5e7 trong 14 s
+[M1] merge/path dist=random n=50000000 m=50000000 p=16: median 60.258 ms (5 lan)
+[2026-12-06 09:05:13]   xong M1 merge path random n=5e7 trong 16 s
+[M1] merge/seq dist=nearly_sorted n=100000 m=100000 p=1: median 0.148 ms (5 lan)
+[2026-12-06 09:05:13]   xong M1 merge seq nearly_sorted n=1e5 trong 0 s
+[M1] merge/naive dist=nearly_sorted n=100000 m=100000 p=16: median 0.825 ms (5 lan)
+[2026-12-06 09:05:13]   xong M1 merge naive nearly_sorted n=1e5 trong 0 s
+[M1] merge/path dist=nearly_sorted n=100000 m=100000 p=16: median 0.385 ms (5 lan)
+[2026-12-06 09:05:13]   xong M1 merge path nearly_sorted n=1e5 trong 0 s
+[M1] merge/seq dist=nearly_sorted n=1000000 m=1000000 p=1: median 1.411 ms (5 lan)
+[2026-12-06 09:05:13]   xong M1 merge seq nearly_sorted n=1e6 trong 0 s
+[M1] merge/naive dist=nearly_sorted n=1000000 m=1000000 p=16: median 1.544 ms (5 lan)
+[2026-12-06 09:05:14]   xong M1 merge naive nearly_sorted n=1e6 trong 1 s
+[M1] merge/path dist=nearly_sorted n=1000000 m=1000000 p=16: median 1.423 ms (5 lan)
+[2026-12-06 09:05:14]   xong M1 merge path nearly_sorted n=1e6 trong 0 s
+[M1] merge/seq dist=nearly_sorted n=10000000 m=10000000 p=1: median 17.357 ms (5 lan)
+[2026-12-06 09:05:17]   xong M1 merge seq nearly_sorted n=1e7 trong 3 s
+[M1] merge/naive dist=nearly_sorted n=10000000 m=10000000 p=16: median 11.114 ms (5 lan)
+[2026-12-06 09:05:19]   xong M1 merge naive nearly_sorted n=1e7 trong 2 s
+[M1] merge/path dist=nearly_sorted n=10000000 m=10000000 p=16: median 9.161 ms (5 lan)
+[2026-12-06 09:05:22]   xong M1 merge path nearly_sorted n=1e7 trong 3 s
+[M1] merge/seq dist=nearly_sorted n=50000000 m=50000000 p=1: median 79.617 ms (5 lan)
+[2026-12-06 09:05:37]   xong M1 merge seq nearly_sorted n=5e7 trong 15 s
+[M1] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=16: median 42.964 ms (5 lan)
+[2026-12-06 09:05:52]   xong M1 merge naive nearly_sorted n=5e7 trong 15 s
+[M1] merge/path dist=nearly_sorted n=50000000 m=50000000 p=16: median 33.690 ms (5 lan)
+[2026-12-06 09:06:06]   xong M1 merge path nearly_sorted n=5e7 trong 14 s
+[M1] merge/seq dist=dup_heavy n=100000 m=100000 p=1: median 0.159 ms (5 lan)
+[2026-12-06 09:06:06]   xong M1 merge seq dup_heavy n=1e5 trong 0 s
+[M1] merge/naive dist=dup_heavy n=100000 m=100000 p=16: median 5.120 ms (5 lan)
+[2026-12-06 09:06:07]   xong M1 merge naive dup_heavy n=1e5 trong 1 s
+[M1] merge/path dist=dup_heavy n=100000 m=100000 p=16: median 7.800 ms (5 lan)
+[2026-12-06 09:06:07]   xong M1 merge path dup_heavy n=1e5 trong 0 s
+[M1] merge/seq dist=dup_heavy n=1000000 m=1000000 p=1: median 1.673 ms (5 lan)
+[2026-12-06 09:06:07]   xong M1 merge seq dup_heavy n=1e6 trong 0 s
+[M1] merge/naive dist=dup_heavy n=1000000 m=1000000 p=16: median 5.950 ms (5 lan)
+[2026-12-06 09:06:07]   xong M1 merge naive dup_heavy n=1e6 trong 0 s
+[M1] merge/path dist=dup_heavy n=1000000 m=1000000 p=16: median 4.302 ms (5 lan)
+[2026-12-06 09:06:07]   xong M1 merge path dup_heavy n=1e6 trong 0 s
+[M1] merge/seq dist=dup_heavy n=10000000 m=10000000 p=1: median 23.870 ms (5 lan)
+[2026-12-06 09:06:09]   xong M1 merge seq dup_heavy n=1e7 trong 2 s
+[M1] merge/naive dist=dup_heavy n=10000000 m=10000000 p=16: median 12.394 ms (5 lan)
+[2026-12-06 09:06:10]   xong M1 merge naive dup_heavy n=1e7 trong 1 s
+[M1] merge/path dist=dup_heavy n=10000000 m=10000000 p=16: median 9.026 ms (5 lan)
+[2026-12-06 09:06:12]   xong M1 merge path dup_heavy n=1e7 trong 2 s
+[M1] merge/seq dist=dup_heavy n=50000000 m=50000000 p=1: median 90.870 ms (5 lan)
+[2026-12-06 09:06:19]   xong M1 merge seq dup_heavy n=5e7 trong 7 s
+[M1] merge/naive dist=dup_heavy n=50000000 m=50000000 p=16: median 31.869 ms (5 lan)
+[2026-12-06 09:06:25]   xong M1 merge naive dup_heavy n=5e7 trong 6 s
+[M1] merge/path dist=dup_heavy n=50000000 m=50000000 p=16: median 33.432 ms (5 lan)
+[2026-12-06 09:06:32]   xong M1 merge path dup_heavy n=5e7 trong 7 s
+[2026-12-06 09:06:32] --- M2: merge, n = m = 5e7, doi so luong (+ loadbalance.csv)
+[M2] merge/seq dist=random n=50000000 m=50000000 p=1: median 540.403 ms (5 lan)
+[2026-12-06 09:06:50]   xong M2 merge seq random n=5e7 trong 18 s
+[M2] merge/naive dist=random n=50000000 m=50000000 p=1: median 545.586 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=2: median 296.811 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=4: median 172.041 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=8: median 89.887 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=16: median 57.400 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=32: median 55.059 ms (5 lan)
+[2026-12-06 09:07:14]   xong M2 merge naive random n=5e7 trong 24 s
+[M2] merge/path dist=random n=50000000 m=50000000 p=1: median 531.459 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=2: median 294.728 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=4: median 165.728 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=8: median 79.529 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=16: median 55.297 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=32: median 51.240 ms (5 lan)
+[2026-12-06 09:07:39]   xong M2 merge path random n=5e7 trong 25 s
+[M2] merge/seq dist=nearly_sorted n=50000000 m=50000000 p=1: median 73.475 ms (5 lan)
+[2026-12-06 09:07:54]   xong M2 merge seq nearly_sorted n=5e7 trong 15 s
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=1: median 76.818 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=2: median 63.273 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=4: median 49.031 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=8: median 45.881 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=16: median 42.628 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=32: median 44.991 ms (5 lan)
+[2026-12-06 09:08:12]   xong M2 merge naive nearly_sorted n=5e7 trong 18 s
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=1: median 84.626 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=2: median 53.724 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=4: median 37.465 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=8: median 37.819 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=16: median 32.520 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=32: median 31.591 ms (5 lan)
+[2026-12-06 09:08:31]   xong M2 merge path nearly_sorted n=5e7 trong 19 s
+[M2] merge/seq dist=dup_heavy n=50000000 m=50000000 p=1: median 88.827 ms (5 lan)
+[2026-12-06 09:08:39]   xong M2 merge seq dup_heavy n=5e7 trong 8 s
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=1: median 84.796 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=2: median 59.830 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=4: median 45.381 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=8: median 32.667 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=16: median 32.516 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=32: median 31.802 ms (5 lan)
+[2026-12-06 09:08:49]   xong M2 merge naive dup_heavy n=5e7 trong 10 s
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=1: median 87.507 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=2: median 54.039 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=4: median 42.780 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=8: median 30.870 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=16: median 31.204 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=32: median 30.639 ms (5 lan)
+[2026-12-06 09:09:00]   xong M2 merge path dup_heavy n=5e7 trong 11 s
+[2026-12-06 09:09:00] --- S1: sort, doi kich thuoc, p = L
+[S1] sort/ms_seq dist=random n=1000000 m=0 p=1: median 97.129 ms (5 lan)
+[2026-12-06 09:09:01]   xong S1 sort ms_seq random n=1e6 trong 1 s
+[S1] sort/ms_par dist=random n=1000000 m=16384 p=16: median 19.567 ms (5 lan)
+[2026-12-06 09:09:01]   xong S1 sort ms_par random n=1e6 trong 0 s
+[S1] sort/std_sort dist=random n=1000000 m=0 p=1: median 86.704 ms (5 lan)
+[2026-12-06 09:09:02]   xong S1 sort std_sort random n=1e6 trong 1 s
+[S1] sort/ms_seq dist=random n=10000000 m=0 p=1: median 1247.751 ms (5 lan)
+[2026-12-06 09:09:11]   xong S1 sort ms_seq random n=1e7 trong 9 s
+[S1] sort/ms_par dist=random n=10000000 m=16384 p=16: median 180.801 ms (5 lan)
+[2026-12-06 09:09:13]   xong S1 sort ms_par random n=1e7 trong 2 s
+[S1] sort/std_sort dist=random n=10000000 m=0 p=1: median 1005.884 ms (5 lan)
+[2026-12-06 09:09:21]   xong S1 sort std_sort random n=1e7 trong 8 s
+[S1] sort/ms_seq dist=random n=50000000 m=0 p=1: median 6684.332 ms (5 lan)
+[2026-12-06 09:10:09]   xong S1 sort ms_seq random n=5e7 trong 48 s
+[S1] sort/ms_par dist=random n=50000000 m=16384 p=16: median 1001.806 ms (5 lan)
+[2026-12-06 09:10:22]   xong S1 sort ms_par random n=5e7 trong 13 s
+[S1] sort/std_sort dist=random n=50000000 m=0 p=1: median 5430.454 ms (5 lan)
+[2026-12-06 09:11:01]   xong S1 sort std_sort random n=5e7 trong 39 s
+[S1] sort/ms_seq dist=nearly_sorted n=1000000 m=0 p=1: median 16.286 ms (5 lan)
+[2026-12-06 09:11:02]   xong S1 sort ms_seq nearly_sorted n=1e6 trong 1 s
+[S1] sort/ms_par dist=nearly_sorted n=1000000 m=16384 p=16: median 17.753 ms (5 lan)
+[2026-12-06 09:11:02]   xong S1 sort ms_par nearly_sorted n=1e6 trong 0 s
+[S1] sort/std_sort dist=nearly_sorted n=1000000 m=0 p=1: median 14.629 ms (5 lan)
+[2026-12-06 09:11:02]   xong S1 sort std_sort nearly_sorted n=1e6 trong 0 s
+[S1] sort/ms_seq dist=nearly_sorted n=10000000 m=0 p=1: median 241.464 ms (5 lan)
+[2026-12-06 09:11:05]   xong S1 sort ms_seq nearly_sorted n=1e7 trong 3 s
+[S1] sort/ms_par dist=nearly_sorted n=10000000 m=16384 p=16: median 70.051 ms (5 lan)
+[2026-12-06 09:11:08]   xong S1 sort ms_par nearly_sorted n=1e7 trong 3 s
+[S1] sort/std_sort dist=nearly_sorted n=10000000 m=0 p=1: median 184.302 ms (5 lan)
+[2026-12-06 09:11:10]   xong S1 sort std_sort nearly_sorted n=1e7 trong 2 s
+[S1] sort/ms_seq dist=nearly_sorted n=50000000 m=0 p=1: median 1289.785 ms (5 lan)
+[2026-12-06 09:11:26]   xong S1 sort ms_seq nearly_sorted n=5e7 trong 16 s
+[S1] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=16: median 270.573 ms (5 lan)
+[2026-12-06 09:11:36]   xong S1 sort ms_par nearly_sorted n=5e7 trong 10 s
+[S1] sort/std_sort dist=nearly_sorted n=50000000 m=0 p=1: median 979.809 ms (5 lan)
+[2026-12-06 09:11:50]   xong S1 sort std_sort nearly_sorted n=5e7 trong 14 s
+[S1] sort/ms_seq dist=dup_heavy n=1000000 m=0 p=1: median 36.689 ms (5 lan)
+[2026-12-06 09:11:51]   xong S1 sort ms_seq dup_heavy n=1e6 trong 1 s
+[S1] sort/ms_par dist=dup_heavy n=1000000 m=16384 p=16: median 16.164 ms (5 lan)
+[2026-12-06 09:11:51]   xong S1 sort ms_par dup_heavy n=1e6 trong 0 s
+[S1] sort/std_sort dist=dup_heavy n=1000000 m=0 p=1: median 25.961 ms (5 lan)
+[2026-12-06 09:11:51]   xong S1 sort std_sort dup_heavy n=1e6 trong 0 s
+[S1] sort/ms_seq dist=dup_heavy n=10000000 m=0 p=1: median 438.360 ms (5 lan)
+[2026-12-06 09:11:54]   xong S1 sort ms_seq dup_heavy n=1e7 trong 3 s
+[S1] sort/ms_par dist=dup_heavy n=10000000 m=16384 p=16: median 82.883 ms (5 lan)
+[2026-12-06 09:11:55]   xong S1 sort ms_par dup_heavy n=1e7 trong 1 s
+[S1] sort/std_sort dist=dup_heavy n=10000000 m=0 p=1: median 286.940 ms (5 lan)
+[2026-12-06 09:11:58]   xong S1 sort std_sort dup_heavy n=1e7 trong 3 s
+[S1] sort/ms_seq dist=dup_heavy n=50000000 m=0 p=1: median 2432.971 ms (5 lan)
+[2026-12-06 09:12:16]   xong S1 sort ms_seq dup_heavy n=5e7 trong 18 s
+[S1] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=16: median 386.397 ms (5 lan)
+[2026-12-06 09:12:21]   xong S1 sort ms_par dup_heavy n=5e7 trong 5 s
+[S1] sort/std_sort dist=dup_heavy n=50000000 m=0 p=1: median 1536.434 ms (5 lan)
+[2026-12-06 09:12:33]   xong S1 sort std_sort dup_heavy n=5e7 trong 12 s
+[2026-12-06 09:12:33] --- S2: sort, n = 5e7, doi so luong
+[S2] sort/ms_seq dist=random n=50000000 m=0 p=1: median 6732.630 ms (5 lan)
+[2026-12-06 09:13:21]   xong S2 sort ms_seq random n=5e7 trong 48 s
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=1: median 6653.306 ms (5 lan)
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=2: median 3772.234 ms (5 lan)
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=4: median 2745.135 ms (5 lan)
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=8: median 1659.278 ms (5 lan)
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=16: median 1008.900 ms (5 lan)
+[S2] sort/ms_par dist=random n=50000000 m=16384 p=32: median 739.561 ms (5 lan)
+[2026-12-06 09:15:10]   xong S2 sort ms_par random n=5e7 trong 109 s
+[S2] sort/ms_seq dist=nearly_sorted n=50000000 m=0 p=1: median 1378.637 ms (5 lan)
+[2026-12-06 09:15:26]   xong S2 sort ms_seq nearly_sorted n=5e7 trong 16 s
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=1: median 1295.772 ms (5 lan)
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=2: median 848.979 ms (5 lan)
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=4: median 669.525 ms (5 lan)
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=8: median 416.437 ms (5 lan)
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=16: median 294.311 ms (5 lan)
+[S2] sort/ms_par dist=nearly_sorted n=50000000 m=16384 p=32: median 237.770 ms (5 lan)
+[2026-12-06 09:15:58]   xong S2 sort ms_par nearly_sorted n=5e7 trong 32 s
+[S2] sort/ms_seq dist=dup_heavy n=50000000 m=0 p=1: median 2367.960 ms (5 lan)
+[2026-12-06 09:16:16]   xong S2 sort ms_seq dup_heavy n=5e7 trong 18 s
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=1: median 2405.482 ms (5 lan)
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=2: median 1351.854 ms (5 lan)
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=4: median 1023.350 ms (5 lan)
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=8: median 637.805 ms (5 lan)
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=16: median 386.475 ms (5 lan)
+[S2] sort/ms_par dist=dup_heavy n=50000000 m=16384 p=32: median 305.008 ms (5 lan)
+[2026-12-06 09:16:58]   xong S2 sort ms_par dup_heavy n=5e7 trong 42 s
+[2026-12-06 09:16:58] --- S3: ms_par, random, n = 5e7, p = L, doi cutoff
+[S3] sort/ms_par dist=random n=50000000 m=1024 p=16: median 1015.851 ms (5 lan)
+[2026-12-06 09:17:11]   xong S3 sort ms_par random n=5e7 trong 13 s
+[S3] sort/ms_par dist=random n=50000000 m=16384 p=16: median 1028.494 ms (5 lan)
+[2026-12-06 09:17:24]   xong S3 sort ms_par random n=5e7 trong 13 s
+[S3] sort/ms_par dist=random n=50000000 m=262144 p=16: median 986.874 ms (5 lan)
+[2026-12-06 09:17:37]   xong S3 sort ms_par random n=5e7 trong 13 s
+[2026-12-06 09:17:37] ===== do xong sau 14 phut 39 giay; so lenh loi: 0
+summarize: results/summary/dot_summary.csv: 31 cau hinh tu 155 dong raw
+summarize: results/summary/merge_summary.csv: 75 cau hinh tu 375 dong raw
+summarize: results/summary/sort_summary.csv: 51 cau hinh tu 255 dong raw
+summarize: results/summary/loadbalance_summary.csv
+summarize: 58 canh bao, xem results/summary/check_report.txt
+plot: da ve 36 hinh vao results/figures
+  dot_time-size_random.png
+  dot_speedup_random.png
+  dot_efficiency_random.png
+  dot_bandwidth_random.png
+  dot_boxplot_random.png
+  merge_time-size_dup_heavy.png
+  merge_time-size_nearly_sorted.png
+  merge_time-size_random.png
+  merge_speedup_dup_heavy.png
+  merge_speedup_nearly_sorted.png
+  merge_speedup_random.png
+  merge_efficiency_dup_heavy.png
+  merge_efficiency_nearly_sorted.png
+  merge_efficiency_random.png
+  merge_bandwidth_dup_heavy.png
+  merge_bandwidth_nearly_sorted.png
+  merge_bandwidth_random.png
+  merge_boxplot_dup_heavy.png
+  merge_boxplot_nearly_sorted.png
+  merge_boxplot_random.png
+  sort_time-size_dup_heavy.png
+  sort_time-size_nearly_sorted.png
+  sort_time-size_random.png
+  sort_speedup_dup_heavy.png
+  sort_speedup_nearly_sorted.png
+  sort_speedup_random.png
+  sort_efficiency_dup_heavy.png
+  sort_efficiency_nearly_sorted.png
+  sort_efficiency_random.png
+  sort_cutoff_random.png
+  sort_boxplot_dup_heavy.png
+  sort_boxplot_nearly_sorted.png
+  sort_boxplot_random.png
+  merge_loadbalance_dup_heavy.png
+  merge_loadbalance_nearly_sorted.png
+  merge_loadbalance_random.png
+tables: tab_env (12 dong)
+tables: tab_dot_D1 (3 dong)
+tables: tab_dot_D2 (6 dong)
+tables: tab_merge_M1 (12 dong)
+tables: tab_merge_M2 (18 dong)
+tables: tab_v1_vs_v2 (3 dong)
+tables: tab_bandwidth (21 dong)
+tables: tab_loadbalance (15 dong)
+tables: tab_breakdown (6 dong)
+tables: tab_sort_S1 (9 dong)
+tables: tab_sort_S2 (18 dong)
+tables: tab_cutoff_S3 (3 dong)
+tables: xong, xem results/tables/
+[2026-12-06 09:29:39] ===== run_all bat dau: ROOT=results L=16 T=1,2,4,8,16,32 runs=5 warmup=1 seed=42 luot=M2
+collect_env: da ghi results/env.json
+  cpu_model       : AMD Ryzen 7 8745H with Radeon 780M Graphics
+  physical_cores  : 8
+  logical_cores   : 16
+  ram_gb          : 7.4
+  os              : Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35
+  compiler_version: 11.4.0
+  openmp_version  : 4.5 (_OPENMP=201511)
+[2026-12-06 09:29:40] --- M2: merge, n = m = 5e7, doi so luong (+ loadbalance.csv)
+[2026-12-06 09:29:40]   da xoa dong cu cua luot M2 trong results/raw/merge.csv (ban sao: results/raw/backup/20261206_092939/)
+[2026-12-06 09:29:40]   da xoa dong cu cua luot M2 trong results/raw/loadbalance.csv (ban sao: results/raw/backup/20261206_092939/)
+[M2] merge/seq dist=random n=50000000 m=50000000 p=1: median 545.941 ms (5 lan)
+[2026-12-06 09:29:58]   xong M2 merge seq random n=5e7 trong 18 s
+[M2] merge/naive dist=random n=50000000 m=50000000 p=1: median 563.236 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=2: median 295.664 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=4: median 190.105 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=8: median 80.133 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=16: median 61.625 ms (5 lan)
+[M2] merge/naive dist=random n=50000000 m=50000000 p=32: median 58.546 ms (5 lan)
+[2026-12-06 09:30:23]   xong M2 merge naive random n=5e7 trong 25 s
+[M2] merge/path dist=random n=50000000 m=50000000 p=1: median 550.658 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=2: median 286.366 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=4: median 158.417 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=8: median 80.246 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=16: median 66.748 ms (5 lan)
+[M2] merge/path dist=random n=50000000 m=50000000 p=32: median 60.531 ms (5 lan)
+[2026-12-06 09:30:48]   xong M2 merge path random n=5e7 trong 25 s
+[M2] merge/seq dist=nearly_sorted n=50000000 m=50000000 p=1: median 76.293 ms (5 lan)
+[2026-12-06 09:31:02]   xong M2 merge seq nearly_sorted n=5e7 trong 14 s
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=1: median 80.480 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=2: median 56.918 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=4: median 51.645 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=8: median 44.985 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=16: median 42.982 ms (5 lan)
+[M2] merge/naive dist=nearly_sorted n=50000000 m=50000000 p=32: median 43.834 ms (5 lan)
+[2026-12-06 09:31:21]   xong M2 merge naive nearly_sorted n=5e7 trong 19 s
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=1: median 70.566 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=2: median 53.655 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=4: median 40.012 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=8: median 31.862 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=16: median 30.897 ms (5 lan)
+[M2] merge/path dist=nearly_sorted n=50000000 m=50000000 p=32: median 31.828 ms (5 lan)
+[2026-12-06 09:31:39]   xong M2 merge path nearly_sorted n=5e7 trong 18 s
+[M2] merge/seq dist=dup_heavy n=50000000 m=50000000 p=1: median 87.086 ms (5 lan)
+[2026-12-06 09:31:46]   xong M2 merge seq dup_heavy n=5e7 trong 7 s
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=1: median 84.439 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=2: median 49.078 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=4: median 42.911 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=8: median 29.556 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=16: median 32.699 ms (5 lan)
+[M2] merge/naive dist=dup_heavy n=50000000 m=50000000 p=32: median 30.043 ms (5 lan)
+[2026-12-06 09:31:57]   xong M2 merge naive dup_heavy n=5e7 trong 11 s
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=1: median 90.901 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=2: median 55.624 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=4: median 41.580 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=8: median 32.735 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=16: median 32.681 ms (5 lan)
+[M2] merge/path dist=dup_heavy n=50000000 m=50000000 p=32: median 30.618 ms (5 lan)
+[2026-12-06 09:32:07]   xong M2 merge path dup_heavy n=5e7 trong 10 s
+[2026-12-06 09:32:07] ===== do xong sau 2 phut 27 giay; so lenh loi: 0
+summarize: results/summary/dot_summary.csv: 31 cau hinh tu 155 dong raw
+summarize: results/summary/merge_summary.csv: 75 cau hinh tu 375 dong raw
+summarize: results/summary/sort_summary.csv: 51 cau hinh tu 255 dong raw
+summarize: results/summary/loadbalance_summary.csv
+summarize: 58 canh bao, xem results/summary/check_report.txt
+plot: da ve 36 hinh vao results/figures
+  dot_time-size_random.png
+  dot_speedup_random.png
+  dot_efficiency_random.png
+  dot_bandwidth_random.png
+  dot_boxplot_random.png
+  merge_time-size_dup_heavy.png
+  merge_time-size_nearly_sorted.png
+  merge_time-size_random.png
+  merge_speedup_dup_heavy.png
+  merge_speedup_nearly_sorted.png
+  merge_speedup_random.png
+  merge_efficiency_dup_heavy.png
+  merge_efficiency_nearly_sorted.png
+  merge_efficiency_random.png
+  merge_bandwidth_dup_heavy.png
+  merge_bandwidth_nearly_sorted.png
+  merge_bandwidth_random.png
+  merge_boxplot_dup_heavy.png
+  merge_boxplot_nearly_sorted.png
+  merge_boxplot_random.png
+  sort_time-size_dup_heavy.png
+  sort_time-size_nearly_sorted.png
+  sort_time-size_random.png
+  sort_speedup_dup_heavy.png
+  sort_speedup_nearly_sorted.png
+  sort_speedup_random.png
+  sort_efficiency_dup_heavy.png
+  sort_efficiency_nearly_sorted.png
+  sort_efficiency_random.png
+  sort_cutoff_random.png
+  sort_boxplot_dup_heavy.png
+  sort_boxplot_nearly_sorted.png
+  sort_boxplot_random.png
+  merge_loadbalance_dup_heavy.png
+  merge_loadbalance_nearly_sorted.png
+  merge_loadbalance_random.png
+tables: tab_env (12 dong)
+tables: tab_dot_D1 (3 dong)
+tables: tab_dot_D2 (6 dong)
+tables: tab_merge_M1 (12 dong)
+tables: tab_merge_M2 (18 dong)
+tables: tab_v1_vs_v2 (3 dong)
+tables: tab_bandwidth (21 dong)
+tables: tab_loadbalance (15 dong)
+tables: tab_breakdown (6 dong)
+tables: tab_sort_S1 (9 dong)
+tables: tab_sort_S2 (18 dong)
+tables: tab_cutoff_S3 (3 dong)
+tables: xong, xem results/tables/

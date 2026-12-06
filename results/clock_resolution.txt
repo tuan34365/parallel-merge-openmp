@@ -1,0 +1,4 @@
+omp_get_wtick() (danh nghia) = 0.000000001 s
+omp_get_wtime          buoc nhay nho nhat =     0.040000 us, trung vi =     0.040000 us, lon nhat =     0.060000 us
+chrono::steady_clock   buoc nhay nho nhat =     0.040000 us, trung vi =     0.040000 us, lon nhat =     0.050000 us
+Ket luan: dong ho dung de do phai co trung vi buoc nhay << 100 us (phep do nho nhat cua ma tran ~0,1 ms).
