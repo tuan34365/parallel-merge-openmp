@@ -1,0 +1,62 @@
+metric = alg
+[dot] 9 cau hinh co IQR/median > 10% (do dao dong manh, chi xet median >= 1 ms):
+    D1 partial random n=1000000 p=16: IQR/median = 83%
+    D1 partial_pad random n=1000000 p=16: IQR/median = 50%
+    D1 partial_pad random n=10000000 p=16: IQR/median = 27%
+    D1 partial_pad random n=100000000 p=16: IQR/median = 26%
+    D1 reduction random n=1000000 p=16: IQR/median = 114%
+    D1 reduction random n=10000000 p=16: IQR/median = 91%
+    D1 reduction random n=100000000 p=16: IQR/median = 15%
+    D1 seq random n=1000000 p=1: IQR/median = 16%
+    D2 partial_pad random n=100000000 p=16: IQR/median = 21%
+[merge] 33 cau hinh co IQR/median > 10% (do dao dong manh, chi xet median >= 1 ms):
+    M1 naive dup_heavy n=100000 p=16: IQR/median = 78%
+    M1 naive dup_heavy n=1000000 p=16: IQR/median = 13%
+    M1 naive dup_heavy n=10000000 p=16: IQR/median = 24%
+    M1 naive nearly_sorted n=1000000 p=16: IQR/median = 20%
+    M1 naive nearly_sorted n=50000000 p=16: IQR/median = 13%
+    M1 naive random n=1000000 p=16: IQR/median = 56%
+    M1 naive random n=10000000 p=16: IQR/median = 26%
+    M1 naive random n=50000000 p=16: IQR/median = 29%
+    M1 path dup_heavy n=100000 p=16: IQR/median = 44%
+    M1 path dup_heavy n=1000000 p=16: IQR/median = 65%
+    M1 path dup_heavy n=10000000 p=16: IQR/median = 27%
+    M1 path nearly_sorted n=10000000 p=16: IQR/median = 21%
+    M1 path random n=100000 p=16: IQR/median = 241%
+    M1 path random n=10000000 p=16: IQR/median = 33%
+    M1 path random n=50000000 p=16: IQR/median = 26%
+    M1 seq dup_heavy n=1000000 p=1: IQR/median = 12%
+    M1 seq dup_heavy n=10000000 p=1: IQR/median = 19%
+    M1 seq nearly_sorted n=10000000 p=1: IQR/median = 12%
+    M1 seq nearly_sorted n=50000000 p=1: IQR/median = 14%
+    M2 naive dup_heavy n=50000000 p=4: IQR/median = 15%
+    M2 naive nearly_sorted n=50000000 p=2: IQR/median = 26%
+    M2 naive nearly_sorted n=50000000 p=4: IQR/median = 20%
+    M2 naive random n=50000000 p=1: IQR/median = 11%
+    M2 naive random n=50000000 p=4: IQR/median = 18%
+    M2 naive random n=50000000 p=8: IQR/median = 25%
+    M2 naive random n=50000000 p=16: IQR/median = 24%
+    M2 naive random n=50000000 p=32: IQR/median = 32%
+    M2 path dup_heavy n=50000000 p=4: IQR/median = 10%
+    M2 path nearly_sorted n=50000000 p=2: IQR/median = 18%
+    M2 path nearly_sorted n=50000000 p=4: IQR/median = 30%
+    M2 path nearly_sorted n=50000000 p=32: IQR/median = 12%
+    M2 path random n=50000000 p=16: IQR/median = 32%
+    M2 path random n=50000000 p=32: IQR/median = 31%
+[merge] M1 naive dup_heavy p=16: n 100000 -> 1000000 ma median chi 5.12 -> 5.95 ms (thoi gian bi chan duoi? may ban?).
+[merge] M1 naive nearly_sorted p=16: n 100000 -> 1000000 ma median chi 0.8254 -> 1.544 ms (thoi gian bi chan duoi? may ban?).
+[merge] M1 path dup_heavy p=16: n 100000 -> 1000000 ma median chi 7.8 -> 4.302 ms (thoi gian bi chan duoi? may ban?).
+[merge] M1 path random p=16: n 100000 -> 1000000 ma median chi 3.067 -> 0.7761 ms (thoi gian bi chan duoi? may ban?).
+[sort] 9 cau hinh co IQR/median > 10% (do dao dong manh, chi xet median >= 1 ms):
+    S1 ms_par dup_heavy n=1000000 p=16: IQR/median = 49%
+    S1 ms_par dup_heavy n=10000000 p=16: IQR/median = 34%
+    S1 ms_par nearly_sorted n=1000000 p=16: IQR/median = 46%
+    S1 ms_par nearly_sorted n=10000000 p=16: IQR/median = 16%
+    S1 std_sort dup_heavy n=10000000 p=1: IQR/median = 21%
+    S1 std_sort nearly_sorted n=1000000 p=1: IQR/median = 25%
+    S1 std_sort nearly_sorted n=10000000 p=1: IQR/median = 17%
+    S2 ms_par nearly_sorted n=50000000 p=1: IQR/median = 10%
+    S2 ms_par random n=50000000 p=32: IQR/median = 14%
+
+Ghi chu:
+[sort] luot S3 khong co ban tuan tu: T_seq (random, n=50000000) lay tu luot S1.
