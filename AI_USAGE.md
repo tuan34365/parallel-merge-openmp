@@ -205,12 +205,26 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Người sử dụng: Người 2 – Phạm Toàn Thắng
 - Công cụ/mô hình: Claude Code (Claude Opus 5.5)
 - Mục đích: viết bản nháp Chương 2 mục 2.1–2.5 (`docs/report/chuong2_thuattoan.tex`).
-- Prompt hoặc tóm tắt prompt: "Theo tin nhắn nhóm 04/12, bắt đầu viết chuong2_thuattoan.tex": bài toán và quy tắc ưu tiên A, thuật toán tuần tự, PCAM, v1 (lower_bound, vì sao không upper_bound), v2 Merge Path + co_rank có hình đường trộn, cân bằng tải (p + 1)/2, merge sort task + cutoff, bộ nhớ phụ, kiểm thử; dựa trên code trong `src/merge/` và ghi chú tính tay `notes/merge_path_vidu.md`.
+- Prompt hoặc tóm tắt prompt: Dựa vào công việc được bàn giao: viết bản nháp chương 2 mục 2.1–2.5 trong `chuong2_thuattoan.tex`. Nội dung: bài toán và quy tắc ưu tiên A, thuật toán tuần tự, PCAM, v1 (lower_bound, vì sao không upper_bound), v2 Merge Path + co_rank có hình đường trộn, cân bằng tải (p + 1)/2, merge sort task + cutoff, bộ nhớ phụ, kiểm thử; dựa trên code trong `src/merge/` và ghi chú tính tay `notes/merge_path_vidu.md`.
 - Kết quả: chương 2.1–2.5 đầy đủ (4 thuật toán mã giả, 3 bảng, 1 hình vẽ bằng môi trường `picture` vì khung chung chưa nạp TikZ, 3 đoạn code trích từ file thật bằng `\trichcode`). Chưa có số đo thời gian; con số elems lấy từ output tất định của `test_merge`.
 - Phần đã sử dụng: toàn bộ bản nháp mục 2.1–2.5 (4 mã giả, 3 bảng, hình đường trộn, 3 đoạn trích code), đưa vào báo cáo qua PR #9.
 - Chỉnh sửa của nhóm: Người 1 review PR #9, tự tính lại các ví dụ (v1 n = 5, m = 4, p = 3; lower_bound/upper_bound; co_rank k = 3, 6), công thức λ = (p + 1)/2, cận 2p/(p + 1), bảng độ phức tạp và hình đường trộn: đúng, không phải sửa. Trích dẫn Merge Path để N1 tự kiểm tra nguồn rồi thêm `\bibitem{odeh2012}` (Odeh và cs., IPDPS Workshops 2012); hình giữ môi trường `picture`.
 - Kiểm chứng: AI build lại, `test_merge` 2136 pass, 0 fail (con số ghi trong mục 2.5.4); `bash scripts/build_docs.sh report` biên dịch được, 0 dòng tràn lề, 0 tham chiếu thiếu; xem ảnh từng trang chương 2. Trích dẫn bài báo Merge Path để `\TODO` cho N1 vì chưa ai mở kiểm tra nguồn. *(Người 2 tự đọc lại chương, đối chiếu ví dụ với ghi chú tính tay và ghi xác nhận.)*
 - Commit/issue liên quan: commit b0e5646, PR #9 (nhánh `docs/chuong2-thuattoan`)
+
+### 18
+- Thời gian: 06/12/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: sửa phần giải thích thuật toán trong nháp mục 2.8 của Người 3 (`docs/report/chuong2_thaoluan.tex`), RQ1 và RQ4.
+- Prompt hoặc tóm tắt prompt: Dựa vào công việc được bàn giao: sửa phần giải thích thuật toán trong nháp 2.8 (RQ1, RQ4). Đọc nháp 2.8, đối chiếu từng con số với `results/tables` và `results/summary`, giải thích vì sao v2 chỉ nhanh hơn 1,39 lần dù λ_e của v1 là 8,5, kiểm tra phần cutoff với code `mergesort.cpp`; không gõ số ngoài bảng.
+- Kết quả:
+  - RQ1: giải thích lợi của v2 là tỉ số hai speedup (2,47 / 1,77): v1 bị chặn dưới 2p/(p + 1) vì luồng nặng nhất chỉ nhận ≈ 53% phần tử, v2 bị chặn bởi băng thông (25,9 so với 10,5 GB/s); dẫn λ_τ = 3,34 làm bằng chứng. Dùng độ chênh v1/v2 ở p = 1 (0,93–1,14) làm mốc dao động khi nói random, dup_heavy "ngang nhau"; nêu trường hợp v2 chậm hơn 12% (dup_heavy, p = 2).
+  - RQ4: sửa số đoạn lá theo code (đệ quy chia đôi: 2^16, 2^12, 2^8, không phải n/cutoff ≈ 190 … 4,9·10^4); ghi rõ thời gian 3 cutoff và IQR; ước lượng việc của mỗi task; giải thích merge sort ít bị chặn băng thông hơn merge bằng cache (nearly_sorted: 5,80 so với 2,4).
+- Phần đã sử dụng: Toàn bộ phần sửa RQ1 và RQ4 trong chuong2_thaoluan.tex: RQ1 giải thích lợi của v2 là tỉ số hai speedup (2,47 / 1,77), lấy độ chênh ở p = 1 làm mốc dao động, nêu trường hợp dup_heavy chậm hơn 12%; RQ4 sửa số đoạn lá theo code (2^16, 2^12, 2^8), ghi thời gian và IQR của 3 cutoff, giải thích merge sort ít bị chặn băng thông nhờ cache.
+- Chỉnh sửa của nhóm: Đã đọc, có tinh chỉnh nhẹ về mặt bố cục và nội dung
+- Kiểm chứng: Tính lại mọi con số từ `results/tables/*.csv` và `results/summary/merge_summary.csv` (IQR M2); đếm đoạn lá theo `psort_in_place`; biên dịch `bash scripts/build_docs.sh report` (TeX Live 2026 trên Windows) không lỗi, không tham chiếu thiếu, không tràn lề; xem ảnh trang 34–36. *(Người 2 tự đọc lại và ghi xác nhận; Người 3 duyệt vì là người viết nháp.)*
+- Commit/issue liên quan: nhánh `docs/n2-muc-2.8`
 
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
