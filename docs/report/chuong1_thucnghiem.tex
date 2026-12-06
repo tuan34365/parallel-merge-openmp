@@ -11,7 +11,13 @@
 \section{Thực nghiệm}
 \label{sec:dot-thucnghiem}
 
-\TODO{N3: lượt D1 (theo kích thước) và D2 (theo số luồng, false sharing). Môi trường đo xem mục \ref{sec:merge-moitruong}.}
+Mục này trình bày số liệu đo của lượt D1 (đổi kích thước, $p = L = 16$) và D2 (đổi số luồng, $n = 10^8$), dữ liệu random, trên cùng máy và cùng phương pháp đo với Chương~\ref{ch:merge} (mục~\ref{sec:merge-moitruong}). Nhận xét và trả lời RQ5 ở mục~\ref{sec:dot-nhanxet}.
+
+Hai quan sát chính từ Bảng~\ref{tab:dot-d1} và~\ref{tab:dot-d2}:
+\begin{itemize}
+  \item \textbf{reduction} tăng tốc gần tuyến tính tới $p = 4$ (speedup 3,84) rồi dừng ở khoảng 4 (4,12 tại $p = 8$, 4,03 tại $p = 32$). Lúc đó băng thông đọc đạt 50,7~GB/s ($16n$ byte trong 31,6~ms) và không tăng nữa: tích vô hướng bị giới hạn bởi băng thông bộ nhớ.
+  \item \textbf{partial} (mảng tổng riêng không padding) chậm hơn cả bản tuần tự ở mọi $p$ (speedup 0,17--0,66); tại $p = 4$ nó mất 744~ms, chậm hơn chính nó ở $p = 1$ (513~ms). Bản \textbf{partial\_pad} chỉ khác ở chỗ mỗi biến tổng nằm trên một dòng cache 64 byte riêng, mất 130~ms tại $p = 4$, nhanh hơn 5,7 lần. Chênh lệch này là bằng chứng trực tiếp của \emph{false sharing}. Cả hai bản đều chậm hơn \texttt{reduction} vì biến tổng được khai báo \texttt{volatile} để đo được hiện tượng này (mục~\ref{sec:dot-caidat}).
+\end{itemize}
 
 \begin{figure}[h]
 \centering

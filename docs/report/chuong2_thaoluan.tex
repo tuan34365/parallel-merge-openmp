@@ -1,21 +1,23 @@
 % chuong2_thaoluan.tex - Chương 2, mục 2.8. Chủ sở hữu: Người 2 + Người 3.
-% Dàn ý do N3 soạn trước khi có số đo; N2 sửa phần giải thích thuật toán. Mỗi con số phải lấy từ bảng ở mục 2.7.
+% Nháp do N3 viết sau đợt đo 06/12; N2 sửa phần giải thích thuật toán. Mỗi con số phải lấy từ bảng ở mục 2.7.
 \section{Thảo luận}
 \label{sec:merge-thaoluan}
 
 Mục này trả lời bốn câu hỏi nghiên cứu bằng số liệu ở mục~\ref{sec:merge-ketqua}, đối chiếu với phân tích lý thuyết ở mục~\ref{sec:merge-songsong} và~\ref{sec:merge-sort}.
 
 \subsection{RQ1: Merge Path so với chia theo A}
-\TODO{N3 + N2, viết sau khi có số. Thứ tự: (1) kết luận một câu; (2) tỉ số v1/v2 ở từng phân phối tại $p = P$ và $p = L$ (Bảng~\ref{tab:v1v2}); (3) đối chiếu $\lambda_e$ đo được của v1 trên nearly\_sorted với $(p+1)/2$ (Bảng~\ref{tab:merge-lambda} và~\ref{tab:loadbalance}); (4) vì sao trên random và dup\_heavy hai bản gần như ngang nhau; (5) chi phí phân hoạch của v2 so với lợi ích (Bảng~\ref{tab:breakdown}).}
+Merge Path chỉ tạo khác biệt khi phân phối dữ liệu làm v1 mất cân bằng. Trên nearly\_sorted, v2 nhanh hơn v1 29--41\% với $p \ge 4$ (Bảng~\ref{tab:v1v2}); trên random và dup\_heavy hai bản ngang nhau trong phạm vi dao động đo. Phân tích ở mục~\ref{subsec:merge-canbang} được xác nhận định lượng: $\lambda_e$ đo được của v1 bằng đúng $(p+1)/2$ (Bảng~\ref{tab:loadbalance}) và speedup của v1 bám cận $2p/(p+1)$.
+
+Điểm đáng chú ý là mức lợi nhỏ hơn nhiều so với độ mất cân bằng: tại $p = 16$, v1 lệch $\lambda_e = 8{,}5$ nhưng v2 chỉ nhanh hơn 1,39 lần. Lý thuyết cân bằng tải giả định thời gian tỉ lệ với số phần tử; trên máy thật, luồng nặng nhất của v1 chạy một mình ở tốc độ của một lõi, còn v2 với 16 luồng bị chặn bởi băng thông bộ nhớ chung (RQ3). Lợi ích của Merge Path vì vậy bị giới hạn bởi tỉ số giữa băng thông cả hệ thống và băng thông một lõi, khoảng 2,5 lần trên máy đo, chứ không phải bởi $\lambda_e$. Cái giá của v2 thì gần như bằng 0: tìm co\_rank chiếm không quá 0,1\% thời gian (Bảng~\ref{tab:breakdown}). Vì không bao giờ chậm hơn v1 đáng kể và tránh được trường hợp xấu, Merge Path là lựa chọn hợp lý khi không biết trước phân phối dữ liệu.
 
 \subsection{RQ2: Speedup theo kích thước và số luồng}
-\TODO{N3: (1) ngưỡng $n$ từ đó bản song song nhanh hơn tuần tự (Bảng~\ref{tab:merge-m1}); (2) speedup tăng tới $p$ nào rồi bão hòa, so sánh với mốc $P$ và $L$; (3) $p = 2L$ chậm đi bao nhiêu và vì sao (quá tải, rào chắn); (4) liên hệ RQ3: bão hòa do băng thông hay do số lõi.}
+Speedup phụ thuộc vào kích thước, số luồng và cả phân phối dữ liệu. Với $p = 16$, song song hóa có lợi ở mọi phân phối từ $n = m = 10^7$ (Bảng~\ref{tab:merge-m1}); dưới $10^6$, thời gian tuần tự chỉ cỡ 1~ms, cùng bậc với chi phí đánh thức 16 luồng, và phép đo dao động mạnh. Theo số luồng, dữ liệu random cho efficiency 0,85 tới $p = P = 8$, tăng thêm 20--30\% nhờ SMT tới $p = L$ và không xấu đi ở $p = 2L$; dữ liệu nearly\_sorted và dup\_heavy bão hòa từ $p = 8$ ở speedup 2,4--3,0 (Bảng~\ref{tab:merge-m2}). Như vậy cùng một thuật toán, trên cùng một máy, có thể cho speedup chênh nhau hơn 3 lần chỉ do phân phối đầu vào; nguyên nhân là bản tuần tự trên random chậm gấp 7 lần vì dự đoán rẽ nhánh sai, nên có nhiều ``việc tính toán'' để chia cho các lõi hơn. Khi báo cáo speedup của một thuật toán trộn, cần nêu rõ phân phối dữ liệu.
 
 \subsection{RQ3: Giới hạn bởi băng thông hay tính toán}
-\TODO{N3: (1) băng thông hiệu dụng lớn nhất của merge (Bảng~\ref{tab:bandwidth}) so với $B_{peak}$ và với băng thông tích vô hướng đo trên cùng máy; (2) nếu GB/s không tăng khi tăng $p$ thì kết luận memory-bound; (3) nhắc lại $8(n+m)$ là cận dưới (write-allocate).}
+Câu trả lời là ``tùy phân phối''. Với nearly\_sorted và dup\_heavy, băng thông hiệu dụng đứng ở 25--27~GB/s từ $p = 8$ tới $p = 32$ (Bảng~\ref{tab:bandwidth}); tính cả write-allocate, lưu lượng thật khoảng 39~GB/s, gần 80\% tốc độ đọc 50,7~GB/s mà tích vô hướng đạt trên cùng máy. Đây là bài toán giới hạn bởi băng thông bộ nhớ, giống tích vô hướng ở Chương~\ref{ch:dot}. Với random, băng thông chỉ đạt 13,7~GB/s và vẫn tăng theo $p$: giới hạn nằm ở độ trễ trong từng lõi (rẽ nhánh sai), không phải ở bộ nhớ. Hệ quả thực tế: tăng số lõi chỉ giúp merge trên dữ liệu random; với dữ liệu gần như có thứ tự, muốn nhanh hơn phải giảm lưu lượng bộ nhớ (ví dụ ghi không qua cache, \emph{non-temporal store}) chứ không phải thêm luồng. Hai con số $B_{peak}$ và băng thông đo được nên đọc như hai mốc trên và dưới; nhóm không đo lưu lượng thật bằng bộ đếm phần cứng.
 
 \subsection{RQ4: Cutoff và bộ nhớ phụ của merge sort}
-\TODO{N2 + N3: (1) cutoff tốt nhất trong ba giá trị và chênh lệch so với hai giá trị còn lại (Bảng~\ref{tab:cutoff}); (2) giải thích: cutoff nhỏ tốn chi phí task, cutoff lớn khó chia đều; (3) bộ nhớ phụ đúng một buffer $4n$ byte, ví dụ 200~MB khi $n = 5\cdot10^7$; (4) so với std::sort (Bảng~\ref{tab:sort-s1}).}
+Với $n = 5\cdot10^7$ và $p = 16$, ba giá trị cutoff 1024, 16384 và 262144 cho thời gian chênh nhau không quá 4\%, nhỏ hơn hoặc bằng mức dao động đo (Bảng~\ref{tab:cutoff}); không có cutoff nào ``tốt nhất'' một cách có ý nghĩa trong khoảng này. Đánh đổi lý thuyết ở mục~\ref{sec:merge-sort} (cutoff nhỏ tốn chi phí task, cutoff lớn khó chia đều) chỉ xuất hiện ở hai đầu xa hơn: số đoạn lá từ khoảng 190 tới $4{,}9\cdot10^4$ đều đủ nhiều so với 16 luồng, và chi phí tạo vài chục nghìn task không đáng kể so với một giây sắp xếp. Giá trị mặc định $2^{14}$ là hợp lý. Bộ nhớ phụ là đúng một buffer $4n$ byte (200~MB), không phụ thuộc cutoff và số luồng. Đổi lại, merge sort song song với 16 luồng nhanh hơn \texttt{std::sort} 5,4 lần (Bảng~\ref{tab:sort-s1}) và tiếp tục tăng tốc tới $p = 2L$, vì nhiều phép so sánh trên mỗi byte đọc hơn merge một lượt.
 
 \subsection{Hạn chế}
 \begin{itemize}
@@ -24,5 +26,6 @@ Mục này trả lời bốn câu hỏi nghiên cứu bằng số liệu ở m�
   \item \textbf{Không ghim luồng.} Nhóm không đặt \texttt{OMP\_PROC\_BIND}/\texttt{OMP\_PLACES}, nên với $p \le P$ hệ điều hành vẫn có thể xếp hai luồng lên cùng một lõi vật lý.
   \item \textbf{Băng thông là cận dưới.} Lưu lượng thật lớn hơn $8(n+m)$ byte do write-allocate; nhóm không đo bằng bộ đếm hiệu năng phần cứng.
   \item \textbf{Cutoff chỉ thử ba giá trị} và ngưỡng insertion sort 32 không được đo để chọn.
-  \item \TODO{N3: sự cố thực tế khi đo (nếu có).}
+  \item \textbf{Đo trong WSL2, không phải Windows như dự kiến.} WSL2 chỉ được cấp 7,4~GB RAM và lịch luồng đi qua Hyper-V; các phép đo ở $p = L = 16$ dao động mạnh (29 trong 51 cấu hình có $\mathit{IQR}/\tilde t > 10\%$, mục~\ref{ssec:phantan}). Kết quả trên Windows trực tiếp có thể khác, nhất là ở $p = L$.
+  \item \textbf{Lượt M1 chỉ đo ở $p = L$,} là số luồng dao động mạnh nhất; ngưỡng có lợi ở số luồng nhỏ hơn chưa được đo.
 \end{itemize}

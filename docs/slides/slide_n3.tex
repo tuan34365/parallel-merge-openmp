@@ -4,8 +4,8 @@
 
 \begin{frame}{Môi trường đo}
 \begin{itemize}
-  \item Một máy duy nhất cho mọi số liệu: \TODO{N3: CPU, $P$ lõi vật lý / $L$ luồng logic, RAM (từ env.json)}
-  \item Windows, g++ MSYS2 UCRT64, \texttt{-std=c++17 -O2 -fopenmp}
+  \item Một máy duy nhất cho mọi số liệu: AMD Ryzen 7 8745H, $P = 8$ lõi vật lý, $L = 16$ luồng logic, 16~GB RAM
+  \item WSL2 (Ubuntu 22.04), g++ 11.4, \texttt{-std=c++17 -O2 -fopenmp}; 785 lần đo, tất cả đúng
   \item Đồng hồ \texttt{std::chrono::steady\_clock}: \texttt{omp\_get\_wtime} trên MinGW chỉ nhảy theo bước cỡ 1--16~ms
   \item Dữ liệu sinh trong bộ nhớ, \texttt{seed = 42}, ba phân phối: \texttt{random}, \texttt{nearly\_sorted}, \texttt{dup\_heavy}
 \end{itemize}
@@ -67,5 +67,10 @@ D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
 \end{frame}
 
 \begin{frame}{Tóm tắt kết quả}
-\TODO{N3: 4 ý trả lời RQ1--RQ4, mỗi ý một con số từ results/tables (viết sau khi có số đo chính thức).}
+\begin{itemize}
+  \item \textbf{RQ1:} Merge Path nhanh hơn v1 tới 1,41 lần trên nearly\_sorted; v1 có $\lambda_e = (p+1)/2$ đúng lý thuyết. Random, dup\_heavy: ngang nhau.
+  \item \textbf{RQ2:} có lợi từ $n = m = 10^7$ ($p = 16$); speedup tối đa 9,32 (random), 2,47 (nearly\_sorted), 2,95 (dup\_heavy).
+  \item \textbf{RQ3:} nearly\_sorted, dup\_heavy: giới hạn băng thông, đứng ở 25--27~GB/s từ $p = 8$. Random: giới hạn bởi rẽ nhánh sai, còn mở rộng.
+  \item \textbf{RQ4:} cutoff 1024--262144 chênh không quá 4\%; bộ nhớ phụ $4n$ byte. Merge sort song song nhanh hơn \texttt{std::sort} 5,4 lần.
+\end{itemize}
 \end{frame}
