@@ -1,0 +1,41 @@
+Thong so may do chinh thuc (may Nguoi 1), lay ngay 06/12/2026, sau khi do.
+Chi ghi thong tin phan cung; khong ghi ten may, so serial.
+
+== Windows (PowerShell) ==
+Lenh: Get-CimInstance Win32_Processor | Select Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, L2CacheSize, L3CacheSize
+  CPU            : AMD Ryzen 7 8745H with Radeon 780M Graphics
+  So loi vat ly  : 8
+  So luong logic : 16
+  MaxClockSpeed  : 3801 MHz (Windows bao, la xung co so; xung tang cuong khong lay duoc bang lenh nay)
+  L2             : 8192 KB
+  L3             : 16384 KB
+Lenh: Get-CimInstance Win32_ComputerSystem | Select Manufacturer, Model, TotalPhysicalMemory
+      Get-CimInstance Win32_SystemEnclosure | Select ChassisTypes
+  May            : LENOVO 83LQ, ChassisTypes = 10 (Notebook -> laptop)
+  RAM Windows thay: 15,31 GB
+Lenh: Get-CimInstance Win32_PhysicalMemory | Select Capacity, Speed, ConfiguredClockSpeed, SMBIOSMemoryType, DataWidth, PartNumber
+  2 thanh x 8 GB, Speed 5600 MT/s, Configured 5600 MT/s, SMBIOSMemoryType 34 (DDR5), DataWidth 64 bit, Samsung M425R1GB4PB0-CWMOL
+  So kenh: lenh tren khong bao truc tiep (ca 2 thanh deu ghi DeviceLocator "DIMM 0") -> 2 kenh la GIA DINH.
+  B_peak (gia dinh 2 kenh x 64 bit) = 2 x 5600e6 x 8 byte = 89,6 GB/s
+Lenh: Get-CimInstance Win32_OperatingSystem
+  Windows 11 Home 10.0.26300
+Che do nguon khi do:
+  Ke hoach nguon powercfg /getactivescheme: Balanced (381b4222-...)
+  Power mode (lop phu, registry HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes, ActiveOverlayAcPowerScheme):
+    ded574b5-45a0-4f42-8737-46345c09c238 = Best performance
+  Cam sac, Sleep = Never, Windows Update tam dung, tat ung dung nen (ChatGPT, Copilot, WPS, Edge)
+Lenh: wsl --version
+  WSL 3.0.5.0, kernel 6.18.58.1-1
+
+== Trong WSL (Ubuntu 22.04.5 LTS) ==
+Lenh: lscpu
+  CPU(s) 16, Thread(s) per core 2, Core(s) per socket 8, Socket(s) 1, NUMA node(s) 1
+  L1d 256 KiB (8 instances), L1i 256 KiB (8 instances), L2 8 MiB (8 instances), L3 16 MiB (1 instance)
+Lenh: free -m
+  total 7591 MB (WSL2 mac dinh duoc cap 1/2 RAM may; khong co .wslconfig)
+Lenh: uname -r
+  6.18.58.1-microsoft-standard-WSL2
+
+== Ghi chu ==
+- Loi dong nhat: 8 loi cung loai (khong co P-core/E-core).
+- Lan do: run_all.sh 09:02-09:17 (7 luot), chay lai M2 09:29-09:32. Xem run_all.log.
