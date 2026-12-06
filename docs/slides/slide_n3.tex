@@ -1,8 +1,54 @@
 % slide_n3.tex - Môi trường đo và kết quả. Chủ sở hữu: Người 3.
-% Chỉ dùng hình trong results/figures (đo chính thức).
+% Chỉ dùng hình trong results/figures (đo chính thức). Không gõ số tay: số trên slide lấy từ results/tables.
 \section{Thực nghiệm}
-\begin{frame}{Môi trường và phương pháp đo}
-\TODO{N3: máy đo (từ env.json), 5 lần đo, median/IQR.}
+
+\begin{frame}{Môi trường đo}
+\begin{itemize}
+  \item Một máy duy nhất cho mọi số liệu: AMD Ryzen 7 8745H, $P = 8$ lõi vật lý, $L = 16$ luồng logic, 16~GB RAM
+  \item WSL2 (Ubuntu 22.04), g++ 11.4, \texttt{-std=c++17 -O2 -fopenmp}; 785 lần đo, tất cả đúng
+  \item Đồng hồ \texttt{std::chrono::steady\_clock}: \texttt{omp\_get\_wtime} trên MinGW chỉ nhảy theo bước cỡ 1--16~ms
+  \item Dữ liệu sinh trong bộ nhớ, \texttt{seed = 42}, ba phân phối: \texttt{random}, \texttt{nearly\_sorted}, \texttt{dup\_heavy}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ma trận thí nghiệm}
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Lượt & Thuật toán & Kích thước & $p$ \\
+\midrule
+M1 & seq, v1, v2 & $n = m \in \{10^5, \dots, 5\cdot10^7\}$ & $L$ \\
+M2 & seq, v1, v2 & $n = m = 5\cdot10^7$ & $\{1, 2, 4, 8, L, 2L\}$ \\
+S1 & ms\_seq, ms\_par, std::sort & $n \in \{10^6, 10^7, 5\cdot10^7\}$ & $L$ \\
+S2 & ms\_seq, ms\_par & $n = 5\cdot10^7$ & $\{1, 2, 4, 8, L, 2L\}$ \\
+S3 & ms\_par, cutoff $\in \{1024, 16384, 262144\}$ & $n = 5\cdot10^7$ & $L$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{1em}
+D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
+\end{frame}
+
+\begin{frame}{Quy trình đo và chỉ số}
+\begin{columns}[T]
+\begin{column}{0.5\linewidth}
+\textbf{Quy trình}
+\begin{itemize}
+  \item 1 lần warm-up + 5 lần đo mỗi cấu hình
+  \item Kiểm tra đúng sau mỗi lần, ngoài vùng đo
+  \item Chạy lại cả lượt nếu có số khả nghi, không ghép hai lần chạy
+\end{itemize}
+\end{column}
+\begin{column}{0.5\linewidth}
+\textbf{Chỉ số}
+\begin{itemize}
+  \item Trung vị, $\mathit{IQR}$ của $t_{alg} = t_{partition} + t_{compute}$
+  \item $S(p) = \tilde t_{seq} / \tilde t_{par}(p)$, \ $E = S/p$
+  \item $BW = 8(n+m)/\tilde t$ (cận dưới)
+  \item $\lambda = \max_i e_i / \bar e$, thời gian chờ $W$
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Speedup: v1 và Merge Path}
@@ -13,4 +59,18 @@
 \begin{frame}{Cân bằng tải}
 \centering
 \hinh[0.7\linewidth]{merge_loadbalance_nearly_sorted.png}
+\end{frame}
+
+\begin{frame}{Merge sort: ảnh hưởng của cutoff}
+\centering
+\hinh[0.7\linewidth]{sort_cutoff_random.png}
+\end{frame}
+
+\begin{frame}{Tóm tắt kết quả}
+\begin{itemize}
+  \item \textbf{RQ1:} Merge Path nhanh hơn v1 tới 1,41 lần trên nearly\_sorted; v1 có $\lambda_e = (p+1)/2$ đúng lý thuyết. Random, dup\_heavy: ngang nhau.
+  \item \textbf{RQ2:} có lợi từ $n = m = 10^7$ ($p = 16$); speedup tối đa 9,32 (random), 2,47 (nearly\_sorted), 2,95 (dup\_heavy).
+  \item \textbf{RQ3:} nearly\_sorted, dup\_heavy: giới hạn băng thông, đứng ở 25--27~GB/s từ $p = 8$. Random: giới hạn bởi rẽ nhánh sai, còn mở rộng.
+  \item \textbf{RQ4:} cutoff 1024--262144 chênh không quá 4\%; bộ nhớ phụ $4n$ byte. Merge sort song song nhanh hơn \texttt{std::sort} 5,4 lần.
+\end{itemize}
 \end{frame}
