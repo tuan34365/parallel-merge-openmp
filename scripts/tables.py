@@ -35,6 +35,7 @@ import argparse
 import json
 import math
 import os
+import re
 
 import numpy as np
 import pandas as pd
@@ -100,8 +101,10 @@ def write_table(out, name, header, rows, note, align=None, groups=None, convert=
     groups = set(groups or [])
     # CSV: giữ dấu chấm, bỏ ký hiệu LaTeX.
     def plain(s):
-        return (s.replace("$", "").replace("\\cdot ", "e").replace("10^{", "").replace("}", "")
-                 .replace("\\_", "_").replace("\\%", "%").replace("{", ""))
+        s = re.sub(r"\$([\d.]+)\\cdot 10\^\{(\d+)\}\$", r"\1e\2", s)   # $5\cdot 10^{7}$ -> 5e7
+        s = re.sub(r"\$10\^\{(\d+)\}\$", r"1e\1", s)                    # $10^{5}$ -> 1e5
+        return (s.replace("$", "").replace("\\_", "_").replace("\\%", "%")
+                 .replace("{", "").replace("}", "").replace("\\", ""))
     pd.DataFrame([[plain(c) for c in r] for r in rows], columns=[plain(h) for h in header]) \
       .to_csv(os.path.join(out, name + ".csv"), index=False)
 
@@ -160,7 +163,8 @@ def tab_env(env, out):
         elif k == "ram_gb" and v != "--":
             v = v.replace(".", "{" + DEC + "}")
         rows.append([lab, v])
-    write_table(out, "tab_env", ["Thành phần", "Giá trị"], rows, "Nguồn: env.json.", align="ll", convert=False)
+    write_table(out, "tab_env", ["Thành phần", "Giá trị"], rows, "Nguồn: env.json.",
+                align="l>{\\raggedright\\arraybackslash}p{0.62\\linewidth}", convert=False)
 
 
 def tab_dot(s, out):
