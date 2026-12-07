@@ -1,6 +1,6 @@
 # Song song hóa bài toán Trộn hai danh sách đã sắp xếp (Parallel Merge)
 
-Đồ án cuối kỳ học phần **Lập trình Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
+Đồ án cuối kỳ học phần **Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
 Nhóm ___ · Chủ đề 12 · C++17 + OpenMP.
 
 - **Bài chung:** tích vô hướng 2 vector (tuần tự, `reduction`, mảng tổng riêng có và không padding).
