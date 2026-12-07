@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Biên dịch báo cáo và slide LaTeX ra docs/BaoCao.pdf và docs/Slide.pdf. Chủ sở hữu: Người 1.
 # Cần TeX Live có XeLaTeX (WSL Ubuntu: xem README mục 2). Chạy:  bash scripts/build_docs.sh [report|slides]
-# Không cài được TeX Live thì xem PDF do GitHub Actions biên dịch (tab Actions của repo).
+# Không cài được TeX Live thì nhờ N1 gửi PDF (chưa có GitHub Actions).
 set -e
 cd "$(dirname "$0")/.."
 

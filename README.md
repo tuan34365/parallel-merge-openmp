@@ -45,7 +45,8 @@ bash scripts/run_tests.sh    # chạy mọi bin/test_*
 
 Báo cáo ở `docs/report/`, slide (Beamer) ở `docs/slides/`. Mỗi người chỉ sửa file của mình (bảng ở đầu `docs/report/main.tex` và `docs/slides/slides.tex`).
 
-- **Không cài gì:** push lên GitHub, vào tab **Actions** → lần chạy mới nhất → **Artifacts** → tải `pdf`.
+- **Chưa có biên dịch tự động trên GitHub Actions.** Không cài được TeX Live thì nhờ N1 gửi `docs/BaoCao.pdf`.
+- **Trên Windows:** TeX Live cho Windows (có `xelatex`, `latexmk`) chạy được `bash scripts/build_docs.sh` trong Git Bash.
 - **Trên máy (WSL Ubuntu):** cài một lần
   `sudo apt install texlive-xetex texlive-latex-extra texlive-lang-other texlive-science latexmk fonts-texgyre`,
   rồi chạy `bash scripts/build_docs.sh` → `docs/BaoCao.pdf`, `docs/Slide.pdf`.
