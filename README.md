@@ -1,6 +1,6 @@
 # Song song hóa bài toán Trộn hai danh sách đã sắp xếp (Parallel Merge)
 
-Đồ án cuối kỳ học phần **Lập trình Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
+Đồ án cuối kỳ học phần **Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
 Nhóm ___ · Chủ đề 12 · C++17 + OpenMP.
 
 - **Bài chung:** tích vô hướng 2 vector (tuần tự, `reduction`, mảng tổng riêng có và không padding).
@@ -45,7 +45,8 @@ bash scripts/run_tests.sh    # chạy mọi bin/test_*
 
 Báo cáo ở `docs/report/`, slide (Beamer) ở `docs/slides/`. Mỗi người chỉ sửa file của mình (bảng ở đầu `docs/report/main.tex` và `docs/slides/slides.tex`).
 
-- **Không cài gì:** push lên GitHub, vào tab **Actions** → lần chạy mới nhất → **Artifacts** → tải `pdf`.
+- **Chưa có biên dịch tự động trên GitHub Actions.** Không cài được TeX Live thì nhờ N1 gửi `docs/BaoCao.pdf`.
+- **Trên Windows:** TeX Live cho Windows (có `xelatex`, `latexmk`) chạy được `bash scripts/build_docs.sh` trong Git Bash.
 - **Trên máy (WSL Ubuntu):** cài một lần
   `sudo apt install texlive-xetex texlive-latex-extra texlive-lang-other texlive-science latexmk fonts-texgyre`,
   rồi chạy `bash scripts/build_docs.sh` → `docs/BaoCao.pdf`, `docs/Slide.pdf`.
