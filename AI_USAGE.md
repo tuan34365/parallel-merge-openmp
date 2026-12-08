@@ -212,6 +212,42 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: AI build lại, `test_merge` 2136 pass, 0 fail (con số ghi trong mục 2.5.4); `bash scripts/build_docs.sh report` biên dịch được, 0 dòng tràn lề, 0 tham chiếu thiếu; xem ảnh từng trang chương 2. Trích dẫn bài báo Merge Path để `\TODO` cho N1 vì chưa ai mở kiểm tra nguồn. *(Người 2 tự đọc lại chương, đối chiếu ví dụ với ghi chú tính tay và ghi xác nhận.)*
 - Commit/issue liên quan: nhánh `docs/chuong2-thuattoan`
 
+### 19
+- Thời gian: 29/11–30/11/2026
+- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: (a) review PR #4 của Người 1 và PR #5, #6 của Người 2; (b) soạn tiêu chí chọn máy đo và script kiểm tra máy.
+- Prompt hoặc tóm tắt prompt: "Check lại dự án trên git xem việc tiếp theo là gì"; "soạn tiêu chí chọn máy đo cho cả nhóm".
+- Kết quả: nhận xét review (build, `test_merge` 2136/2136, ASan, chạy thử bench quick M1, M2, S1–S3); tài liệu chốt máy đo với tiêu chí B1–B6, `kiem_tra_may.ps1`, `thu_may_nhanh.sh` (không đưa vào repo).
+- Phần đã sử dụng: nội dung review (tự sửa lời trước khi gửi); tiêu chí B1–B6 khi nhóm chọn máy.
+- Chỉnh sửa của nhóm: nhóm chốt máy Người 1; thực tế đo trong WSL2 thay vì MSYS2 UCRT64 như kế hoạch (ghi ở mục 2.6).
+- Kiểm chứng: tự chạy lại test và bench quick trên bản đã merge.
+- Commit/issue liên quan: PR #4, #5, #6
+
+### 20
+- Thời gian: 04/12/2026
+- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: viết `scripts/tables.py` (xuất bảng .tex/.csv từ `results/summary`), thêm kiểm tra số khả nghi và cột `wait_ms_median` vào `summarize.py`; soạn hướng dẫn chạy đo chính thức cho Người 1.
+- Prompt hoặc tóm tắt prompt: "Máy chốt là máy của N1. Hướng dẫn tôi chi tiết từng việc phải làm".
+- Kết quả: `scripts/tables.py`, hàm kiểm tra số khả nghi trong `summarize.py`; hướng dẫn đo gửi Người 1 (không đưa vào repo).
+- Phần đã sử dụng: toàn bộ `tables.py` và phần sửa `summarize.py`.
+- Chỉnh sửa của nhóm: sửa `tables.py` bỏ qua bảng thiếu dữ liệu thay vì dừng (72ccefc); sửa cột n trong CSV khi chạy trên số đo chính thức (PR #10).
+- Kiểm chứng: chạy `run_all.sh --quick` rồi `tables.py`; chạy lại trên kết quả chính thức, so vài ô bảng với `results/summary` bằng tay.
+- Commit/issue liên quan: 2e82a72, 72ccefc, PR #8, PR #10
+
+### 21
+- Thời gian: 04/12–08/12/2026
+- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: viết mục 2.6, 2.7, nháp 2.8, đoạn 1.6 và slide phần Người 3 bằng số đo chính thức; rà PR #12, #13, #15; điền B_peak theo `results/may_do.txt`.
+- Prompt hoặc tóm tắt prompt: "Check xem tiến độ các thành viên khác và việc tiếp theo của tôi"; "Kiểm tra tiến độ xem tôi có thể làm việc tiếp chưa".
+- Kết quả: `chuong2_thucnghiem.tex`, nháp `chuong2_thaoluan.tex`, `chuong1_thucnghiem.tex`, `slide_n3.tex`; nhận xét review PR #13 (hai chỗ lệch 12%→13%, 7%→8%).
+- Phần đã sử dụng: toàn bộ các mục trên; mọi số lấy từ `results/tables` và `results/summary`.
+- Chỉnh sửa của nhóm: Người 1 review PR #10 (7 góp ý, cung cấp `may_do.txt`) và PR #14 (lỗi dấu câu, nguồn xung nhịp); Người 2 viết lại giải thích RQ1, RQ4 trong 2.8 (PR #13); Người 3 chọn giả định 2 kênh cho B_peak và ghi rõ là giả định.
+- Kiểm chứng: đối chiếu từng số với `results/tables/*.csv`; `bash scripts/build_docs.sh report` không lỗi, không tràn lề, không tham chiếu thiếu; đọc lại bản PDF.
+- Commit/issue liên quan: 43f6ddf, 9a5cbf5, 999f886, 3d8d363, PR #10, #12, #13, #14
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
