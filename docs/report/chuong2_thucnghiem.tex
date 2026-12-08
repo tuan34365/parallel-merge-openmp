@@ -25,9 +25,12 @@ Toàn bộ số liệu trong mục~\ref{sec:dot-thucnghiem} và Chương~\ref{ch
 \caption{Cấu hình máy đo chính thức (sinh từ \texttt{results/env.json})}
 \label{tab:env}
 \bang{tab_env}
+
+\smallskip
+{\footnotesize Ghi chú: dòng RAM là phần bộ nhớ WSL2 được cấp (7,4~GB); máy thật có 16~GB.}
 \end{table}
 
-Máy đo là laptop dùng CPU AMD Ryzen~7 8745H: vi kiến trúc Zen~4, 8 lõi \textbf{đồng nhất} (không có lõi hiệu suất thấp), mỗi lõi 2 luồng SMT, xung cơ sở 3,8~GHz, tối đa 4,9~GHz, L2 1~MB mỗi lõi (tổng 8~MB), L3 16~MB dùng chung, hỗ trợ bộ nhớ DDR5-5600 hoặc LPDDR5x-7500 hai kênh (thông số hãng, tra theo model). Máy có 16~GB RAM. Trong lúc đo máy được cắm sạc, chế độ nguồn \emph{Best performance}, tắt chế độ ngủ, tạm dừng Windows Update và đóng ứng dụng nền.
+Máy đo là laptop dùng CPU AMD Ryzen~7 8745H: vi kiến trúc Zen~4, 8 lõi \textbf{đồng nhất} (không có lõi hiệu suất thấp), mỗi lõi 2 luồng SMT, xung cơ sở 3,8~GHz, tối đa 4,9~GHz (theo trang thông số của AMD), L2 1~MB mỗi lõi (tổng 8~MB), L3 16~MB dùng chung. Máy có 16~GB RAM gồm 2 thanh 8~GB DDR5-5600 (Windows báo \texttt{SMBIOSMemoryType = 34}, tức DDR5, tốc độ cấu hình 5600~MT/s). Thông số phần cứng và các lệnh dùng để lấy chúng được lưu trong \texttt{results/may\_do.txt}. Trong lúc đo máy được cắm sạc, chế độ nguồn \emph{Best performance}, tắt chế độ ngủ, tạm dừng Windows Update và đóng ứng dụng nền.
 
 \paragraph{Đo trong WSL2.}
 Khác với dự kiến ban đầu (Windows, g++ MSYS2 UCRT64), toàn bộ số liệu được đo trong \textbf{WSL2} (Ubuntu~22.04, g++~11.4, libgomp) trên Windows của máy này, vì đây là môi trường làm việc sẵn có của chủ máy. WSL2 là một máy ảo nhẹ chạy trên Hyper-V: chương trình thấy đủ 16 luồng logic, nhưng chỉ được cấp 7,4~GB RAM (mặc định của WSL2 là một nửa RAM vật lý), nên \texttt{env.json} ghi \texttt{ram\_gb = 7.4}. Mức này đủ cho lượt lớn nhất (khoảng 1,6~GB với D2 và M2), nên không xảy ra hoán trang. Lịch luồng đi qua thêm một lớp ảo hóa, và các tiến trình của Windows chạy song song với máy ảo vẫn tranh CPU; ảnh hưởng của điều này thấy rõ ở $p = L = 16$ (mục~\ref{ssec:phantan}). Mọi số liệu đều đo trong cùng môi trường này, không ghép với số đo trên Windows.
@@ -185,7 +188,7 @@ BW_{merge} = \frac{8(n+m)}{\tilde t_{alg}}, \qquad BW_{dot} = \frac{16n}{\tilde 
 \[
 B_{peak} = (\text{số kênh}) \times (\text{tốc độ truyền, MT/s}) \times 8~\text{byte},
 \]
-với máy đo, nếu RAM là DDR5-5600 hai kênh thì $B_{peak} = 2 \times 5600\cdot10^6 \times 8 = 89{,}6$~GB/s (\TODO{N3: xác nhận loại RAM của máy N1; nếu là LPDDR5x-7500 thì $B_{peak} = 120$~GB/s}), và với $BW_{dot}$ đo được trên cùng máy (mốc ``chỉ đọc'' thực tế). Nếu $BW_{merge}$ tiến sát các mốc này và không tăng thêm khi tăng $p$ thì bài toán bị giới hạn bởi băng thông bộ nhớ (\emph{memory-bound}). Với merge sort không tính băng thông vì lưu lượng phụ thuộc số mức đệ quy và cutoff.
+với máy đo (DDR5-5600) là $B_{peak} = 2 \times 5600\cdot10^6 \times 8 = 89{,}6$~GB/s. Số kênh 2 là \textbf{giả định}: Windows không báo số kênh (cả hai thanh cùng ghi \texttt{DIMM 0}), nhưng hai thanh cùng dung lượng trên laptop thường chạy hai kênh; nếu chỉ một kênh thì $B_{peak} = 44{,}8$~GB/s, thấp hơn $BW_{dot} = 50{,}7$~GB/s đo được ở mục~\ref{sec:dot-thucnghiem}, nên giả định hai kênh là phù hợp với số đo. Ngoài $B_{peak}$, băng thông merge còn được so với $BW_{dot}$ đo được trên cùng máy (mốc ``chỉ đọc'' thực tế). Nếu $BW_{merge}$ tiến sát các mốc này và không tăng thêm khi tăng $p$ thì bài toán bị giới hạn bởi băng thông bộ nhớ (\emph{memory-bound}). Với merge sort không tính băng thông vì lưu lượng phụ thuộc số mức đệ quy và cutoff.
 
 \paragraph{Cân bằng tải.}
 Với một lần chạy $p$ luồng của lượt M2, gọi $e_i$ là số phần tử luồng $i$ trộn và $\tau_i$ là thời gian trộn của luồng $i$:
@@ -212,7 +215,7 @@ Hai điều kiện cuối được thêm sau khi một lần chạy thử trên 
 
 \paragraph{Các yếu tố không loại bỏ được.}
 \begin{itemize}
-  \item \textbf{Xung nhịp thay đổi theo số lõi hoạt động} (Turbo Boost): một lõi chạy thì xung cao hơn khi mọi lõi cùng chạy, nên $S(p)$ khó đạt tuyến tính kể cả khi thuật toán song song hoàn hảo.
+  \item \textbf{Xung nhịp thay đổi theo số lõi hoạt động} (Precision Boost của AMD): một lõi chạy thì xung cao hơn khi mọi lõi cùng chạy, nên $S(p)$ khó đạt tuyến tính kể cả khi thuật toán song song hoàn hảo.
   \item \textbf{Nhiệt độ:} máy, đặc biệt laptop, có thể hạ xung khi nóng sau thời gian chạy dài.
   \item \textbf{Không ghim luồng:} bộ lập lịch của hệ điều hành có thể di chuyển luồng giữa các lõi, hoặc xếp hai luồng lên cùng một lõi vật lý dù $p \le P$.
   \item \textbf{Môi trường ảo hóa:} đo trong WSL2 nên lịch luồng đi qua Hyper-V và các tiến trình của Windows vẫn tranh CPU với máy ảo; ảnh hưởng lớn nhất khi chương trình dùng hết $L = 16$ luồng logic.
