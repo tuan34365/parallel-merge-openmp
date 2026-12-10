@@ -177,7 +177,7 @@ của $A$ thì đi xuống ($i \gets i + 1$), lấy một phần tử của $B$ 
 của $B$. Các điểm có $i + j = k$ nằm trên một đường chéo, và đường trộn cắt mỗi đường chéo đúng một lần.
 Muốn mỗi luồng trộn đúng $N/p$ phần tử, ta chia $C$ tại $k_t = t \lfloor N/p \rfloor + \min(t, N \bmod p)$ rồi
 tìm chỗ đường trộn cắt các đường chéo $i + j = k_t$ (Hình~\ref{fig:merge-path}).
-\TODO{N1: thêm trích dẫn bài báo gốc về Merge Path (Odeh và cộng sự) sau khi tự mở kiểm tra nguồn.}
+Cách chia này là Merge Path do Odeh và cộng sự đề xuất~\cite{odeh2012}.
 
 \begin{figure}[h]
 \centering
