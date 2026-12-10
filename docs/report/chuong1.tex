@@ -1,45 +1,346 @@
 % chuong1.tex - Chương 1: Tích vô hướng. Chủ sở hữu: Người 1 (mục 1.1–1.5, 1.7). Mục 1.6 nằm ở chuong1_thucnghiem.tex (N3).
+% Số liệu: bảng lấy bằng \bang{...} từ results/tables (không gõ tay). Các con số trong lời văn lấy từ
+% Bảng tab:dot-d1, tab:dot-d2 (lượt D1, D2) và tab:dot-error (results/raw/dot_error.csv).
+\providecommand{\bangdir}{../../results/tables/}
+\providecommand{\bang}[1]{%
+  \IfFileExists{\bangdir #1.tex}{\input{\bangdir #1.tex}}{%
+  \fbox{\parbox{0.8\linewidth}{\centering\small\color{red}
+    Chưa có bảng \texttt{\detokenize{#1}}\\(chạy \texttt{python scripts/tables.py})}}}}
+
 \chapter{Tích vô hướng hai vector}
 \label{ch:dot}
 
 \section{Bài toán}
 \label{sec:dot-baitoan}
-\TODO{N1: định nghĩa $s = \sum_{i=0}^{n-1} x_i y_i$, kiểu dữ liệu (double), độ phức tạp $O(n)$, vì sao bài toán bị giới hạn bởi băng thông bộ nhớ (16 byte đọc cho 2 phép tính).}
 
-\section{Thiết kế PCAM}
+Cho hai vector số thực cùng kích thước $n$, $x = (x_0, \dots, x_{n-1})$ và $y = (y_0, \dots, y_{n-1})$. Tích vô hướng
+của $x$ và $y$ là số thực
+\begin{equation}
+  s = x \cdot y = \sum_{i=0}^{n-1} x_i y_i .
+  \label{eq:dot}
+\end{equation}
+Đây là phép toán cơ bản của đại số tuyến tính số: nó là thành phần của phép nhân ma trận với vector, của các
+phương pháp lặp giải hệ phương trình tuyến tính như Jacobi hay gradient liên hợp, và thuộc nhóm Level~1 của thư
+viện BLAS (hàm \texttt{ddot}). Trong báo cáo, $x_i, y_i$ có kiểu \texttt{double} (8 byte).
+
+\paragraph{Chi phí tính toán và truy cập bộ nhớ.}
+Công thức~\eqref{eq:dot} cần $n$ phép nhân và $n - 1$ phép cộng, nên độ phức tạp thời gian là $O(n)$ và bộ nhớ
+phụ là $O(1)$. Với mỗi chỉ số $i$, chương trình phải đọc hai số \texttt{double}, tức 16 byte, để thực hiện 2 phép
+toán dấu phẩy động. Cường độ tính toán (\emph{arithmetic intensity}) vì vậy rất thấp:
+\begin{equation}
+  I = \frac{2~\text{FLOP}}{16~\text{byte}} = 0{,}125~\text{FLOP/byte}.
+  \label{eq:dot-intensity}
+\end{equation}
+Với $n = 10^8$, hai vector chiếm $1{,}6$~GB, lớn hơn bộ nhớ đệm của mọi CPU thông dụng nhiều lần, nên dữ liệu phải
+đọc từ RAM. Khi đó tốc độ thực thi chủ yếu do \textbf{băng thông bộ nhớ} quyết định chứ không do tốc độ tính toán
+của các lõi: bài toán thuộc loại giới hạn bởi bộ nhớ (\emph{memory-bound}). Đặc điểm này được dùng để giải thích
+giới hạn tăng tốc ở mục~\ref{sec:dot-nhanxet}.
+
+\paragraph{Mục tiêu.}
+Chương này thiết kế thuật toán song song cho tích vô hướng trên CPU đa lõi theo quy trình PCAM, cài đặt bằng OpenMP
+ba phương án song song khác nhau ở cách tổ chức phép cộng gộp, kiểm tra tính đúng và sai số làm tròn, rồi trả lời
+câu hỏi RQ5: phép \texttt{reduction} của OpenMP so với mảng tổng riêng từng luồng (có và không có đệm) thế nào,
+false sharing ảnh hưởng ra sao, và sai số làm tròn có thay đổi theo số luồng không.
+
+\section{Thiết kế song song theo PCAM}
 \label{sec:dot-pcam}
-\TODO{N1: Partitioning, Communication, Agglomeration, Mapping.}
+
+Quy trình PCAM chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, giao tiếp) tìm mức song song tối đa,
+không phụ thuộc máy; hai bước sau (kết tụ, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
+
+\begin{table}[ht]
+\centering
+\caption{Bốn bước PCAM cho bài toán tích vô hướng}
+\label{tab:dot-pcam}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Bước & Nội dung \\
+\midrule
+Phân hoạch & Phân rã miền dữ liệu: mỗi chỉ số $i$ là một tác vụ nguyên tố tính $x_i y_i$; $n$ tác vụ độc lập, mỗi tác
+             vụ chỉ cần $x_i$ và $y_i$. Thêm một tác vụ cộng gộp $n$ tích. \\
+Giao tiếp & Các tác vụ nhân không trao đổi dữ liệu. Giao tiếp chỉ có ở bước cộng gộp: một phép thu gọn
+            (\emph{reduction}) toàn cục, theo sơ đồ cây cần $\lceil \log_2 n \rceil$ bước. Nếu mọi tác vụ cộng thẳng vào
+            một biến chung thì có tranh chấp dữ liệu (\emph{race condition}). \\
+Kết tụ & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
+         $\bigl[\lfloor tn/p \rfloor,\ \lfloor (t+1)n/p \rfloor\bigr)$. Mỗi khối cộng vào một tổng cục bộ; phép thu gọn
+         toàn cục chỉ còn cộng $p$ tổng thay vì $n$ tích. \\
+Ánh xạ & Gán tĩnh khối $t$ cho luồng $t$ (\texttt{schedule(static)}): mọi phần tử có chi phí như nhau nên không cần
+         phân phối động. $p$ chọn không quá số luồng phần cứng; $p = 2L$ chỉ dùng để khảo sát quá tải. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cách chia khối ở bước kết tụ có ba tính chất cần cho cài đặt:
+\begin{itemize}
+  \item \textbf{Cân bằng tải:} số phần tử hai khối chênh nhau nhiều nhất 1, kể cả khi $n$ không chia hết cho $p$;
+        khối cuối luôn kết thúc đúng tại $n$ nên không bỏ sót phần dư.
+  \item \textbf{Ít giao tiếp:} mỗi luồng chỉ ghi kết quả của mình một lần, vào cuối.
+  \item \textbf{Cục bộ bộ nhớ:} mỗi luồng duyệt một vùng nhớ liên tục, tận dụng được dòng cache và bộ nạp trước
+        (\emph{prefetcher}) của phần cứng.
+\end{itemize}
 
 \section{Thuật toán tuần tự và song song}
 \label{sec:dot-thuattoan}
-\TODO{N1: mã giả, có xử lý phần dư khi $n$ không chia hết cho $p$. Ví dụ khung mã giả:}
 
-\begin{algorithm}[h]
-\caption{Tích vô hướng song song, chia khối (mẫu, N1 sửa)}
+Thuật toán tuần tự cộng dồn lần lượt $n$ tích vào một biến, thời gian $T_1 = O(n)$, bộ nhớ phụ $O(1)$.
+Thuật toán~\ref{alg:dot-partial} là bản song song theo thiết kế PCAM ở trên.
+
+\begin{algorithm}[ht]
+\caption{Tích vô hướng song song, chia khối}
 \label{alg:dot-partial}
 \begin{algorithmic}[1]
 \Require $x, y$ độ dài $n$; số luồng $p$
-\Ensure $s = \sum x_i y_i$
+\Ensure $s = \sum_{i=0}^{n-1} x_i y_i$
 \ForAll{luồng $t = 0, \dots, p-1$ \textbf{song song}}
-  \State $b \gets \lfloor n t / p \rfloor$, \quad $e \gets \lfloor n (t+1) / p \rfloor$
-  \State $\mathit{acc}_t \gets \sum_{i=b}^{e-1} x_i y_i$
-\EndFor
-\State $s \gets \sum_{t=0}^{p-1} \mathit{acc}_t$
+  \State $b \gets \lfloor n t / p \rfloor$, \quad $e \gets \lfloor n (t+1) / p \rfloor$ \Comment{khối cuối kết thúc tại $n$}
+  \State $\mathit{acc}_t \gets 0$
+  \For{$i = b, \dots, e - 1$}
+    \State $\mathit{acc}_t \gets \mathit{acc}_t + x_i y_i$
+  \EndFor
+\EndFor \Comment{rào chắn: chờ mọi luồng xong}
+\State $s \gets \sum_{t=0}^{p-1} \mathit{acc}_t$ \Comment{thu gọn $p$ tổng cục bộ}
+\State \Return $s$
 \end{algorithmic}
 \end{algorithm}
 
-\section{Cài đặt}
-\label{sec:dot-caidat}
-\TODO{N1: 4 phiên bản seq, reduction, partial, partial\_pad; false sharing, \texttt{alignas(64)}, vì sao cần \texttt{volatile}. Trích code thật, ví dụ:}
+Mỗi luồng xử lý không quá $\lceil n/p \rceil$ phần tử; bước thu gọn cuối cần $p - 1$ phép cộng nếu làm tuần tự, hoặc
+$\lceil \log_2 p \rceil$ bước nếu theo sơ đồ cây. Do đó
+\begin{equation}
+  T_p = O\!\left(\frac{n}{p} + \log p\right), \qquad S(p) = \frac{T_{seq}}{T_p}, \qquad E(p) = \frac{S(p)}{p}.
+  \label{eq:dot-tp}
+\end{equation}
+Theo mô hình này $S(p) \approx p$ khi $n \gg p$. Trên máy thật, $S(p)$ còn bị chặn bởi ba yếu tố: băng thông bộ nhớ
+(mục~\ref{sec:dot-baitoan}), chi phí tạo đội luồng và rào chắn (đáng kể khi $n$ nhỏ), và tranh chấp tài nguyên khi
+$p$ vượt số luồng phần cứng.
 
-\trichcode[firstline=1, lastline=20]{dot/dot.cpp}{Trích \texttt{src/dot/dot.cpp} (N1 chọn lại dòng cần trích)}
+\section{Xây dựng chương trình}
+\label{sec:dot-caidat}
+
+Mã nguồn ở \texttt{include/dot.hpp} và \texttt{src/dot/dot.cpp}, biên dịch với
+\texttt{-std=c++17 -O2 -fopenmp}. Nhóm cài đặt một bản tuần tự và ba bản song song, khác nhau ở cách tổ chức phép
+cộng gộp (Bảng~\ref{tab:dot-phuongan}).
+
+\begin{table}[ht]
+\centering
+\caption{Bốn phương án cài đặt tích vô hướng}
+\label{tab:dot-phuongan}
+\small
+\begin{tabularx}{\linewidth}{llXX}
+\toprule
+Tên & Hàm & Cách cộng gộp & Mục đích \\
+\midrule
+\texttt{seq} & \texttt{dot\_seq} & Một biến tổng, một luồng & Mốc $T_{seq}$ \\
+\texttt{reduction} & \texttt{dot\_par\_reduction} & Mệnh đề \texttt{reduction} & Phương án chuẩn \\
+\texttt{partial} & \texttt{dot\_par\_partial(\dots, false)} & Mảng tổng riêng, các ô nằm sát nhau & Khảo sát false sharing \\
+\texttt{partial\_pad} & \texttt{dot\_par\_partial(\dots, true)} & Mảng tổng riêng, mỗi ô chiếm một dòng cache & Đối chứng, không false sharing \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Giải thuật tuần tự (\texttt{dot\_seq})}
+\label{subsec:dot-seq}
+Bản tuần tự (Mã nguồn~\ref{code:dot-seq}) dùng một luồng duy nhất, duyệt hai vector từ đầu đến cuối và cộng dồn
+từng tích vào một biến tổng. Đây là mốc $T_{seq}$ để tính speedup của mọi bản song song.
+
+\noindent\begin{minipage}{\linewidth}
+\trichcode[firstline=8, lastline=12]{dot/dot.cpp}{Giải thuật tuần tự, trích \texttt{src/dot/dot.cpp}}
+\label{code:dot-seq}
+\end{minipage}
+
+\subsection{Giải thuật song song với \texttt{reduction}}
+\label{subsec:dot-reduction}
+Mã nguồn~\ref{code:dot-reduction} là cách viết chuẩn của OpenMP. Mệnh đề \texttt{reduction(+ : sum)} tạo cho mỗi
+luồng một bản sao riêng của \texttt{sum}, khởi tạo bằng 0, và tự cộng các bản sao vào biến gốc khi kết thúc vòng lặp;
+tranh chấp dữ liệu bị loại bỏ mà không cần khóa. Dùng \texttt{critical} hay \texttt{atomic} cho từng phép cộng sẽ buộc
+$n$ phép cộng thực hiện tuần tự. Mệnh đề \texttt{schedule(static)} chia vòng lặp thành $p$ khối liền nhau, chênh nhau
+nhiều nhất một phần tử, đúng bước kết tụ và ánh xạ ở Bảng~\ref{tab:dot-pcam}.
+
+\noindent\begin{minipage}{\linewidth}
+\trichcode[firstline=14, lastline=22]{dot/dot.cpp}{Phương án \texttt{reduction}, trích \texttt{src/dot/dot.cpp}}
+\label{code:dot-reduction}
+\end{minipage}
+
+\subsection{Mảng tổng riêng: \texttt{partial} và \texttt{partial\_pad}}
+\label{subsec:dot-partial}
+Hai phương án này cài đặt tường minh Thuật toán~\ref{alg:dot-partial} (Mã nguồn~\ref{code:dot-partial}): mỗi luồng
+tự tính đoạn chỉ số của mình theo công thức ở bước kết tụ, cộng dồn vào ô thứ $t$ của một mảng tổng dùng chung, và
+sau vùng song song luồng chính cộng các ô lại. Hai phương án chỉ khác cách bố trí mảng tổng trong bộ nhớ:
+\begin{itemize}
+  \item \texttt{partial}: các ô là các \texttt{double} liên tiếp, nên 8 ô liên tiếp có thể nằm chung một dòng cache
+        64 byte. Mỗi lần một luồng ghi vào ô của mình, giao thức giữ nhất quán cache phải làm mất hiệu lực bản sao của
+        cả dòng đó ở các lõi khác, dù các luồng không dùng chung dữ liệu nào. Hiện tượng này gọi là
+        \textbf{chia sẻ giả} (\emph{false sharing}): kết quả vẫn đúng nhưng dòng cache bị chuyền qua lại giữa các lõi.
+  \item \texttt{partial\_pad}: mỗi ô có kiểu \texttt{struct alignas(64) PaddedDouble \{ double v; \}}, kích thước
+        đúng 64 byte, nên ô của hai luồng khác nhau không bao giờ chung dòng cache.
+\end{itemize}
+
+\trichcode[firstline=24, lastline=58]{dot/dot.cpp}{Phương án \texttt{partial} và \texttt{partial\_pad}, trích \texttt{src/dot/dot.cpp}}
+\label{code:dot-partial}
+
+\paragraph{Vì sao cần \texttt{volatile}.}
+Con trỏ tới ô tổng được khai báo \texttt{volatile double* acc} (Mã nguồn~\ref{code:dot-partial}). Nếu không có nó,
+\texttt{g++ -O2} biết mảng tổng vừa được cấp phát riêng nên không thể trùng $x$, $y$; trình biên dịch giữ tổng trong
+thanh ghi và chỉ ghi ra bộ nhớ một lần ở cuối vòng lặp, khi đó false sharing không xảy ra và không đo được. Nhóm đã
+kiểm tra điều này bằng cách đọc mã máy. Với \texttt{volatile}, mỗi vòng lặp phải đọc và ghi ô tổng trong bộ nhớ, nên
+hai phương án này chậm hơn \texttt{reduction} ngay cả với một luồng; vì cả hai cùng dùng \texttt{volatile}, chênh lệch
+giữa chúng chỉ còn do false sharing. Đây là phương án dùng để thí nghiệm, không phải phương án đề xuất.
 
 \section{Kiểm thử tính đúng và sai số làm tròn}
 \label{sec:dot-kiemthu}
-\TODO{N1: \texttt{test\_dot} (336 kiểm tra), so với \texttt{long double}, sai số theo số luồng (\texttt{dot\_error.csv}).}
+
+\paragraph{Kiểm thử tính đúng.}
+Chương trình \texttt{tests/test\_dot.cpp} chạy cả bốn phương án với $p \in \{1, 2, 3, 4, 8, 16, 64\}$ và
+$n \in \{0, 1, 2, 7, 1000, 1000003\}$; $n = 1000003$ là số nguyên tố nên không chia hết cho mọi $p > 1$, và $p = 64 > n$
+ở các trường hợp nhỏ để kiểm tra khối rỗng. Hai nhóm kiểm thử:
+\begin{enumerate}
+  \item $x = y = (1, \dots, 1)$: mọi tổng riêng là số nguyên nhỏ hơn $2^{53}$ nên được biểu diễn chính xác, kết quả
+        phải bằng đúng $n$, không chấp nhận sai số;
+  \item $x, y$ ngẫu nhiên trong $[0, 1)$: so với tham chiếu tính bằng \texttt{long double}, chấp nhận sai số tương
+        đối $10^{-9}$.
+\end{enumerate}
+Kết quả: 336 kiểm thử đạt, 0 lỗi. Trong đợt đo chính thức, cả 155 lần đo tích vô hướng cũng cho kết quả đúng
+(cột \texttt{correct}, mục~\ref{ssec:quytrinh}).
+
+\paragraph{Sai số làm tròn theo số luồng.}
+Phép cộng dấu phẩy động không có tính kết hợp: $(a + b) + c$ và $a + (b + c)$ có thể khác nhau ở bit cuối. Bản song
+song cộng theo thứ tự khác bản tuần tự (cộng trong từng khối rồi cộng các khối), nên kết quả có thể khác nhau. Để
+trả lời phần sai số của RQ5, chương trình \texttt{bench/dot\_error.cpp} tính cả bốn phương án với
+$n \in \{10^6, 10^7, 10^8\}$, $p \in \{1, 2, 4, 8, 16, 32\}$, mỗi cấu hình 3 lần, và so với tham chiếu
+\texttt{long double}; kết quả ghi trong \texttt{results/raw/dot\_error.csv}. Có hai loại dữ liệu:
+\texttt{random01} ($x_i, y_i \in [0, 1)$ như khi đo thời gian, mọi tích không âm) và \texttt{signed}
+($x_i, y_i \in [-1, 1)$, các tích triệt tiêu nhau). Mức khó của phép tổng được đo bằng số điều kiện
+$\kappa = \sum |x_i y_i| \,/\, |\sum x_i y_i|$: $\kappa = 1$ với \texttt{random01}, còn với \texttt{signed} $\kappa$ từ
+khoảng $1{,}4\cdot10^3$ đến $1{,}7\cdot10^4$. Bảng~\ref{tab:dot-error} cho trường hợp $n = 10^8$.
+
+\begin{table}[ht]
+\centering
+\caption{Sai số tương đối lớn nhất qua 3 lần chạy so với tham chiếu \texttt{long double}, $n = 10^8$.
+         Dấu $^{*}$: kết quả khác nhau giữa các lần chạy. Cột \texttt{partial} trùng hoàn toàn với \texttt{partial\_pad}}
+\label{tab:dot-error}
+\small
+\bang{tab_dot_error}
+\end{table}
+
+Ba nhận xét:
+\begin{itemize}
+  \item \textbf{Sai số rất nhỏ ở mọi cấu hình:} lớn nhất $6{,}6\cdot10^{-14}$ với \texttt{random01} và
+        $5{,}6\cdot10^{-13}$ với \texttt{signed}, nhỏ hơn ngưỡng kiểm thử $10^{-9}$ hàng chục nghìn lần. Sai số lớn hơn
+        khi $\kappa$ lớn, đúng như lý thuyết: phép triệt tiêu khuếch đại sai số tương đối.
+  \item \textbf{Sai số không tăng theo số luồng.} Khi $p$ tăng, sai số lên xuống không theo xu hướng nào; ở $n = 10^8$
+        bản tuần tự lại có sai số lớn nhất với dữ liệu \texttt{signed}. Lý do là chia thành $p$ khối làm mỗi tổng riêng
+        ngắn hơn, nên sai số tích lũy trong từng khối giảm, bù lại cho $p - 1$ phép cộng thêm ở bước thu gọn. Thứ tự
+        cộng khác nhau chỉ làm kết quả khác ở vài bit cuối, không làm kết quả kém chính xác hơn một cách hệ thống.
+  \item \textbf{\texttt{reduction} không tất định, \texttt{partial} thì có.} Trong 36 cấu hình của
+        \texttt{reduction}, 17 cấu hình (đều có $p \ge 4$) cho kết quả khác nhau ở bit cuối giữa 3 lần chạy cùng dữ
+        liệu, vì thứ tự cộng các bản sao riêng do runtime OpenMP quyết định theo thứ tự các luồng kết thúc. Ngược lại,
+        \texttt{partial} và \texttt{partial\_pad} luôn cộng các ô theo thứ tự $t = 0, \dots, p - 1$ nên cho cùng một
+        kết quả ở mọi lần chạy, và hai bản trùng nhau từng bit. Vì vậy kiểm thử phải so với tham chiếu bằng ngưỡng sai
+        số, không thể so bằng tuyệt đối với bản tuần tự.
+\end{itemize}
 
 \input{chuong1_thucnghiem}
 
 \section{Nhận xét}
 \label{sec:dot-nhanxet}
-\TODO{N1: trả lời RQ5 bằng số liệu ở mục \ref{sec:dot-thucnghiem}. Không dùng số đo chạy thử.}
+
+Mục này giải thích các số liệu ở mục~\ref{sec:dot-thucnghiem} (Bảng~\ref{tab:dot-d1} và~\ref{tab:dot-d2}) và trả lời
+RQ5. Các tỉ số dưới đây tính từ trung vị trong hai bảng đó.
+
+\paragraph{\texttt{reduction} bị giới hạn bởi băng thông bộ nhớ.}
+Với $n = 10^8$, \texttt{reduction} tăng tốc gần tuyến tính tới $p = 4$ (speedup 3,84), rồi dừng quanh 4 từ $p = 8$
+tới $p = 32$ (4,12; 3,83; 4,03), dù máy có 8 lõi vật lý. Tại $p = 8$, 31,6~ms cho $16n = 1{,}6\cdot10^9$ byte ứng với
+băng thông đọc khoảng 50,7~GB/s. Khi đã đạt mức này, thêm luồng không làm dữ liệu về nhanh hơn: các lõi chỉ chờ bộ
+nhớ. Đây chính là hệ quả của cường độ tính toán thấp~\eqref{eq:dot-intensity}. So với băng thông lý thuyết
+$B_{peak} = 89{,}6$~GB/s của RAM (giả định hai kênh, mục~\ref{ssec:chiso}), mức đạt được khoảng 57\%; phần chênh lệch
+là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Ở $n = 10^6$
+($p = 16$), \texttt{reduction} chỉ mất 1,11~ms so với 1,29~ms của bản tuần tự (Bảng~\ref{tab:dot-d1}): chi phí đánh
+thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với khối lượng tính, nên song song hóa gần như không có lợi.
+
+\paragraph{False sharing làm chậm tới 8 lần.}
+Tỉ số thời gian \texttt{partial}/\texttt{partial\_pad} đo trực tiếp chi phí của false sharing, vì hai bản chỉ khác
+nhau ở vị trí các ô tổng trong bộ nhớ. Với $n = 10^8$, tỉ số này là 0,97 tại $p = 1$ (không có luồng nào khác để
+tranh dòng cache), rồi tăng lên 2,4 ($p = 2$), 5,7 ($p = 4$), 8,4 ($p = 8$), 8,2 ($p = 16$) và giảm còn 5,0 tại
+$p = 32$. Hệ quả là \texttt{partial} chậm hơn cả bản tuần tự ở mọi số luồng (speedup 0,17--0,66), và tại $p = 4$
+còn chậm hơn chính nó ở $p = 1$ (744~ms so với 513~ms): thêm luồng làm chương trình chậm đi. Tỉ số lớn nhất ở
+$p = 8$ và $p = 16$, khi 8 hoặc 16 ô \texttt{double} chỉ chiếm 64 hoặc 128 byte, tức một đến ba dòng cache, nên
+nhiều luồng cùng tranh một dòng; với $p = 32$ các ô trải trên nhiều dòng hơn và mỗi luồng ghi ít lần hơn, nên tỉ số
+giảm.
+
+Ngược lại, \texttt{partial\_pad} tăng tốc đều theo số luồng (530; 263; 130; 63,2~ms với $p = 1, 2, 4, 8$, tức gần
+gấp đôi mỗi lần tăng gấp đôi $p$). Nó vẫn chậm hơn \texttt{reduction} vì mỗi vòng lặp phải đọc và ghi ô tổng
+\texttt{volatile} trong bộ nhớ thay vì cộng trong thanh ghi; ở $p = 1$ chậm khoảng 4 lần (530~ms so với 134~ms).
+Do bị chặn bởi việc ghi ô tổng chứ không bởi băng thông đọc, \texttt{partial\_pad} vẫn còn tăng tốc tới $p = 32$
+(39,4~ms), nhưng chưa lúc nào nhanh bằng \texttt{reduction}.
+
+\paragraph{Hiệu suất (efficiency).}
+Hình~\ref{fig:dot-efficiency} cho thấy hiệu suất $E(p) = S(p)/p$ của các phương án ở lượt D2. Với \texttt{reduction},
+$E$ giữ ở mức 0,96--0,97 khi $p \le 4$, tức gần như không lãng phí luồng nào, rồi giảm mạnh còn 0,52 tại $p = 8$, 0,24
+tại $p = 16$ và 0,13 tại $p = 32$: từ $p = 8$, thêm luồng không làm tăng speedup vì băng thông bộ nhớ đã bão hòa, nên
+mỗi luồng thêm vào chủ yếu ngồi chờ dữ liệu. \texttt{partial\_pad} có $E$ khoảng 0,25 ở mọi $p \le 8$: nó tăng tốc tuyến
+tính so với chính nó, nhưng mỗi luồng chậm hơn bản tuần tự khoảng 4 lần vì \texttt{volatile}. \texttt{partial} có $E$
+dưới 0,26 ở mọi số luồng và chỉ còn 0,02--0,03 khi $p \ge 8$.
+
+\begin{figure}[ht]
+\centering
+\hinh[0.75\linewidth]{dot_efficiency_random.png}
+\caption{Hiệu suất $E(p)$ của tích vô hướng theo số luồng, $n = 10^8$ (lượt D2)}
+\label{fig:dot-efficiency}
+\end{figure}
+
+\paragraph{Độ phân tán của phép đo.}
+Mỗi cấu hình đo 5 lần (mục~\ref{ssec:quytrinh}); Hình~\ref{fig:dot-boxplot} biểu diễn phân bố 5 lần đo đó. Ở lượt D2,
+\texttt{reduction} có $\mathit{IQR}/\tilde t$ không quá 2,5\% ở mọi $p$ trừ $p = 8$ (6,7\%), và \texttt{partial} không quá
+9,5\%; cấu hình dao động mạnh nhất là \texttt{partial\_pad} tại $p = 16$ với 21\% (trung vị 46,9~ms, min--max
+35,6--59,9~ms). Dao động lớn hơn nhiều ở lượt D1 với $n$ nhỏ và $p = L = 16$: \texttt{check\_report.txt} ghi
+\texttt{reduction} với $n = 10^6$ có $\mathit{IQR}/\tilde t = 114\%$, vì phép đo chỉ dài khoảng 1~ms và chương trình
+dùng hết 16 luồng logic nên mọi tiến trình nền của hệ điều hành đều chen vào một luồng của nó
+(mục~\ref{ssec:phantan}). Vì vậy các kết luận ở trên chỉ dựa vào lượt D2 với $n = 10^8$, nơi phép đo dài hàng chục
+mili giây và ổn định.
+
+\begin{figure}[ht]
+\centering
+\hinh[0.75\linewidth]{dot_boxplot_random.png}
+\caption{Phân bố 5 lần đo theo số luồng, tích vô hướng, $n = 10^8$ (lượt D2)}
+\label{fig:dot-boxplot}
+\end{figure}
+
+\paragraph{Thời gian theo phạm vi.}
+Theo cách tách thời gian ở mục~\ref{ssec:quytrinh}, với $n = 10^8$ thời gian khởi tạo $t_{init}$ (cấp phát và sinh hai
+vector, chạy tuần tự) có trung vị khoảng 3,5~giây, trong khi thời gian thuật toán $t_{alg}$ của \texttt{reduction} chỉ
+32--134~ms, tức nhỏ hơn 26--111 lần. Thời gian I/O bằng 0 vì dữ liệu sinh trong bộ nhớ, và tích vô hướng không có pha
+phân hoạch riêng ($t_{partition} = 0$). Nếu tính speedup trên tổng thời gian $t_{total}$, phần khởi tạo tuần tự sẽ
+chiếm gần hết và speedup của mọi phương án đều xấp xỉ 1; đây là lý do mọi speedup trong chương được tính trên
+$t_{alg}$. Trong ứng dụng thật, tích vô hướng thường là một bước bên trong thuật toán lớn hơn (ví dụ mỗi vòng lặp của
+phương pháp gradient liên hợp) nên dữ liệu đã có sẵn trong bộ nhớ và chi phí khởi tạo chỉ trả một lần.
+
+\paragraph{Trả lời RQ5.}
+\begin{itemize}
+  \item \textbf{\texttt{reduction} là phương án tốt nhất}: ngắn gọn, không có false sharing, nhanh nhất ở mọi số luồng,
+        và đạt giới hạn băng thông bộ nhớ của máy với khoảng 8 luồng (speedup khoảng 4).
+  \item \textbf{False sharing ảnh hưởng rất lớn}: cùng một thuật toán, chỉ khác vị trí các biến tổng trong bộ nhớ,
+        bản không đệm chậm hơn bản có đệm tới 8,4 lần và chậm hơn cả bản tuần tự. Khi tự cài mảng tổng riêng cho
+        từng luồng, phải đệm mỗi ô cho đủ một dòng cache (\texttt{alignas(64)}), hoặc tốt hơn là cộng trong biến cục bộ
+        rồi chỉ ghi ra mảng một lần.
+  \item \textbf{Sai số làm tròn không đổi đáng kể theo số luồng}: mọi phương án đều có sai số tương đối dưới
+        $10^{-12}$; số luồng chỉ đổi kết quả ở vài bit cuối. \texttt{reduction} có thể cho kết quả khác nhau giữa các
+        lần chạy, nên không được so sánh kết quả song song với tuần tự bằng phép so sánh bằng.
+\end{itemize}
+
+\section{Hướng phát triển}
+\label{sec:dot-phattrien}
+
+Kết quả ở mục~\ref{sec:dot-nhanxet} cho thấy giới hạn của tích vô hướng trên một máy là băng thông bộ nhớ, không phải
+số lõi. Các hướng cải tiến vì vậy đều nhằm giảm lượng dữ liệu phải đọc hoặc tăng băng thông khả dụng:
+\begin{itemize}
+  \item \textbf{Giảm lượng dữ liệu:} dùng \texttt{float} (4 byte) thay cho \texttt{double} khi bài toán chấp nhận độ
+        chính xác thấp hơn, lượng byte phải đọc giảm một nửa. Khi đó sai số làm tròn tăng lên, cần cộng dồn trong biến
+        \texttt{double} hoặc dùng tổng bù Kahan để giữ độ chính xác.
+  \item \textbf{Ghép phép tính:} trong các thuật toán lặp như gradient liên hợp, tính tích vô hướng ngay trong vòng lặp
+        vừa tạo ra vector (thay vì một vòng lặp riêng) để dữ liệu được dùng khi còn trong cache, không phải đọc lại từ RAM.
+  \item \textbf{GPU:} bộ nhớ của GPU có băng thông lớn hơn RAM của CPU nhiều lần, phù hợp với bài toán giới hạn bởi
+        băng thông; phép thu gọn trên GPU thực hiện theo sơ đồ cây trong từng khối luồng.
+  \item \textbf{Nhiều máy (MPI):} chia vector cho nhiều máy, mỗi máy dùng băng thông bộ nhớ riêng của mình, rồi thu gọn
+        các tổng cục bộ bằng \texttt{MPI\_Allreduce}; tổng băng thông tăng theo số máy, đổi lại phải trả chi phí truyền
+        thông của bước thu gọn.
+\end{itemize}
