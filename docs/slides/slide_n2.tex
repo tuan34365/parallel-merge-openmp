@@ -38,7 +38,7 @@
   \item Chia đều $C$: $k_t = t\lfloor N/p \rfloor + \min(t, N \bmod p)$; điểm cắt = giao đường trộn với đường chéo $k_t$ (Odeh và cộng sự, 2012).
   \item $\mathrm{co\_rank}(k) = i$: tìm nhị phân $i \in [\max(0, k{-}m),\ \min(k, n)]$;
         $A_{\mathit{mid}} \le B_{k-\mathit{mid}-1}$ thì $\mathit{lo} \gets \mathit{mid}{+}1$, ngược lại $\mathit{hi} \gets \mathit{mid}$.
-  \item Mỗi điểm cắt $O(\log \min(n, m))$; mỗi luồng đúng $\lceil N/p \rceil$ phần tử, không phụ thuộc dữ liệu.
+  \item Mỗi điểm cắt $O(\log \min(n, m))$; mỗi luồng $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ phần tử, không phụ thuộc dữ liệu.
   \item Ví dụ trên: \alert{$3, 3, 3$} phần tử (v1: $4, 4, 1$).
 \end{itemize}
 \end{column}
