@@ -2,8 +2,40 @@
 \chapter*{Lời nói đầu}
 \addcontentsline{toc}{chapter}{Lời nói đầu}
 
-\TODO{N1 viết: mục tiêu đồ án, hai bài toán (tích vô hướng, trộn hai danh sách đã sắp xếp),
-công cụ (C++17, OpenMP), các câu hỏi nghiên cứu RQ1–RQ5, bố cục báo cáo.}
+Lời đầu tiên, nhóm chúng em xin gửi lời cảm ơn chân thành đến thầy TS.~Vũ Thành Nam, giảng viên học phần Tính toán
+song song. Những bài giảng của Thầy về thiết kế chương trình song song, quy trình PCAM và cách đánh giá hiệu năng
+bằng tăng tốc (speedup) và hiệu suất (efficiency) là nền tảng để nhóm thực hiện đề tài này.
+
+Đề tài gồm hai bài toán. Bài chung là \textbf{tích vô hướng hai vector}, một bài toán đơn giản nhưng cho thấy rõ
+giới hạn của song song hóa khi chương trình bị chặn bởi băng thông bộ nhớ, và ảnh hưởng của hiện tượng false
+sharing. Chủ đề riêng của nhóm (Chủ đề 12) là \textbf{trộn hai danh sách đã sắp xếp} (parallel merge): nhóm cài
+đặt bản tuần tự, bản song song chia đều theo mảng thứ nhất (v1), bản song song theo Merge Path (v2), và dùng phép
+trộn song song để xây dựng thuật toán sắp xếp trộn (merge sort) song song. Chương trình viết bằng C++17 với OpenMP,
+có bộ kiểm thử tự động, và được đo trên một máy 8 lõi vật lý, 16 luồng logic với ba kích thước dữ liệu trở lên, ba
+phân phối dữ liệu, mỗi cấu hình 5 lần.
+
+Báo cáo trả lời năm câu hỏi nghiên cứu:
+\begin{itemize}
+  \item \textbf{RQ1:} Merge Path (v2) nhanh hơn cách chia theo mảng thứ nhất (v1) bao nhiêu, và mức cải thiện khác
+        nhau thế nào giữa các phân phối dữ liệu?
+  \item \textbf{RQ2:} Speedup và efficiency thay đổi thế nào theo kích thước và số luồng; từ kích thước nào bản song
+        song nhanh hơn bản tuần tự?
+  \item \textbf{RQ3:} Bài toán trộn bị giới hạn bởi băng thông bộ nhớ hay bởi tính toán?
+  \item \textbf{RQ4:} Với merge sort song song, ngưỡng cắt (cutoff) nào là tốt, và bộ nhớ phụ tốn bao nhiêu?
+  \item \textbf{RQ5 (bài chung):} \texttt{reduction} so với mảng tổng riêng từng luồng (có và không có đệm) thế nào,
+        false sharing ảnh hưởng ra sao, và sai số làm tròn có thay đổi theo số luồng không?
+\end{itemize}
+
+Báo cáo gồm hai chương. Chương~\ref{ch:dot} trình bày bài tích vô hướng: thiết kế PCAM, thuật toán, cài đặt, kiểm
+thử, kết quả đo và trả lời RQ5. Chương~\ref{ch:merge} trình bày bài trộn: thuật toán v1, Merge Path và merge sort
+song song, môi trường và quy trình đo, kết quả và thảo luận RQ1--RQ4. Phần Kết luận tóm tắt câu trả lời cho cả năm
+câu hỏi và nêu hướng phát triển. Các phụ lục gồm hướng dẫn tái lập kết quả từ kho Git của nhóm, nhật ký sử dụng AI và đóng góp của
+từng thành viên.
+
+Do kiến thức và thời gian còn hạn chế, báo cáo chắc chắn không tránh khỏi thiếu sót. Nhóm rất mong nhận được ý
+kiến góp ý của Thầy để hoàn thiện hơn.
+
+Chúng em xin chân thành cảm ơn!
 
 \section*{Phân công công việc}
 
