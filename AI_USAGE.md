@@ -278,7 +278,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Thời gian: 10/12/2026
 - Người sử dụng: Người 1 – Phạm Minh Tuấn
 - Công cụ/mô hình: Claude Code (Claude Opus 5.5)
-- Mục đích: viết slide phần Người 1 (giới thiệu, tích vô hướng, kết luận, hướng phát triển).
+- Mục đích: viết slide phần Người 1 (giới thiệu, tích vô hướng, kết luận, hướng phát triển); soạn mục Người 1 trong `CONTRIBUTIONS.md` từ lịch sử PR và commit trên GitHub.
 - Prompt hoặc tóm tắt prompt: "Làm slide N1" (thay 3 TODO trong `slide_n1.tex`, `slide_n1_ketluan.tex`).
 - Kết quả: `slide_n1.tex` gồm 4 khung (mục tiêu và RQ1–RQ5; thiết kế và 4 phiên bản; speedup $n = 10^8$; false sharing và sai số); `slide_n1_ketluan.tex` gồm kết luận RQ1–RQ5, hạn chế và hướng phát triển.
 - Phần đã sử dụng: toàn bộ hai file. Không có số mới: số lấy từ `results/tables/tab_dot_D2.csv`, `tab_dot_error.csv` (nhánh `docs/chuong1`), slide Người 3 và phần Kết luận báo cáo.

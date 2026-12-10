@@ -6,7 +6,7 @@
 \begin{tabular}{@{}lp{0.86\linewidth}@{}}
 \toprule
 \textbf{RQ1} & Merge Path nhanh hơn v1 tới 1,41 lần trên nearly\_sorted; ngang nhau trên random, dup\_heavy; co\_rank tốn $\le 0{,}1\%$ thời gian \\
-\textbf{RQ2} & Có lợi từ $n = m = 10^7$ ($p = 16$); speedup tới 9,32 trên random nhưng chỉ khoảng 2,5 trên dữ liệu gần có thứ tự \\
+\textbf{RQ2} & Có lợi từ $n = m = 10^7$ ($p = 16$); speedup tới 9,32 trên random nhưng chỉ khoảng 2,4 trên dữ liệu gần có thứ tự \\
 \textbf{RQ3} & nearly\_sorted, dup\_heavy: giới hạn băng thông (25--27~GB/s); random: giới hạn bởi rẽ nhánh sai \\
 \textbf{RQ4} & Cutoff 1024--262144 chênh $\le 4\%$, mặc định $2^{14}$ hợp lý; bộ nhớ phụ $4n$ byte; nhanh hơn \texttt{std::sort} 5,4 lần \\
 \textbf{RQ5} & \texttt{reduction} tốt nhất ($S \approx 4$, 50,7~GB/s); false sharing chậm tới 8,4 lần; sai số $< 10^{-12}$, không tăng theo $p$ \\

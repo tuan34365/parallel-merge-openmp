@@ -11,6 +11,14 @@
 *(Mỗi người tự cập nhật phần của mình khi hoàn thành một việc, kèm link commit hoặc PR.)*
 
 ### Người 1
+- Tạo repo; khung code chung (`common.hpp`, `build.sh`, `run_tests.sh`); tích vô hướng `dot` (4 phương án) và bộ kiểm thử `test_dot`: các commit đầu tiên trên `main` (23/11)
+- Sửa đồng hồ đo (`steady_clock`), thêm `volatile` để đo được false sharing ở `partial`, build `test_datagen`: PR #4
+- Khung báo cáo và slide LaTeX, mỗi người một file chương: PR #7
+- Chạy đo chính thức trên máy Người 1 (785 lần đo, 06/12), ghi cấu hình máy `results/may_do.txt`: PR #12
+- Tài liệu tham khảo (Odeh và cộng sự 2012), nạp TikZ, sửa README, tên học phần, bìa: PR #15
+- Chương 1 (1.1–1.5, 1.7, 1.8) và chương trình đo sai số `bench/dot_error.cpp`: PR #17
+- Lời nói đầu, Kết luận: PR #18; slide phần Người 1: PR #19
+- Review và duyệt PR #1, #2, #3, #5, #6, #8, #9, #10, #14; kiểm tra nội dung và merge #16
 
 ### Người 2
 - Trộn tuần tự `merge_seq`: PR #5
