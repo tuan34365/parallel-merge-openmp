@@ -262,6 +262,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đối chiếu từng số với `results/tables/*.csv`; `bash scripts/build_docs.sh report` không lỗi, không tràn lề, không tham chiếu thiếu; đọc lại bản PDF.
 - Commit/issue liên quan: 43f6ddf, 9a5cbf5, 999f886, 3d8d363, PR #10, #12, #13, #14
 
+### 23
+- Thời gian: 06/12–10/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết chương 1 (1.1–1.5, 1.7, 1.8); viết chương trình đo sai số tích vô hướng theo số luồng; rà số liệu khi review PR #10, #13, #14; kiểm tra thông tin nguồn Merge Path (Odeh và cộng sự).
+- Prompt hoặc tóm tắt prompt: "Viết chương 1"; "Check xem chương 1 có đáp ứng yêu cầu của thầy trong file đề và tham khảo mẫu TTSS_CK không"; "Tôi thấy báo cáo của tôi không có phần này" (phần trích code theo từng phương án như mẫu).
+- Kết quả: `docs/report/chuong1.tex`; `bench/dot_error.cpp` (so seq, reduction, partial, partial_pad với bản `long double`; 2 phân phối × 3 kích thước × 6 mức luồng × 3 lần chạy) → `results/raw/dot_error.csv`; `scripts/dot_error_table.py` → `results/tables/tab_dot_error.tex`.
+- Phần đã sử dụng: toàn bộ các file trên. Mọi số trong 1.5 và 1.7 lấy từ `results/tables`, `results/summary` và `dot_error.csv`; đoạn 1.6 là của Người 3.
+- Chỉnh sửa của nhóm: Người 1 yêu cầu đối chiếu với đề và báo cáo mẫu, từ đó bổ sung trích code theo từng phương án (1.4), hiệu suất, độ phân tán, tách thời gian theo phạm vi (1.7) và hướng phát triển (1.8). Chờ Người 3 rà số trong PR.
+- Kiểm chứng: `test_dot` 336 trường hợp pass; `dot_error` chạy trong WSL ra 342 dòng, sai số lớn nhất 5,6e-13; đối chiếu số với `results/tables/*.csv`; build báo cáo không lỗi, không tràn lề. Thông tin bài Odeh (tác giả, hội nghị IPDPSW 2012, trang 1611–1618, DOI 10.1109/IPDPSW.2012.202) do Claude tra trên Crossref và OpenAlex; Người 1 chưa tự mở bài báo gốc.
+- Commit/issue liên quan: nhánh `docs/chuong1`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
