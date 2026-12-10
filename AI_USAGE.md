@@ -286,6 +286,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: `test_dot` 336 trường hợp pass; `dot_error` chạy trong WSL ra 342 dòng, sai số lớn nhất 5,6e-13; đối chiếu số với `results/tables/*.csv`; build báo cáo không lỗi, không tràn lề. Thông tin bài Odeh (tác giả, hội nghị IPDPSW 2012, trang 1611–1618, DOI 10.1109/IPDPSW.2012.202) do Claude tra trên Crossref và OpenAlex; Người 1 chưa tự mở bài báo gốc.
 - Commit/issue liên quan: nhánh `docs/chuong1`
 
+### 24
+- Thời gian: 10/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: soạn nháp Lời nói đầu và Kết luận, hướng phát triển.
+- Prompt hoặc tóm tắt prompt: "Soạn nháp lời nói đầu và kết luận" (theo dàn ý trong file và văn phong báo cáo mẫu TTSS_CK).
+- Kết quả: `docs/report/loinoidau.tex` (lời cảm ơn, hai bài toán, RQ1–RQ5, bố cục); `docs/report/ketluan.tex` (trả lời RQ1–RQ5, nhận xét chung, hướng phát triển).
+- Phần đã sử dụng: toàn bộ hai file. Kết luận không có số mới: mọi số lấy lại từ mục 1.5, 1.7 (Người 1), 2.7 (Người 3) và 2.8 (Người 2, Người 3).
+- Chỉnh sửa của nhóm: chưa sửa; chờ Người 2, Người 3 đọc chéo trong PR.
+- Kiểm chứng: đối chiếu từng số trong Kết luận với các mục nguồn; build báo cáo không lỗi, không tràn lề, không tham chiếu thiếu.
+- Commit/issue liên quan: nhánh `docs/n1-loinoidau-ketluan`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
