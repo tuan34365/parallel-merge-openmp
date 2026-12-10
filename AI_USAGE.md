@@ -294,7 +294,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Prompt hoặc tóm tắt prompt: "Soạn nháp lời nói đầu và kết luận" (theo dàn ý trong file và văn phong báo cáo mẫu TTSS_CK).
 - Kết quả: `docs/report/loinoidau.tex` (lời cảm ơn, hai bài toán, RQ1–RQ5, bố cục); `docs/report/ketluan.tex` (trả lời RQ1–RQ5, nhận xét chung, hướng phát triển).
 - Phần đã sử dụng: toàn bộ hai file. Kết luận không có số mới: mọi số lấy lại từ mục 1.5, 1.7 (Người 1), 2.7 (Người 3) và 2.8 (Người 2, Người 3).
-- Chỉnh sửa của nhóm: chưa sửa; chờ Người 2, Người 3 đọc chéo trong PR.
+- Chỉnh sửa của nhóm: Người 2 review PR #18 và chỉ ra 4 chỗ; câu trả lời RQ1 thay bằng đoạn Người 2 viết (thêm ý cận $2p/(p+1)$ của v1 và giới hạn băng thông của v2); RQ4 ghi rõ khoảng đã thử; tách ý "cache" chỉ cho merge sort; sửa "khoảng 2,5" thành "khoảng 2,4" cho khớp mục 2.7.
 - Kiểm chứng: đối chiếu từng số trong Kết luận với các mục nguồn; build báo cáo không lỗi, không tràn lề, không tham chiếu thiếu.
 - Commit/issue liên quan: nhánh `docs/n1-loinoidau-ketluan`
 
