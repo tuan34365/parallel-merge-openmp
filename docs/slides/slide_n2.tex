@@ -1,13 +1,61 @@
 % slide_n2.tex - Thuật toán merge, Merge Path, merge sort. Chủ sở hữu: Người 2.
+% Tóm tắt chương 2.1--2.5 của báo cáo; không có số đo (số đo ở slide N3).
 \section{Thuật toán trộn}
 \begin{frame}{Trộn tuần tự và v1 chia theo A}
-\TODO{N2.}
+\begin{itemize}
+  \item \textbf{Tuần tự} (\texttt{merge\_seq}): hai con trỏ, $A_i \le B_j$ thì lấy $A$ (ổn định, như \texttt{std::merge});
+        $\Theta(N)$, $N = n + m$, bộ nhớ phụ $O(1)$. Mỗi phần tử đọc 4 byte, ghi 4 byte: giới hạn bởi băng thông.
+  \item \textbf{Khung song song}: tìm điểm cắt, chia thành $p$ bài trộn con độc lập; luồng $t$ gọi \texttt{merge\_seq}
+        ghi vào đoạn riêng của $C$, không cần đồng bộ.
+  \item \textbf{v1} (\texttt{merge\_par\_naive}): chia đều $A$ tại $a_t = t\lfloor n/p \rfloor + \min(t, n \bmod p)$,
+        điểm cắt trên $B$ là $b_t = \texttt{lower\_bound}(B, A_{a_t})$ (giữ quy tắc ưu tiên $A$ khi bằng nhau).
+  \item Ví dụ $A = [1,3,5,7,9]$, $B = [2,4,6,8]$, $p = 3$: ba luồng trộn $[1,3]{+}[2,4]$, $[5,7]{+}[6,8]$, $[9]{+}[\,]$,
+        tức \alert{$4, 4, 1$} phần tử.
+  \item Nhược điểm: phần $B$ của mỗi luồng phụ thuộc giá trị, xấu nhất một luồng nhận $n/p + m$ phần tử.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{Merge Path (co\_rank)}
-\TODO{N2: hình đường trộn, tìm nhị phân trên đường chéo.}
+\begin{columns}[T]
+\begin{column}{0.4\linewidth}
+\centering
+\begin{tikzpicture}[scale=0.7, every node/.style={font=\scriptsize}]
+  % điểm (i, j) đặt tại x = j, y = -i; đi xuống: lấy A, sang phải: lấy B
+  \foreach \b [count=\j from 0] in {2,4,6,8} \node at (\j+0.5, 0.45) {$\b$};
+  \foreach \a [count=\i from 0] in {1,3,5,7,9} \node at (-0.45, -\i-0.5) {$\a$};
+  \node at (-0.45, 0.45) {$A \backslash B$};
+  \foreach \i in {0,...,5} \foreach \j in {0,...,4} \fill (\j, -\i) circle (1.2pt);
+  \draw[gray] (0,-3) -- node[fill=white, inner sep=1pt] {$k{=}3$} (3,0);
+  \draw[gray] (1,-5) -- node[fill=white, inner sep=1pt] {$k{=}6$} (4,-2);
+  \draw[blue, very thick] (0,0) -- (0,-1) -- (1,-1) -- (1,-2) -- (2,-2) -- (2,-3) -- (3,-3) -- (3,-4) -- (4,-4) -- (4,-5);
+  \fill[red] (1,-2) circle (3.5pt) node[below right, black] {$(2,1)$};
+  \fill[red] (3,-3) circle (3.5pt) node[below right, black] {$(3,3)$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.58\linewidth}
+\begin{itemize}
+  \item Trộn = đường đi trên lưới; sau $k$ bước đứng ở $(i, j)$, $i + j = k$ (đường chéo).
+  \item Chia đều $C$: $k_t = t\lfloor N/p \rfloor + \min(t, N \bmod p)$; điểm cắt = giao đường trộn với đường chéo $k_t$ (Odeh và cộng sự, 2012).
+  \item $\mathrm{co\_rank}(k) = i$: tìm nhị phân $i \in [\max(0, k{-}m),\ \min(k, n)]$;
+        $A_{\mathit{mid}} \le B_{k-\mathit{mid}-1}$ thì $\mathit{lo} \gets \mathit{mid}{+}1$, ngược lại $\mathit{hi} \gets \mathit{mid}$.
+  \item Mỗi điểm cắt $O(\log \min(n, m))$; mỗi luồng $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ phần tử, không phụ thuộc dữ liệu.
+  \item Ví dụ trên: \alert{$3, 3, 3$} phần tử (v1: $4, 4, 1$).
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}{Merge sort song song}
-\TODO{N2: task + cutoff, bộ nhớ phụ.}
+\begin{itemize}
+  \item Một vùng \texttt{omp parallel} + \texttt{single}; mỗi nút: nửa trái là \texttt{task}, nửa phải luồng hiện tại làm,
+        \texttt{taskwait} rồi trộn.
+  \item \textbf{Cutoff}: đoạn $\le$ \texttt{cutoff} sắp tuần tự, không tạo task (mặc định $2^{14}$; S3 thử $1024$, $16\,384$, $262\,144$).
+        Nhỏ: tốn chi phí tạo task; lớn: khó chia đều cho $p$ luồng.
+  \item \textbf{Trộn song song ở $\approx \log_2 p$ mức trên} (\texttt{merge\_tasks}): mỗi task tự tính \texttt{co\_rank} hai đầu
+        đoạn của mình. Trộn tuần tự ở gốc thì tăng tốc tối đa chỉ $\approx \log_2(n/32)/2 \approx 9$ với $n = 10^7$.
+        Không gọi \texttt{merge\_par\_path} trong task vì sẽ thành song song lồng nhau.
+  \item \textbf{Bộ nhớ phụ}: một buffer \texttt{tmp} $n$ phần tử ($4n$ byte, 40~MB khi $n = 10^7$) cấp phát một lần;
+        hai hàm đệ quy đổi vai \texttt{a}/\texttt{tmp} nên mỗi mức chỉ trộn một lần, không chép ngược.
+  \item Lá $\le 32$ phần tử dùng insertion sort; cả thuật toán ổn định như \texttt{std::stable\_sort}.
+\end{itemize}
 \end{frame}
