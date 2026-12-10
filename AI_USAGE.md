@@ -262,6 +262,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đối chiếu từng số với `results/tables/*.csv`; `bash scripts/build_docs.sh report` không lỗi, không tràn lề, không tham chiếu thiếu; đọc lại bản PDF.
 - Commit/issue liên quan: 43f6ddf, 9a5cbf5, 999f886, 3d8d363, PR #10, #12, #13, #14
 
+### 22
+- Thời gian: 10/12/2026
+- Người sử dụng: Người 2 – Phạm Toàn Thắng
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết 3 slide phần Người 2 (trộn tuần tự và v1, Merge Path, merge sort song song); thêm trích dẫn Merge Path vào mục 2.4 (v2).
+- Prompt hoặc tóm tắt prompt: "Dựa vào công việc được bàn giao: thay TODO dòng 180 `chuong2_thuattoan.tex` bằng `\cite{odeh2012}` (sau khi PR #15 thêm nguồn vào `tailieu.tex`), viết xong 3 TODO trong `slide_n2.tex`."
+- Kết quả: câu dẫn nguồn `\cite{odeh2012}` ở dòng 180; `slide_n2.tex` gồm 3 khung: v1 với ví dụ 4, 4, 1 phần tử; Merge Path có hình lưới vẽ bằng TikZ (đường trộn, hai đường chéo k = 3, k = 6, điểm cắt) và tìm nhị phân co_rank; merge sort với task, cutoff, trộn song song ở các mức trên, bộ nhớ phụ 4n byte.
+- Phần đã sử dụng: toàn bộ các phần trên; nội dung slide tóm tắt từ mục 2.2–2.5 đã viết, không có số đo (số đo nằm ở slide Người 3). Slide ghi nguồn bằng chữ "(Odeh và cộng sự, 2012)" vì slide không có danh mục tài liệu.
+- Chỉnh sửa của nhóm: Người 2 tự đọc lại slide trước khi mở PR; chờ Người 1, Người 3 đọc chéo.
+- Kiểm chứng: đối chiếu ví dụ và công thức trên slide với `chuong2_thuattoan.tex` (điểm cắt (2,1), (3,3); 3, 3, 3 phần tử); `bash scripts/build_docs.sh` (TeX Live 2026 trên Windows) không lỗi, không tràn lề, không tham chiếu thiếu; xem ảnh slide 6–8; số `\TODO` trong `docs/` giảm còn 14 (đều của Người 1).
+- Commit/issue liên quan: nhánh `docs/n2-slide-odeh`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
