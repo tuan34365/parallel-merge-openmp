@@ -274,6 +274,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đối chiếu ví dụ và công thức trên slide với `chuong2_thuattoan.tex` (điểm cắt (2,1), (3,3); 3, 3, 3 phần tử); `bash scripts/build_docs.sh` (TeX Live 2026 trên Windows) không lỗi, không tràn lề, không tham chiếu thiếu; xem ảnh slide 6–8; số `\TODO` trong `docs/` giảm còn 14 (đều của Người 1).
 - Commit/issue liên quan: nhánh `docs/n2-slide-odeh`
 
+### 25
+- Thời gian: 10/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết slide phần Người 1 (giới thiệu, tích vô hướng, kết luận, hướng phát triển); soạn mục Người 1 trong `CONTRIBUTIONS.md` từ lịch sử PR và commit trên GitHub.
+- Prompt hoặc tóm tắt prompt: "Làm slide N1" (thay 3 TODO trong `slide_n1.tex`, `slide_n1_ketluan.tex`).
+- Kết quả: `slide_n1.tex` gồm 4 khung (mục tiêu và RQ1–RQ5; thiết kế và 4 phiên bản; speedup $n = 10^8$; false sharing và sai số); `slide_n1_ketluan.tex` gồm kết luận RQ1–RQ5, hạn chế và hướng phát triển.
+- Phần đã sử dụng: toàn bộ hai file. Không có số mới: số lấy từ `results/tables/tab_dot_D2.csv`, `tab_dot_error.csv` (nhánh `docs/chuong1`), slide Người 3 và phần Kết luận báo cáo.
+- Chỉnh sửa của nhóm: chưa sửa; chờ đọc chéo trong PR và góp ý khi tổng duyệt 12/12.
+- Kiểm chứng: đối chiếu từng số với các bảng nguồn và với `src/dot/dot.cpp` (`alignas(64)`, `volatile`); `bash scripts/build_docs.sh slides` không lỗi, không tràn lề; xem ảnh từng trang.
+- Commit/issue liên quan: nhánh `docs/n1-slide`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
