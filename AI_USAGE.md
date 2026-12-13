@@ -11,10 +11,10 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Mục đích: đọc đề và báo cáo tham khảo; lập kế hoạch phân công, quy ước giao nhận, toolchain, ma trận thí nghiệm và lịch làm việc.
 - Prompt hoặc tóm tắt prompt: "Đọc các file trong folder; dựa vào yêu cầu đề và báo cáo tham khảo, chia việc cho 3 người, xuất file md; chốt máy đo, toolchain, ma trận thí nghiệm; thiết kế mốc kiểm tra theo tuần."
 - Kết quả: file `PHAN_CONG_NHOM_CHU_DE_12.md`.
-- Phần đã sử dụng: ___
-- Chỉnh sửa của nhóm: ___
+- Phần đã sử dụng: toàn bộ kế hoạch làm khung làm việc của nhóm: phân công, hợp đồng giao diện (mục 7), ma trận thí nghiệm (mục 7.5), lịch và checklist nộp bài.
+- Chỉnh sửa của nhóm: thêm lịch bù ngày 23/11 vì nhóm bắt đầu trễ một tuần; v1 đổi sang tìm điểm cắt bằng `lower_bound` (mục 7); 29/11 đổi báo cáo từ Word sang LaTeX trong repo; 04/12 chốt máy đo là máy Người 1.
 - Kiểm chứng: đối chiếu với từng yêu cầu ở mục B, B.1, B.2 của đề.
-- Commit/issue liên quan: ___
+- Commit/issue liên quan: không có commit (file kế hoạch để ngoài repo).
 
 ### 2
 - Thời gian: 23/11/2026
@@ -23,14 +23,14 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Mục đích: tạo khung repo (`common.hpp`, `build.sh`, các header giao diện) và code tích vô hướng cùng bộ test.
 - Prompt hoặc tóm tắt prompt: "Tôi là Người 1, nhóm chưa làm gì; giúp tôi làm phần việc của mình."
 - Kết quả: `include/*.hpp`, `src/dot/dot.cpp`, `tests/test_dot.cpp`, `scripts/build.sh`, `scripts/run_tests.sh`, README, CONTRIBUTIONS, AI_USAGE.
-- Phần đã sử dụng: ___
-- Chỉnh sửa của nhóm: ___
-- Kiểm chứng: build trên WSL Ubuntu 22.04 (g++ 11.4.0) bằng `bash scripts/build.sh`, rồi chạy `./bin/test_dot`: 336 pass, 0 fail. Build trên Windows (MSYS2 g++ 16.2.0) không có cảnh báo. *(Người 1 tự chạy lại và ghi xác nhận.)*
-- Commit/issue liên quan: ___
+- Phần đã sử dụng: toàn bộ các file trên, làm nền cho code của cả nhóm (Người 2, Người 3 cài đặt theo chữ ký hàm trong `include/*.hpp`).
+- Chỉnh sửa của nhóm: về sau `now_ms()` đổi sang `std::chrono::steady_clock` theo góp ý của Người 3 và bản `partial` thêm `volatile` để đo được false sharing (mục 10, PR #4).
+- Kiểm chứng: build trên WSL Ubuntu 22.04 (g++ 11.4.0) bằng `bash scripts/build.sh`, rồi chạy `./bin/test_dot`: 336 pass, 0 fail. Build trên Windows (MSYS2 g++ 16.2.0) không có cảnh báo. Chạy lại trên máy Người 1 (WSL) ngày 13/12/2026: `test_dot` 336 pass, 0 fail.
+- Commit/issue liên quan: db0e1ec, 24f44bb
 
 ### 3
 - Thời gian: 23/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: gợi ý code bộ sinh dữ liệu theo chữ ký mục 7.2.
 - Prompt hoặc tóm tắt prompt: bối cảnh đề + vai trò Người 3; viết datagen.hpp/.cpp với 3 phân phối random, nearly_sorted, dup_heavy, seed cố định, tái lập trên mọi máy, kèm test.
@@ -42,7 +42,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 4
 - Thời gian: 23/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: gợi ý code chương trình benchmark và 4 script thống kê, vẽ hình.
 - Prompt hoặc tóm tắt prompt: viết bench_main.cpp theo CLI 7.3, CSV 7.4 (warm-up, ≥ 5 lần đo, kiểm tra đúng ngoài vùng đo giờ); run_all.sh cho 7 lượt 7.5c; collect_env.py, summarize.py, plot.py.
@@ -54,7 +54,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 5
 - Thời gian: 23/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: soạn khung mục 2.6 và dàn ý 2.7 (không có số liệu).
 - Prompt hoặc tóm tắt prompt: đề bài, file phân công mục 7–8, bố cục báo cáo tham khảo.
@@ -66,7 +66,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 6
 - Thời gian: 23/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: lập kế hoạch theo ngày 23/11–14/12 cho phần Người 3.
 - Prompt hoặc tóm tắt prompt: file phân công, đề bài, mốc commit 25/11.
@@ -78,7 +78,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 7
 - Thời gian: 24/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: rà soát, sửa lỗi datagen/bench/script trước commit; đo độ phân giải đồng hồ.
 - Prompt hoặc tóm tắt prompt: kiểm tra và sửa các phần việc trước commit đầu.
@@ -90,7 +90,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 8
 - Thời gian: 28/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: hướng dẫn từng bước commit và mở PR; sửa datagen cho khớp file khung datagen.hpp của Người 1.
 - Prompt hoặc tóm tắt prompt: "Hướng dẫn chi tiết từng bước" làm bù V3–V6.
@@ -107,10 +107,10 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Mục đích: (a) giải thích từng dòng `src/dot/dot.cpp` bằng ví dụ số để tự học; (b) soạn nháp Chương 1, mục 1.1–1.4 (bài toán, PCAM, mã giả, cài đặt).
 - Prompt hoặc tóm tắt prompt: "Giải thích dot.cpp từng dòng bằng ví dụ số cụ thể; soạn nháp PCAM và mã giả cho Chương 1 để tôi sửa lại."
 - Kết quả: file giải thích `T1_GIAI_THICH_CODE_DOT.md` và bản nháp `T3_NHAP_CHUONG1.md` (để ngoài repo).
-- Phần đã sử dụng: ___
-- Chỉnh sửa của nhóm: ___ *(viết lại bằng lời của mình khi đưa vào BaoCao.docx)*
+- Phần đã sử dụng: file giải thích dùng để tự học, không đưa vào repo; bản nháp `T3_NHAP_CHUONG1.md` dùng làm dàn ý cho mục 1.1–1.4.
+- Chỉnh sửa của nhóm: không dùng nguyên văn bản nháp; Chương 1 bản cuối viết bằng LaTeX trong PR #17 (mục 23).
 - Kiểm chứng: tự làm bài kiểm tra 8 câu trong file giải thích; tự tính tay ví dụ chia khối n = 10, p = 3 và đối chiếu với code; đối chiếu mã giả với `dot.cpp`.
-- Commit/issue liên quan: ___ *(nhánh docs/chuong1)*
+- Commit/issue liên quan: không có commit riêng (hai file để ngoài repo); Chương 1 ở PR #17.
 
 ### 10
 - Thời gian: 25/11/2026 và 28/11/2026
@@ -122,9 +122,9 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
   - Xem mã máy của `libgomp.a` (MSYS2): `omp_get_wtime` gọi `_ftime64`, `omp_get_wtick` = 0.001 → đổi `now_ms()` sang `std::chrono::steady_clock`.
   - Xem mã máy của `dot_par_partial`: g++ -O2 giữ tổng trong thanh ghi nên không có false sharing → thêm `volatile`.
 - Phần đã sử dụng: sửa `include/common.hpp`, `src/dot/dot.cpp`, `scripts/build.sh`; nhận xét review.
-- Chỉnh sửa của nhóm: ___
+- Chỉnh sửa của nhóm: Người 3 (người đề xuất dùng `steady_clock`) review PR #4.
 - Kiểm chứng: `test_dot` 336 pass sau khi sửa; mã máy có lệnh ghi `movsd %xmm0, (%rdx)` trong vòng lặp; chạy thử D2 (chỉ để kiểm tra, không dùng cho báo cáo) thấy bản không padding chậm hơn bản có padding từ 2 luồng; merge thử 3 PR theo thứ tự không xung đột; `run_all.sh --quick` 7 lượt không lỗi trên WSL.
-- Commit/issue liên quan: review và merge PR #1, #2, #3 (28/11); nhánh `fix/timer-va-false-sharing`
+- Commit/issue liên quan: review và merge PR #1, #2, #3 (28/11); PR #4 (nhánh `fix/timer-va-false-sharing`)
 
 ### 11
 - Thời gian: 29/11/2026
@@ -194,11 +194,11 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Prompt hoặc tóm tắt prompt: "Review đi để merge"; "Phương án nào sát với yêu cầu của thầy nhất?"; "Dựng khung báo cáo, slide (LaTeX)".
 - Kết quả:
   - Merge thử #5 → #6 trên bản clone riêng: không xung đột, `test_merge` 2136 pass (cả khi `OMP_THREAD_LIMIT=3`), quick M1, M2, S1, S3 mọi dòng correct = 1.
-  - `docs/common/kieu.tex`, `docs/report/*.tex` (mỗi người một file chương, nội dung để `\TODO`), `docs/slides/*.tex`, `scripts/build_docs.sh`, `.github/workflows/docs.yml`, README mục 3b.
-- Phần đã sử dụng: ___
-- Chỉnh sửa của nhóm: ___
-- Kiểm chứng: biên dịch trong WSL (TeX Live 2022, XeLaTeX) ra `BaoCao.pdf` 16 trang, `Slide.pdf` 13 trang; xem ảnh từng trang: tiếng Việt đúng ở bìa, tiêu đề, chú thích và code trích từ `src/`. Phát hiện `listings` + XeLaTeX đảo vị trí chữ có dấu trong comment → đổi sang `fvextra`. Thử chèn 1 hình chạy thử để kiểm tra `\hinh` (đã xóa, không dùng cho báo cáo). *(Người 1 tự chạy lại `bash scripts/build_docs.sh` và ghi xác nhận.)*
-- Commit/issue liên quan: review PR #5, #6; nhánh `docs/khung-latex`
+  - `docs/common/kieu.tex`, `docs/report/*.tex` (mỗi người một file chương, nội dung để `\TODO`), `docs/slides/*.tex`, `scripts/build_docs.sh`, README mục 3b. Workflow GitHub Actions (`.github/workflows/docs.yml`) chỉ để ở nhánh trên máy, không đẩy lên vì token thiếu quyền `workflow`; nhóm build PDF trên máy.
+- Phần đã sử dụng: nhận xét review PR #5, #6; khung LaTeX (PR #7) là khung của báo cáo và slide cuối cùng. Không dùng GitHub Actions.
+- Chỉnh sửa của nhóm: nhóm chọn LaTeX trong repo sau khi so sánh; khung được sửa dần ở PR #15 (TikZ, tài liệu tham khảo) và khi mỗi người viết chương của mình.
+- Kiểm chứng: biên dịch trong WSL (TeX Live 2022, XeLaTeX) ra `BaoCao.pdf` 16 trang, `Slide.pdf` 13 trang; xem ảnh từng trang: tiếng Việt đúng ở bìa, tiêu đề, chú thích và code trích từ `src/`. Phát hiện `listings` + XeLaTeX đảo vị trí chữ có dấu trong comment → đổi sang `fvextra`. Thử chèn 1 hình chạy thử để kiểm tra `\hinh` (đã xóa, không dùng cho báo cáo). Chạy lại `bash scripts/build_docs.sh` trên máy Người 1 ngày 13/12/2026 với bản cuối: không lỗi, không tràn lề.
+- Commit/issue liên quan: review PR #5, #6; PR #7 (nhánh `docs/khung-latex`)
 
 ### 17
 - Thời gian: 04/12/2026
@@ -228,7 +228,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 19
 - Thời gian: 29/11–30/11/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: (a) review PR #4 của Người 1 và PR #5, #6 của Người 2; (b) soạn tiêu chí chọn máy đo và script kiểm tra máy.
 - Prompt hoặc tóm tắt prompt: "Check lại dự án trên git xem việc tiếp theo là gì"; "soạn tiêu chí chọn máy đo cho cả nhóm".
@@ -240,7 +240,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 20
 - Thời gian: 04/12/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: viết `scripts/tables.py` (xuất bảng .tex/.csv từ `results/summary`), thêm kiểm tra số khả nghi và cột `wait_ms_median` vào `summarize.py`; soạn hướng dẫn chạy đo chính thức cho Người 1.
 - Prompt hoặc tóm tắt prompt: "Máy chốt là máy của N1. Hướng dẫn tôi chi tiết từng việc phải làm".
@@ -252,7 +252,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 21
 - Thời gian: 04/12–08/12/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: viết mục 2.6, 2.7, nháp 2.8, đoạn 1.6 và slide phần Người 3 bằng số đo chính thức; rà PR #12, #13, #15; điền B_peak theo `results/may_do.txt`.
 - Prompt hoặc tóm tắt prompt: "Check xem tiến độ các thành viên khác và việc tiếp theo của tôi"; "Kiểm tra tiến độ xem tôi có thể làm việc tiếp chưa".
@@ -312,7 +312,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 
 ### 26
 - Thời gian: 10/12–13/12/2026
-- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
 - Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
 - Mục đích: (a) README mục 4, 5 và CONTRIBUTIONS phần Người 3; (b) kiểm tra tái lập trên máy Người 3; (c) dò số khi review PR #16, #17, #19, #20; (d) đổi slide "Tóm tắt kết quả" của Người 3 thành slide băng thông (RQ3); (e) viết phụ lục A, B, C; sửa các lỗi tìm được khi review.
 - Prompt hoặc tóm tắt prompt: "Check tiến độ các thành viên và hướng dẫn việc tiếp theo".
@@ -321,6 +321,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Chỉnh sửa của nhóm: Người 1 viết Chương 1 và slide kết luận nên Người 3 bỏ slide tóm tắt trùng; ___
 - Kiểm chứng: đếm lại cấu hình không tất định trên `results/raw/dot_error.csv` bằng so sánh chuỗi `%.17g` (18, cấu hình bị sót: signed, n = 1e7, p = 8); chạy lại `dot_error_table.py`, bảng n = 1e8 không đổi; IQR lấy từ `tab_cutoff_S3.csv` (39,7; 45,4; 19,0 ms); chạy `run_all.sh --quick` trên máy Người 3 (MinGW-w64 g++ 12.1): lượt một số luồng chạy được, mọi lần đổi số luồng trong cùng tiến trình dừng với mã 127, kể cả khi bỏ `-static`; ghép thử mọi PR mở rồi `bash scripts/build_docs.sh` không lỗi, không tràn lề, 0 `\TODO`.
 - Commit/issue liên quan: PR #21, nhánh `docs/n3-chot`
+
+### 27
+- Thời gian: 13/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: chốt bản nộp: review PR #22 của Người 3; điền các ô còn trống ở mục 1, 2, 9, 10, 16; thống nhất tên "Khoa Đăng Trọng"; ghi số nhóm vào README; build bản nộp.
+- Prompt hoặc tóm tắt prompt: "Ok làm đi" (sau khi Claude liệt kê các việc còn lại trước khi nộp).
+- Kết quả: các ô trống của Người 1 được điền từ lịch sử commit, PR; sửa mục 16 (GitHub Actions chưa từng được đẩy lên repo, bản cũ ghi như đã có); 10 chỗ "Đặng" thành "Đăng" theo xác nhận của Người 3; README "Nhóm 206".
+- Phần đã sử dụng: toàn bộ.
+- Chỉnh sửa của nhóm: Người 1 cung cấp số nhóm, mã lớp và duyệt trước khi commit.
+- Kiểm chứng: đếm lại số cấu hình `reduction` không tất định (18) trước khi duyệt PR #22; đối chiếu hash commit bằng `git log`; build báo cáo, slide không lỗi, 0 `\TODO`.
+- Commit/issue liên quan: nhánh `docs/n1-chot`
 
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
