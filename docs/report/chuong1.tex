@@ -232,7 +232,7 @@ Ba nhận xét:
         ngắn hơn, nên sai số tích lũy trong từng khối giảm, bù lại cho $p - 1$ phép cộng thêm ở bước thu gọn. Thứ tự
         cộng khác nhau chỉ làm kết quả khác ở vài bit cuối, không làm kết quả kém chính xác hơn một cách hệ thống.
   \item \textbf{\texttt{reduction} không tất định, \texttt{partial} thì có.} Trong 36 cấu hình của
-        \texttt{reduction}, 17 cấu hình (đều có $p \ge 4$) cho kết quả khác nhau ở bit cuối giữa 3 lần chạy cùng dữ
+        \texttt{reduction}, 18 cấu hình (đều có $p \ge 4$) cho kết quả khác nhau ở bit cuối giữa 3 lần chạy cùng dữ
         liệu, vì thứ tự cộng các bản sao riêng do runtime OpenMP quyết định theo thứ tự các luồng kết thúc. Ngược lại,
         \texttt{partial} và \texttt{partial\_pad} luôn cộng các ô theo thứ tự $t = 0, \dots, p - 1$ nên cho cùng một
         kết quả ở mọi lần chạy, và hai bản trùng nhau từng bit. Vì vậy kiểm thử phải so với tham chiếu bằng ngưỡng sai
