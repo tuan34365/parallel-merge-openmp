@@ -66,11 +66,20 @@ D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
 \hinh[0.7\linewidth]{sort_cutoff_random.png}
 \end{frame}
 
-\begin{frame}{Tóm tắt kết quả}
+\begin{frame}{Băng thông bộ nhớ (RQ3)}
+\begin{columns}[T]
+\begin{column}{0.52\linewidth}
+\centering
+\hinh[\linewidth]{merge_bandwidth_nearly_sorted.png}
+\end{column}
+\begin{column}{0.46\linewidth}
+\small
 \begin{itemize}
-  \item \textbf{RQ1:} Merge Path nhanh hơn v1 tới 1,41 lần trên nearly\_sorted; v1 có $\lambda_e = (p+1)/2$ đúng lý thuyết. Random, dup\_heavy: ngang nhau.
-  \item \textbf{RQ2:} có lợi từ $n = m = 10^7$ ($p = 16$); speedup tối đa 9,32 (random), 2,47 (nearly\_sorted), 2,95 (dup\_heavy).
-  \item \textbf{RQ3:} nearly\_sorted, dup\_heavy: giới hạn băng thông, đứng ở 25--27~GB/s từ $p = 8$. Random: giới hạn bởi rẽ nhánh sai, còn mở rộng.
-  \item \textbf{RQ4:} cutoff 1024--262144 chênh không quá 4\%; bộ nhớ phụ $4n$ byte. Merge sort song song nhanh hơn \texttt{std::sort} 5,4 lần.
+  \item Lý thuyết: $B_{peak} = 89{,}6$~GB/s (DDR5-5600, giả định 2 kênh)
+  \item Tích vô hướng: 50,7~GB/s ($\approx 57\%$), dừng từ $p = 8$
+  \item Merge v2, nearly\_sorted: đứng ở 25--26~GB/s từ $p = 8$; tính cả write-allocate $\approx 39$~GB/s
+  \item Random: tối đa 13,7~GB/s, chưa chạm trần; giới hạn bởi rẽ nhánh sai
 \end{itemize}
+\end{column}
+\end{columns}
 \end{frame}

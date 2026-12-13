@@ -6,8 +6,6 @@ Nhóm ___ · Chủ đề 12 · C++17 + OpenMP.
 - **Bài chung:** tích vô hướng 2 vector (tuần tự, `reduction`, mảng tổng riêng có và không padding).
 - **Chủ đề 12:** trộn tuần tự, trộn song song chia theo A (v1), Merge Path (v2), merge sort tuần tự và song song.
 
-> README đang ở bản đầu. Mục "Chạy thí nghiệm" sẽ bổ sung khi có `bench` và `run_all.sh`.
-
 ## 1. Cấu trúc thư mục
 
 ```
@@ -15,9 +13,9 @@ include/   common.hpp (đo giờ, ghi CSV), dot.hpp, merge.hpp, datagen.hpp
 src/       dot/, merge/, datagen/
 bench/     chương trình đo hiệu năng
 tests/     test_dot.cpp, test_merge.cpp
-scripts/   build.sh, run_tests.sh, run_all.sh, collect_env.py, summarize.py, plot.py
+scripts/   build.sh, run_tests.sh, run_all.sh, collect_env.py, summarize.py, plot.py, tables.py, build_docs.sh
 data/      sample/ (dữ liệu mẫu nhỏ)
-results/   raw/, summary/, figures/, env.json
+results/   raw/, summary/, figures/, tables/, env.json, may_do.txt, run_all.log
 docs/      report/ (báo cáo LaTeX), slides/ (Beamer), common/ (kiểu chữ dùng chung)
 ```
 
@@ -56,11 +54,52 @@ Báo cáo ở `docs/report/`, slide (Beamer) ở `docs/slides/`. Mỗi người 
 
 ## 4. Chạy thí nghiệm
 
-*(Người 3 bổ sung: cách chạy `scripts/run_all.sh`, `summarize.py`, `plot.py`.)*
+Cần build trước (mục 3). Chạy từ thư mục gốc repo, trong Git Bash hoặc WSL:
+
+```bash
+bash scripts/run_all.sh --quick          # chạy thử, kích thước chia 100, ghi vào results_quick/ (vài chục giây)
+bash scripts/run_all.sh                  # đo chính thức, ghi vào results/
+bash scripts/run_all.sh --only M2,S3     # chỉ chạy lại các lượt này
+```
+
+`run_all.sh` chạy lần lượt 7 lượt đo D1, D2 (tích vô hướng), M1, M2 (merge), S1, S2, S3 (merge sort) theo ma trận ở `PHAN_CONG_NHOM_CHU_DE_12.md` mục 7.5c, mỗi cấu hình 1 lần khởi động + 5 lần đo, seed 42, rồi tự gọi:
+
+| Script | Đầu vào | Đầu ra |
+|---|---|---|
+| `collect_env.py` | máy đang chạy | `env.json`: CPU, số lõi, RAM, hệ điều hành, compiler, cờ, phiên bản OpenMP, commit |
+| `summarize.py` | `raw/*.csv` | `summary/*_summary.csv` (trung vị, Q1, Q3, IQR, speedup, efficiency, GB/s); `summary/check_report.txt` liệt kê cấu hình sai kết quả hoặc dao động mạnh (IQR/trung vị > 10%) |
+| `plot.py` | `summary/` | `figures/*.png` |
+| `tables.py` | `summary/` | `tables/*.tex`, `tables/*.csv` (bảng chèn thẳng vào báo cáo) |
+
+Các tùy chọn khác: `--runs R` (không dưới 5 cho số chính thức), `--no-plot`; biến môi trường `L` (số luồng logic, mặc định lấy từ `nproc`), `BENCH`, `PYTHON`. Chạy lại một lượt thì dòng cũ của lượt đó được chuyển sang `results/raw/backup/` trước, để không ghép số của hai lần chạy.
+
+Chạy lại riêng bước thống kê và vẽ (không đo lại):
+
+```bash
+python scripts/summarize.py --root results
+python scripts/plot.py      --root results
+python scripts/tables.py    --root results
+```
+
+Số trong báo cáo chỉ lấy từ `results/`. `results_quick/` chỉ để kiểm tra chạy được và đã nằm trong `.gitignore`.
 
 ## 5. Môi trường đo chính thức
 
-*(Lấy từ `results/env.json`: CPU, số lõi, RAM, hệ điều hành, compiler, cờ tối ưu, phiên bản OpenMP.)*
+Đo ngày 06/12/2026 trên máy của Người 1, tóm tắt từ `results/env.json` và `results/may_do.txt`:
+
+| Mục | Giá trị |
+|---|---|
+| CPU | AMD Ryzen 7 8745H, 8 lõi vật lý (cùng loại), 16 luồng logic, L2 1 MB/lõi, L3 16 MB |
+| RAM | 16 GB (2 × 8 GB DDR5-5600); WSL2 được cấp 7,4 GB |
+| Hệ điều hành | Windows 11 Home, đo trong WSL2 Ubuntu 22.04.5 (kernel 6.18.58.1) |
+| Compiler | g++ 11.4.0, `-std=c++17 -O2 -fopenmp`, OpenMP 4.5 |
+| Python | 3.10.12, pandas 1.3.5, matplotlib 3.5.1 |
+| Đồng hồ | `std::chrono::steady_clock`, bước nhảy 0,04 µs (`results/clock_resolution.txt`) |
+| Code dùng để đo | commit `e98a30f` |
+| Số luồng | p ∈ {1, 2, 4, 8, 16, 32}, L = 16 |
+| Thời gian | 7 lượt trong 14 phút 39 giây, chạy lại M2 2 phút 27 giây; 0 lệnh lỗi (`results/run_all.log`) |
+
+Máy cắm sạc, chế độ nguồn Best performance, tắt ngủ, tạm dừng Windows Update, đóng ứng dụng nền. Kế hoạch ban đầu là đo trên Windows với MSYS2 UCRT64 (mục 2); nhóm chuyển sang WSL2 vì máy đo đã có sẵn môi trường này, lý do và ảnh hưởng ghi ở báo cáo mục 2.6.
 
 ## 6. Nguồn tham khảo và giấy phép
 
