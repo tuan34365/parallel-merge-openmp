@@ -1,15 +1,112 @@
 % slide_n1.tex - Giới thiệu và bài chung tích vô hướng. Chủ sở hữu: Người 1.
+% Số trên slide lấy từ results/tables (tab_dot_D2, tab_dot_error) và mục 1.5, 1.7 báo cáo.
 \section{Giới thiệu}
 \begin{frame}{Mục tiêu và câu hỏi nghiên cứu}
-\TODO{N1: hai bài toán, RQ1--RQ5, môi trường (C++17, OpenMP).}
+\begin{columns}[T]
+\begin{column}{0.42\linewidth}
+\textbf{Hai bài toán}
+\begin{itemize}
+  \item \textbf{Bài chung:} tích vô hướng hai vector
+  \item \textbf{Chủ đề 12:} trộn hai danh sách đã sắp xếp (v1, Merge Path) và merge sort song song
+\end{itemize}
+\vspace{0.5em}
+\textbf{Công cụ}
+\begin{itemize}
+  \item C++17 + OpenMP, kiểm thử tự động
+  \item Một máy đo: 8 lõi vật lý, 16 luồng logic
+  \item Mỗi cấu hình 5 lần, lấy trung vị và $\mathit{IQR}$
+\end{itemize}
+\end{column}
+\begin{column}{0.56\linewidth}
+\textbf{Câu hỏi nghiên cứu}
+\begin{itemize}
+  \item \textbf{RQ1:} Merge Path nhanh hơn chia theo A bao nhiêu, theo từng phân phối?
+  \item \textbf{RQ2:} speedup, efficiency theo kích thước và số luồng?
+  \item \textbf{RQ3:} giới hạn bởi băng thông hay tính toán?
+  \item \textbf{RQ4:} cutoff nào tốt cho merge sort, bộ nhớ phụ bao nhiêu?
+  \item \textbf{RQ5:} \texttt{reduction} so với mảng tổng riêng; false sharing; sai số theo số luồng?
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \section{Tích vô hướng}
-\begin{frame}{Tích vô hướng: 4 phiên bản}
-\TODO{N1: seq, reduction, partial, partial\_pad; false sharing.}
+\begin{frame}{Tích vô hướng: thiết kế và 4 phiên bản}
+$s = \sum_{i=0}^{n-1} x_i y_i$: $2n$ phép tính trên $16n$ byte $\Rightarrow$ \alert{0,125 FLOP/byte}, bị chặn bởi băng thông bộ nhớ.
+
+\vspace{0.4em}
+\textbf{PCAM:} chia theo chỉ số $i$ $\to$ chỉ giao tiếp ở bước cộng gộp $\to$ gom thành $p$ khối liền nhau
+$\to$ mỗi luồng một khối (\texttt{schedule(static)}).
+
+\vspace{0.4em}
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Phiên bản & Cách cộng gộp & Vai trò \\
+\midrule
+\texttt{seq} & một biến tổng & mốc $T_{seq}$ \\
+\texttt{reduction} & \texttt{reduction(+:sum)}, mỗi luồng một bản sao riêng & phương án chuẩn \\
+\texttt{partial} & mảng \texttt{sums[p]}, các ô nằm sát nhau & khảo sát false sharing \\
+\texttt{partial\_pad} & mỗi ô \texttt{alignas(64)}, chiếm một dòng cache & đối chứng \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.6em}
+\raggedright
+\textbf{False sharing:} các luồng ghi vào các ô \emph{khác nhau} nhưng cùng một dòng cache 64 byte, nên dòng cache bị
+chuyển qua lại giữa các lõi sau mỗi lần ghi. Ô tổng khai báo \texttt{volatile} để trình biên dịch không giữ tổng
+trong thanh ghi, nên hiện tượng này đo được.
 \end{frame}
 
-\begin{frame}{Tích vô hướng: kết quả}
+\begin{frame}{Tích vô hướng: speedup ($n = 10^8$)}
+\begin{columns}[c]
+\begin{column}{0.58\linewidth}
 \centering
-\hinh[0.7\linewidth]{dot_speedup_random.png}
+\hinh[\linewidth]{dot_speedup_random.png}
+\end{column}
+\begin{column}{0.4\linewidth}
+\begin{itemize}
+  \item \texttt{reduction}: gần tuyến tính tới $p = 4$ ($S = 3{,}84$), rồi \alert{dừng quanh 4} từ $p = 8$
+  \item Tại $p = 8$: đọc \alert{50,7~GB/s}, khoảng 57\% $B_{peak}$; thêm luồng chỉ thêm người chờ bộ nhớ
+  \item Efficiency: 0,96--0,97 khi $p \le 4$, còn 0,52 ở $p = 8$ và 0,13 ở $p = 32$
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{False sharing và sai số làm tròn}
+\begin{columns}[T]
+\begin{column}{0.5\linewidth}
+\textbf{Thời gian (ms), $n = 10^8$}
+
+\vspace{0.3em}
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$p$ & \texttt{partial} & \texttt{partial\_pad} & tỉ số \\
+\midrule
+1 & 513 & 530 & 0,97 \\
+2 & 642 & 263 & 2,4 \\
+4 & 744 & 130 & 5,7 \\
+8 & 529 & 63,2 & \alert{8,4} \\
+16 & 386 & 46,9 & 8,2 \\
+32 & 196 & 39,4 & 5,0 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\raggedright
+\texttt{partial} chậm hơn cả bản tuần tự ở mọi $p$; ở $p = 4$ còn chậm hơn chính nó ở $p = 1$.
+\end{column}
+\begin{column}{0.48\linewidth}
+\textbf{Sai số so với \texttt{long double}}
+\begin{itemize}
+  \item Dữ liệu $[0,1)$: sai số tương đối $\le 6{,}6\cdot10^{-14}$
+  \item Dữ liệu có dấu ($\kappa$ tới $1{,}7\cdot10^4$): $\le 5{,}6\cdot10^{-13}$
+  \item Không tăng theo số luồng; chỉ đổi vài bit cuối
+  \item \texttt{reduction} có thể khác nhau giữa các lần chạy (thứ tự cộng gộp không cố định) $\Rightarrow$ không so kết quả
+        song song bằng phép so sánh bằng
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}

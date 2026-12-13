@@ -1,7 +1,46 @@
 % slide_n1_ketluan.tex - Kết luận. Chủ sở hữu: Người 1.
+% Không có số mới: lấy lại từ slide N3 và phần Kết luận của báo cáo.
 \section{Kết luận}
 \begin{frame}{Kết luận}
-\TODO{N1: trả lời RQ1--RQ5 bằng số liệu; hướng phát triển.}
+\small
+\begin{tabular}{@{}lp{0.86\linewidth}@{}}
+\toprule
+\textbf{RQ1} & Merge Path nhanh hơn v1 tới 1,41 lần trên nearly\_sorted; ngang nhau trên random, dup\_heavy; co\_rank tốn $\le 0{,}1\%$ thời gian \\
+\textbf{RQ2} & Có lợi từ $n = m = 10^7$ ($p = 16$); speedup tới 9,32 trên random nhưng chỉ khoảng 2,4 trên dữ liệu gần có thứ tự \\
+\textbf{RQ3} & nearly\_sorted, dup\_heavy: giới hạn băng thông (25--27~GB/s); random: giới hạn bởi rẽ nhánh sai \\
+\textbf{RQ4} & Cutoff 1024--262144 chênh $\le 4\%$, mặc định $2^{14}$ hợp lý; bộ nhớ phụ $4n$ byte; nhanh hơn \texttt{std::sort} 5,4 lần \\
+\textbf{RQ5} & \texttt{reduction} tốt nhất ($S \approx 4$, 50,7~GB/s); false sharing chậm tới 8,4 lần; sai số $< 10^{-12}$, không tăng theo $p$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+\normalsize
+\alert{Bài học chung:} trên một máy đa lõi, giới hạn cuối cùng thường là \textbf{băng thông bộ nhớ}, không phải số lõi.
+Song song hóa chỉ mở rộng tốt khi mỗi byte đọc vào đi kèm đủ nhiều việc tính toán (merge trên random, merge sort).
+\end{frame}
+
+\begin{frame}{Hạn chế và hướng phát triển}
+\begin{columns}[T]
+\begin{column}{0.44\linewidth}
+\textbf{Hạn chế}
+\begin{itemize}
+  \item Một máy đo, trong WSL2
+  \item Không ghim luồng; $p = 16$ dao động mạnh
+  \item Băng thông là cận dưới, không đo bằng bộ đếm phần cứng
+  \item Cutoff chỉ thử 3 giá trị
+\end{itemize}
+\end{column}
+\begin{column}{0.54\linewidth}
+\textbf{Hướng phát triển}
+\begin{itemize}
+  \item Đo trên máy nhiều kênh bộ nhớ, ghim luồng
+  \item Giảm lưu lượng bộ nhớ: non-temporal store, \texttt{float}
+  \item GPU (CUDA): Merge Path tự tìm điểm cắt, không cần đồng bộ
+  \item MPI: \texttt{MPI\_Allreduce} cho tích vô hướng, trộn trên dữ liệu phân tán
+  \item So sánh với bitonic merge
+\end{itemize}
+\end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}
