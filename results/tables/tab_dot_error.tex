@@ -1,0 +1,16 @@
+% tab_dot_error.tex - sinh boi scripts/dot_error_table.py, KHONG sua tay. n = 1e+08, sai so tuong doi lon nhat qua 3 lan chay.
+\begin{tabular}{rllll}
+\toprule
+ & \multicolumn{2}{c}{random01 ($\kappa = 1$)} & \multicolumn{2}{c}{signed ($\kappa \approx 16971$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$p$ & reduction & partial\_pad & reduction & partial\_pad \\
+\midrule
+seq & $1{,}6\cdot 10^{-14}$ & $1{,}6\cdot 10^{-14}$ & $5{,}6\cdot 10^{-13}$ & $5{,}6\cdot 10^{-13}$ \\
+1 & $1{,}6\cdot 10^{-14}$ & $1{,}6\cdot 10^{-14}$ & $5{,}6\cdot 10^{-13}$ & $5{,}6\cdot 10^{-13}$ \\
+2 & $5{,}7\cdot 10^{-14}$ & $5{,}7\cdot 10^{-14}$ & $3{,}2\cdot 10^{-14}$ & $3{,}2\cdot 10^{-14}$ \\
+4 & $1{,}5\cdot 10^{-14}$ & $1{,}5\cdot 10^{-14}$ & $2{,}1\cdot 10^{-13}$$^{*}$ & $2{,}1\cdot 10^{-13}$ \\
+8 & $6{,}6\cdot 10^{-14}$$^{*}$ & $6{,}6\cdot 10^{-14}$ & $1{,}9\cdot 10^{-13}$ & $1{,}9\cdot 10^{-13}$ \\
+16 & $2{,}8\cdot 10^{-15}$$^{*}$ & $2{,}8\cdot 10^{-15}$ & $3{,}4\cdot 10^{-13}$$^{*}$ & $3{,}4\cdot 10^{-13}$ \\
+32 & $7{,}4\cdot 10^{-15}$$^{*}$ & $7{,}4\cdot 10^{-15}$ & $7{,}8\cdot 10^{-14}$$^{*}$ & $7{,}7\cdot 10^{-14}$ \\
+\bottomrule
+\end{tabular}

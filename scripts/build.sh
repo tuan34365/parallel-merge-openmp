@@ -39,5 +39,6 @@ build test_merge tests/test_merge.cpp src/merge/merge_seq.cpp src/merge/merge_pa
 build bench      bench/bench_main.cpp src/dot/dot.cpp src/merge/merge_seq.cpp \
                  src/merge/merge_par_naive.cpp src/merge/merge_path.cpp src/merge/mergesort.cpp \
                  src/datagen/datagen.cpp
+build dot_error  bench/dot_error.cpp src/dot/dot.cpp src/datagen/datagen.cpp
 
 echo "Xong. Cac chuong trinh nam trong bin/"

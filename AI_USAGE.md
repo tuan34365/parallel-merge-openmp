@@ -274,6 +274,30 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đối chiếu ví dụ và công thức trên slide với `chuong2_thuattoan.tex` (điểm cắt (2,1), (3,3); 3, 3, 3 phần tử); `bash scripts/build_docs.sh` (TeX Live 2026 trên Windows) không lỗi, không tràn lề, không tham chiếu thiếu; xem ảnh slide 6–8; số `\TODO` trong `docs/` giảm còn 14 (đều của Người 1).
 - Commit/issue liên quan: nhánh `docs/n2-slide-odeh`
 
+### 23
+- Thời gian: 06/12–10/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: viết chương 1 (1.1–1.5, 1.7, 1.8); viết chương trình đo sai số tích vô hướng theo số luồng; rà số liệu khi review PR #10, #13, #14; kiểm tra thông tin nguồn Merge Path (Odeh và cộng sự).
+- Prompt hoặc tóm tắt prompt: "Viết chương 1"; "Check xem chương 1 có đáp ứng yêu cầu của thầy trong file đề và tham khảo mẫu TTSS_CK không"; "Tôi thấy báo cáo của tôi không có phần này" (phần trích code theo từng phương án như mẫu).
+- Kết quả: `docs/report/chuong1.tex`; `bench/dot_error.cpp` (so seq, reduction, partial, partial_pad với bản `long double`; 2 phân phối × 3 kích thước × 6 mức luồng × 3 lần chạy) → `results/raw/dot_error.csv`; `scripts/dot_error_table.py` → `results/tables/tab_dot_error.tex`.
+- Phần đã sử dụng: toàn bộ các file trên. Mọi số trong 1.5 và 1.7 lấy từ `results/tables`, `results/summary` và `dot_error.csv`; đoạn 1.6 là của Người 3.
+- Chỉnh sửa của nhóm: Người 1 yêu cầu đối chiếu với đề và báo cáo mẫu, từ đó bổ sung trích code theo từng phương án (1.4), hiệu suất, độ phân tán, tách thời gian theo phạm vi (1.7) và hướng phát triển (1.8). Chờ Người 3 rà số trong PR.
+- Kiểm chứng: `test_dot` 336 trường hợp pass; `dot_error` chạy trong WSL ra 342 dòng, sai số lớn nhất 5,6e-13; đối chiếu số với `results/tables/*.csv`; build báo cáo không lỗi, không tràn lề. Thông tin bài Odeh (tác giả, hội nghị IPDPSW 2012, trang 1611–1618, DOI 10.1109/IPDPSW.2012.202) do Claude tra trên Crossref và OpenAlex; Người 1 chưa tự mở bài báo gốc.
+- Commit/issue liên quan: nhánh `docs/chuong1`
+
+### 24
+- Thời gian: 10/12/2026
+- Người sử dụng: Người 1 – Phạm Minh Tuấn
+- Công cụ/mô hình: Claude Code (Claude Opus 5.5)
+- Mục đích: soạn nháp Lời nói đầu và Kết luận, hướng phát triển.
+- Prompt hoặc tóm tắt prompt: "Soạn nháp lời nói đầu và kết luận" (theo dàn ý trong file và văn phong báo cáo mẫu TTSS_CK).
+- Kết quả: `docs/report/loinoidau.tex` (lời cảm ơn, hai bài toán, RQ1–RQ5, bố cục); `docs/report/ketluan.tex` (trả lời RQ1–RQ5, nhận xét chung, hướng phát triển).
+- Phần đã sử dụng: toàn bộ hai file. Kết luận không có số mới: mọi số lấy lại từ mục 1.5, 1.7 (Người 1), 2.7 (Người 3) và 2.8 (Người 2, Người 3).
+- Chỉnh sửa của nhóm: Người 2 review PR #18 và chỉ ra 4 chỗ; câu trả lời RQ1 thay bằng đoạn Người 2 viết (thêm ý cận $2p/(p+1)$ của v1 và giới hạn băng thông của v2); RQ4 ghi rõ khoảng đã thử; tách ý "cache" chỉ cho merge sort; sửa "khoảng 2,5" thành "khoảng 2,4" cho khớp mục 2.7.
+- Kiểm chứng: đối chiếu từng số trong Kết luận với các mục nguồn; build báo cáo không lỗi, không tràn lề, không tham chiếu thiếu.
+- Commit/issue liên quan: nhánh `docs/n1-loinoidau-ketluan`
+
 ### 25
 - Thời gian: 10/12/2026
 - Người sử dụng: Người 1 – Phạm Minh Tuấn
