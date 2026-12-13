@@ -1,4 +1,62 @@
 % ketluan.tex - Kết luận. Chủ sở hữu: Người 1.
+% Mọi con số lấy từ chương 1 (mục 1.5, 1.7) và chương 2 (mục 2.7, 2.8); không thêm số mới ở đây.
 \chapter*{Kết luận và hướng phát triển}
 \addcontentsline{toc}{chapter}{Kết luận và hướng phát triển}
-\TODO{N1: trả lời RQ1–RQ5 bằng số liệu; hướng phát triển (GPU/CUDA, MPI, bitonic merge).}
+
+\section*{Kết quả đạt được}
+
+Nhóm đã cài đặt và đánh giá hai bài toán bằng C++17 và OpenMP: tích vô hướng hai vector với ba phương án song song
+(\texttt{reduction}, mảng tổng riêng không đệm và có đệm), và trộn hai danh sách đã sắp xếp với hai cách phân hoạch
+(chia theo mảng thứ nhất và Merge Path), cùng merge sort song song dùng phép trộn đó. Mọi phiên bản đều qua bộ kiểm
+thử tự động. Kết quả đo trên một máy 8 lõi vật lý, 16 luồng logic (Bảng~\ref{tab:env}) trả lời năm câu hỏi nghiên
+cứu như sau.
+
+\begin{itemize}
+  \item \textbf{RQ1 (Merge Path so với v1).} Merge Path chỉ tạo khác biệt khi dữ liệu làm v1 mất cân bằng: trên
+        nearly\_sorted, v2 nhanh hơn v1 29--41\% với $p \ge 4$; trên random và dup\_heavy hai bản ngang nhau (tỉ số
+        0,88--1,20, trong phạm vi dao động đo). Mức lợi nhỏ hơn nhiều so với độ mất cân bằng ($\lambda_e = 8{,}5$ tại
+        $p = 16$) vì speedup của v1 không vượt quá cận $2p/(p+1) < 2$, đúng như phân tích lý thuyết, còn v2 bị chặn
+        bởi băng thông bộ nhớ; vì vậy trên máy có băng thông lớn hơn, khoảng cách giữa hai bản sẽ tăng. Chi phí tìm
+        co\_rank không quá 0,1\% thời gian, nên Merge Path là lựa chọn hợp lý khi không biết trước phân phối dữ liệu
+        (mục~\ref{sec:merge-thaoluan}).
+  \item \textbf{RQ2 (speedup theo kích thước và số luồng).} Với 16 luồng, song song hóa có lợi ở mọi phân phối từ
+        $n = m = 10^7$. Ở $n = m = 5\cdot10^7$, speedup của v2 là 9,32 trên random nhưng chỉ 2,36 trên nearly\_sorted
+        và 2,72 trên dup\_heavy; efficiency với random đạt 0,85 tại $p = 8$. Cùng một thuật toán có thể chênh nhau hơn
+        3 lần chỉ do phân phối đầu vào.
+  \item \textbf{RQ3 (băng thông hay tính toán).} Tùy phân phối: trên nearly\_sorted và dup\_heavy, phép trộn bị giới
+        hạn bởi băng thông bộ nhớ (đứng ở 25--27~GB/s từ $p = 8$); trên random, giới hạn nằm ở dự đoán rẽ nhánh sai
+        trong từng lõi (13,7~GB/s và vẫn tăng theo $p$).
+  \item \textbf{RQ4 (cutoff và bộ nhớ phụ).} Ba giá trị cutoff 1024, 16384 và 262144 cho thời gian chênh nhau không
+        quá 4\%, cùng cỡ dao động đo, nên trong khoảng đã thử ($n = 5\cdot10^7$, $p = 16$) giá trị mặc định $2^{14}$ là hợp lý. Bộ nhớ phụ là đúng một buffer $4n$ byte
+        (200~MB với $n = 5\cdot10^7$). Merge sort song song với 16 luồng nhanh hơn \texttt{std::sort} 5,4 lần.
+  \item \textbf{RQ5 (bài chung).} \texttt{reduction} là phương án tốt nhất: speedup đạt khoảng 4 từ $p = 8$, khi
+        băng thông đọc đã đạt 50,7~GB/s. False sharing làm bản mảng tổng riêng không đệm chậm hơn bản có đệm tới
+        8,4 lần và chậm hơn cả bản tuần tự. Sai số tương đối của mọi phương án đều dưới $10^{-12}$ và gần như không
+        đổi theo số luồng; riêng \texttt{reduction} có thể cho kết quả khác nhau ở vài bit cuối giữa các lần chạy
+        (mục~\ref{sec:dot-nhanxet}).
+\end{itemize}
+
+Điểm chung của hai bài toán là trên một máy đa lõi, \emph{băng thông bộ nhớ} chứ không phải số lõi thường là giới hạn
+cuối cùng: tích vô hướng dừng ở speedup khoảng 4 dù máy có 8 lõi, và phép trộn trên dữ liệu gần như có thứ tự dừng ở
+khoảng 2,4. Song song hóa chỉ mở rộng tốt khi mỗi byte đọc từ bộ nhớ đi kèm đủ nhiều việc tính toán: phép trộn trên
+dữ liệu random mở rộng được vì mỗi lõi tốn nhiều thời gian cho rẽ nhánh sai, còn merge sort mở rộng được vì các tầng
+đệ quy dưới làm việc trên đoạn nhỏ nằm gọn trong cache. Các hạn chế của phép đo (một máy,
+đo trong WSL2, không ghim luồng) được nêu ở cuối mục~\ref{sec:merge-thaoluan}.
+
+\section*{Hướng phát triển}
+
+\begin{itemize}
+  \item \textbf{Đo trên nhiều máy hơn:} máy có nhiều kênh bộ nhớ hoặc nhiều lõi hơn để kiểm tra dự đoán ở RQ1 (khoảng
+        cách giữa v2 và v1 tăng khi băng thông lớn hơn); đo trực tiếp trên Linux hoặc Windows thay vì WSL2, có ghim
+        luồng (\texttt{OMP\_PROC\_BIND}, \texttt{OMP\_PLACES}) và đo lưu lượng bộ nhớ thật bằng bộ đếm phần cứng.
+  \item \textbf{Giảm lưu lượng bộ nhớ:} với phép trộn, ghi kết quả bằng lệnh ghi không qua cache (non-temporal
+        store) để bỏ chi phí write-allocate; với tích vô hướng, dùng \texttt{float} hoặc ghép phép tính vào vòng lặp
+        tạo dữ liệu (mục~\ref{sec:dot-phattrien}).
+  \item \textbf{GPU (CUDA):} Merge Path phù hợp với GPU vì mỗi luồng tự tìm điểm cắt bằng tìm nhị phân, không cần
+        đồng bộ; băng thông bộ nhớ của GPU cũng lớn hơn CPU nhiều lần.
+  \item \textbf{Bộ nhớ phân tán (MPI):} khi dữ liệu không vừa một máy, mỗi tiến trình giữ một phần dữ liệu; tích vô
+        hướng chỉ cần thêm một phép \texttt{MPI\_Allreduce}, còn phép trộn cần tìm điểm cắt trên dữ liệu phân tán và
+        trao đổi dữ liệu giữa các tiến trình.
+  \item \textbf{Thuật toán khác:} so sánh với bitonic merge, một mạng so sánh có cấu trúc cố định, thích hợp cho
+        lệnh SIMD và GPU.
+\end{itemize}
