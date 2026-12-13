@@ -15,7 +15,7 @@ src = os.path.join(ROOT, "raw", "dot_error.csv")
 out = os.path.join(ROOT, "tables")
 os.makedirs(out, exist_ok=True)
 
-d = pd.read_csv(src)
+d = pd.read_csv(src, float_precision="round_trip")  # đọc đúng tới bit cuối, nếu không nunique gộp hai số lệch 1 ulp
 N = int(d.n.max())
 d = d[d.n == N]
 g = d.groupby(["dist", "algo", "threads"]).agg(err=("rel_err", "max"), nres=("result", "nunique")).reset_index()

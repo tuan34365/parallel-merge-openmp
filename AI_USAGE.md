@@ -310,6 +310,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đối chiếu từng số với các bảng nguồn và với `src/dot/dot.cpp` (`alignas(64)`, `volatile`); `bash scripts/build_docs.sh slides` không lỗi, không tràn lề; xem ảnh từng trang.
 - Commit/issue liên quan: nhánh `docs/n1-slide`
 
+### 26
+- Thời gian: 10/12–13/12/2026
+- Người sử dụng: Người 3 – Khoa Đặng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: (a) README mục 4, 5 và CONTRIBUTIONS phần Người 3; (b) kiểm tra tái lập trên máy Người 3; (c) dò số khi review PR #16, #17, #19, #20; (d) đổi slide "Tóm tắt kết quả" của Người 3 thành slide băng thông (RQ3); (e) viết phụ lục A, B, C; sửa các lỗi tìm được khi review.
+- Prompt hoặc tóm tắt prompt: "Check tiến độ các thành viên và hướng dẫn việc tiếp theo".
+- Kết quả: README mục 4, 5; slide băng thông; `phuluc.tex` (A: hướng dẫn tái lập, B: tóm tắt nhật ký AI, C: đóng góp); nhận xét review; sửa 1.5 "17" thành 18 cấu hình `reduction` không tất định và `dot_error_table.py` đọc CSV với `float_precision="round_trip"`; sửa IQR ở 2.7 "40–45 ms" thành 19–45 ms.
+- Phần đã sử dụng: toàn bộ các phần trên.
+- Chỉnh sửa của nhóm: Người 1 viết Chương 1 và slide kết luận nên Người 3 bỏ slide tóm tắt trùng; ___
+- Kiểm chứng: đếm lại cấu hình không tất định trên `results/raw/dot_error.csv` bằng so sánh chuỗi `%.17g` (18, cấu hình bị sót: signed, n = 1e7, p = 8); chạy lại `dot_error_table.py`, bảng n = 1e8 không đổi; IQR lấy từ `tab_cutoff_S3.csv` (39,7; 45,4; 19,0 ms); chạy `run_all.sh --quick` trên máy Người 3 (MinGW-w64 g++ 12.1): lượt một số luồng chạy được, mọi lần đổi số luồng trong cùng tiến trình dừng với mã 127, kể cả khi bỏ `-static`; ghép thử mọi PR mở rồi `bash scripts/build_docs.sh` không lỗi, không tràn lề, 0 `\TODO`.
+- Commit/issue liên quan: PR #21, nhánh `docs/n3-chot`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
