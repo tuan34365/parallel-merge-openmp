@@ -16,6 +16,29 @@
 \author[Nhóm \TenNhom]{\ThanhVienMot \\ \ThanhVienHai \\ \ThanhVienBa}
 \date{\ThangNam}
 
+% Trang bìa: logo trường + khoa, khối tiêu đề, bảng thông tin (giảng viên, lớp, nhóm, thành viên).
+\definecolor{bia}{rgb}{0.2,0.2,0.7}  % màu structure của theme Madrid
+\setbeamertemplate{title page}{%
+  \vspace*{-1.2em}
+  \begin{center}
+  \includegraphics[height=1.3cm]{../common/logo_hust}\hspace{0.8em}%
+  \includegraphics[height=1.3cm]{../common/logo_fami}\par\vspace{0.7em}
+  \begin{beamercolorbox}[sep=7pt, center, rounded=true, shadow=true]{title}
+    \usebeamerfont{title}\inserttitle\par\vspace{2pt}
+    \usebeamerfont{subtitle}\insertsubtitle\par
+  \end{beamercolorbox}\vspace{0.7em}
+  {\small
+  \begin{tabular}{@{}l@{\hspace{1em}}>{\color{bia}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \textbf{\GiangVien} \\
+    \textbf{Mã lớp:} & \MaLop \\
+    \textbf{Nhóm sinh viên thực hiện:} & \textbf{Nhóm \TenNhom} \\
+     & \ThanhVienMot \\
+     & \ThanhVienHai \\
+     & \ThanhVienBa \\
+  \end{tabular}\par}\vspace{0.6em}
+  {\small \NoiNop, \ThangNam\par}
+  \end{center}}
+
 \begin{document}
 
 \begin{frame}

@@ -1,24 +1,35 @@
 % bia.tex - Trang bìa. Chủ sở hữu: Phạm Minh Tuấn. Thông tin lấy từ docs/common/thongtin.tex (hoặc thongtin_mau.tex).
+% Khung viền: viền xanh đậm + viền đen mảnh, vẽ bằng TikZ theo tọa độ trang (cần biên dịch 2 lần, latexmk tự làm).
 \begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=3pt, blue!75!black]
+    ([xshift=1.6cm, yshift=-1.4cm]current page.north west) rectangle ([xshift=-1.4cm, yshift=1.4cm]current page.south east);
+  \draw[line width=0.6pt]
+    ([xshift=1.85cm, yshift=-1.65cm]current page.north west) rectangle ([xshift=-1.65cm, yshift=1.65cm]current page.south east);
+\end{tikzpicture}
 \begin{center}
-{\large\bfseries \Truong}\\[2pt]
-{\large\bfseries \Khoa}\\[1.5cm]
-
-{\Large BÁO CÁO ĐỒ ÁN CUỐI KỲ}\\[4pt]
-{\large Học phần: \HocPhan}\\[2cm]
-
-{\LARGE\bfseries SONG SONG HÓA BÀI TOÁN\\[6pt] TRỘN HAI DANH SÁCH ĐÃ SẮP XẾP\\[6pt] (PARALLEL MERGE)}\\[2.5cm]
-
-\begin{tabular}{rl}
-Giảng viên hướng dẫn: & \GiangVien \\[4pt]
-Mã lớp: & \MaLop \\[4pt]
-Nhóm: & \TenNhom \\[4pt]
-Sinh viên thực hiện: & \ThanhVienMot \\
- & \ThanhVienHai \\
+\vspace*{-0.3cm}
+{\large\bfseries \Truong\par}\vspace{4pt}
+{\large\bfseries \Khoa\par}
+\vspace{1.1cm}
+\includegraphics[height=4cm]{../common/logo_hust}\par
+\vspace{1.1cm}
+{\LARGE\bfseries BÁO CÁO ĐỒ ÁN CUỐI KỲ\par}\vspace{0.6cm}
+{\large\bfseries Chủ đề:\par}\vspace{4pt}
+{\Large\bfseries\linespread{1}\selectfont SONG SONG HÓA BÀI TOÁN\\ TRỘN HAI DANH SÁCH ĐÃ SẮP XẾP\\ (PARALLEL MERGE)\par}\vspace{0.5cm}
+{\large\bfseries Học phần: \HocPhan\par}
+\vspace{1.6cm}
+{\large
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\textbf{Giảng viên hướng dẫn:} & \GiangVien \\[6pt]
+\textbf{Mã lớp:} & \MaLop \\[6pt]
+\textbf{Nhóm:} & \TenNhom \\[6pt]
+\textbf{Sinh viên thực hiện:} & \ThanhVienMot \\[3pt]
+ & \ThanhVienHai \\[3pt]
  & \ThanhVienBa \\
-\end{tabular}
-
+\end{tabular}\par}
 \vfill
-{\large \NoiNop, \ThangNam}
+{\large \NoiNop, \ThangNam\par}
+\vspace*{-0.2cm}
 \end{center}
 \end{titlepage}
