@@ -1,61 +1,169 @@
-% slide_n2.tex - Thuật toán merge, Merge Path, merge sort. Chủ sở hữu: Người 2.
-% Tóm tắt chương 2.1--2.5 của báo cáo; không có số đo (số đo ở slide N3).
+% slide_n2.tex - Thuật toán merge, Merge Path, merge sort. Phụ trách: Phạm Toàn Thắng.
+% Tóm tắt chương 2.1--2.5 của báo cáo; không có số đo (số đo ở slide thực nghiệm của Khoa Đăng Trọng).
+% Ba màu = ba luồng trong ví dụ p = 3, dùng giống nhau ở slide v1 và slide Merge Path.
+\definecolor{luong0}{HTML}{1F5FA8}
+\definecolor{luong1}{HTML}{2E7D4F}
+\definecolor{luong2}{HTML}{B85C00}
+% \oMang{x}{y}{giá trị}{màu}: một ô của mảng (định nghĩa ngoài frame vì beamer không nhận tham số # trong frame)
+\newcommand{\oMang}[4]{\draw[fill=#4!18, draw=#4] (#1,#2) rectangle +(1,1) node[pos=.5] {$#3$};}
+\tikzset{buoc/.style={draw=#1, fill=#1!12, rounded corners=2pt, minimum height=0.55cm, inner xsep=6pt}}
 \section{Thuật toán trộn}
-\begin{frame}{Trộn tuần tự và v1 chia theo A}
-\begin{itemize}
-  \item \textbf{Tuần tự} (\texttt{merge\_seq}): hai con trỏ, $A_i \le B_j$ thì lấy $A$ (ổn định, như \texttt{std::merge});
-        $\Theta(N)$, $N = n + m$, bộ nhớ phụ $O(1)$. Mỗi phần tử đọc 4 byte, ghi 4 byte: giới hạn bởi băng thông.
-  \item \textbf{Khung song song}: tìm điểm cắt, chia thành $p$ bài trộn con độc lập; luồng $t$ gọi \texttt{merge\_seq}
-        ghi vào đoạn riêng của $C$, không cần đồng bộ.
-  \item \textbf{v1} (\texttt{merge\_par\_naive}): chia đều $A$ tại $a_t = t\lfloor n/p \rfloor + \min(t, n \bmod p)$,
-        điểm cắt trên $B$ là $b_t = \texttt{lower\_bound}(B, A_{a_t})$ (giữ quy tắc ưu tiên $A$ khi bằng nhau).
-  \item Ví dụ $A = [1,3,5,7,9]$, $B = [2,4,6,8]$, $p = 3$: ba luồng trộn $[1,3]{+}[2,4]$, $[5,7]{+}[6,8]$, $[9]{+}[\,]$,
-        tức \alert{$4, 4, 1$} phần tử.
-  \item Nhược điểm: phần $B$ của mỗi luồng phụ thuộc giá trị, xấu nhất một luồng nhận $n/p + m$ phần tử.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Merge Path (co\_rank)}
+% Khối gọn để đủ chỗ; đặt trong nhóm nên không đổi slide của người khác.
+\begingroup
+\setbeamerfont{block title}{size=\small, series=\bfseries}
+\setlength{\leftmargini}{1.2em}
+\makeatletter
+% \small tự đặt lại \@listi nên phải định nghĩa sau nó
+\newcommand{\nho}{\small\def\@listi{\leftmargin\leftmargini \topsep 1pt \parsep 0pt \itemsep 2pt}}
+\makeatother
+\addtobeamertemplate{block end}{}{\vspace{-0.55em}}
+\begin{frame}[t]{Trộn tuần tự và v1 chia theo A}
+\nho\vspace{-0.5em}
 \begin{columns}[T]
-\begin{column}{0.4\linewidth}
-\centering
-\begin{tikzpicture}[scale=0.7, every node/.style={font=\scriptsize}]
-  % điểm (i, j) đặt tại x = j, y = -i; đi xuống: lấy A, sang phải: lấy B
-  \foreach \b [count=\j from 0] in {2,4,6,8} \node at (\j+0.5, 0.45) {$\b$};
-  \foreach \a [count=\i from 0] in {1,3,5,7,9} \node at (-0.45, -\i-0.5) {$\a$};
-  \node at (-0.45, 0.45) {$A \backslash B$};
-  \foreach \i in {0,...,5} \foreach \j in {0,...,4} \fill (\j, -\i) circle (1.2pt);
-  \draw[gray] (0,-3) -- node[fill=white, inner sep=1pt] {$k{=}3$} (3,0);
-  \draw[gray] (1,-5) -- node[fill=white, inner sep=1pt] {$k{=}6$} (4,-2);
-  \draw[blue, very thick] (0,0) -- (0,-1) -- (1,-1) -- (1,-2) -- (2,-2) -- (2,-3) -- (3,-3) -- (3,-4) -- (4,-4) -- (4,-5);
-  \fill[red] (1,-2) circle (3.5pt) node[below right, black] {$(2,1)$};
-  \fill[red] (3,-3) circle (3.5pt) node[below right, black] {$(3,3)$};
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.58\linewidth}
+\begin{column}{0.485\linewidth}
+\begin{block}{Tuần tự (\texttt{merge\_seq})}
 \begin{itemize}
-  \item Trộn = đường đi trên lưới; sau $k$ bước đứng ở $(i, j)$, $i + j = k$ (đường chéo).
-  \item Chia đều $C$: $k_t = t\lfloor N/p \rfloor + \min(t, N \bmod p)$; điểm cắt = giao đường trộn với đường chéo $k_t$ (Odeh và cộng sự, 2012).
-  \item $\mathrm{co\_rank}(k) = i$: tìm nhị phân $i \in [\max(0, k{-}m),\ \min(k, n)]$;
-        $A_{\mathit{mid}} \le B_{k-\mathit{mid}-1}$ thì $\mathit{lo} \gets \mathit{mid}{+}1$, ngược lại $\mathit{hi} \gets \mathit{mid}$.
-  \item Mỗi điểm cắt $O(\log \min(n, m))$; mỗi luồng $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ phần tử, không phụ thuộc dữ liệu.
-  \item Ví dụ trên: \alert{$3, 3, 3$} phần tử (v1: $4, 4, 1$).
+  \item Hai con trỏ, $A_i \le B_j$ thì lấy $A$ (ổn định, như \texttt{std::merge})
+  \item $\Theta(N)$, $N = n + m$; bộ nhớ phụ $O(1)$
+  \item Mỗi phần tử đọc 4 byte, ghi 4 byte: \textbf{giới hạn bởi băng thông}
 \end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.485\linewidth}
+\begin{block}{Khung song song}
+\begin{itemize}
+  \item Tìm điểm cắt, chia thành $p$ bài trộn con độc lập
+  \item Luồng $t$ gọi \texttt{merge\_seq}, ghi vào \textbf{đoạn riêng} của $C$
+  \item Không cần đồng bộ
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\begin{columns}[T]
+\begin{column}{0.485\linewidth}
+\begin{block}{v1 (\texttt{merge\_par\_naive}): chia đều $A$}
+\begin{itemize}
+  \item Cắt $A$: $a_t = t\lfloor n/p \rfloor + \min(t, n \bmod p)$
+  \item Cắt $B$: $b_t = \texttt{lower\_bound}(B, A_{a_t})$\\
+        (giữ quy tắc ưu tiên $A$ khi bằng nhau)
+  \item \alert{Nhược điểm:} phần $B$ của mỗi luồng phụ thuộc giá trị, xấu nhất một luồng nhận $n/p + m$ phần tử
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.485\linewidth}
+\begin{block}{Ví dụ: $A = [1,3,5,7,9]$, $B = [2,4,6,8]$, $p = 3$}
+\centering
+\begin{tikzpicture}[x=0.5cm, y=0.5cm, every node/.style={font=\footnotesize}]
+  \node[left] at (0,0.5) {$A$}; \node[left] at (0,-1) {$B$};
+  \foreach \v/\x/\c in {1/0/luong0, 3/1/luong0, 5/4/luong1, 7/5/luong1, 9/8/luong2} {\oMang{\x}{0}{\v}{\c}}
+  \foreach \v/\x/\c in {2/0/luong0, 4/1/luong0, 6/4/luong1, 8/5/luong1} {\oMang{\x}{-1.5}{\v}{\c}}
+  \node[luong2] at (8.5,-1) {$[\,]$};
+  \draw[dashed, gray] (3,1.2) -- (3,-3.4) (7,1.2) -- (7,-3.4);
+  \node[left] at (0,-2.5) {Số phần tử};
+  \foreach \s/\x/\t in {4/1/0, 4/5/1, 1/8.5/2} {
+    \node[red] at (\x,-2.3) {$\mathbf{\s}$};
+    \node[luong\t] at (\x,-3.1) {luồng \t};}
+\end{tikzpicture}
+\end{block}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Merge sort song song}
+\begin{frame}[t]{Merge Path (co\_rank)}
+\nho\vspace{-0.5em}
+\begin{columns}[T]
+\begin{column}{0.36\linewidth}
+\begin{block}{Trộn = đường đi trên lưới}
+\centering
+\begin{tikzpicture}[scale=0.8, every node/.style={font=\footnotesize}]
+  % điểm (i, j) đặt tại x = j, y = -i; đi xuống: lấy A, sang phải: lấy B
+  \draw[gray!35] (0,0) grid (4,-5);
+  \foreach \b [count=\j from 0] in {2,4,6,8} \node at (\j+0.5, 0.35) {$\b$};
+  \foreach \a [count=\i from 0] in {1,3,5,7,9} \node at (-0.35, -\i-0.5) {$\a$};
+  \node at (-0.5, 0.4) {$A \backslash B$};
+  \draw[gray, dashed] (0,-3) -- (3,0) (1,-5) -- (4,-2);
+  \node[gray!60!black, fill=white, inner sep=1pt] at (2.4,-0.6) {$k{=}3$};
+  \node[gray!60!black, fill=white, inner sep=1pt] at (1.5,-4.5) {$k{=}6$};
+  \draw[luong0, line width=2pt] (0,0) -- (0,-1) -- (1,-1) -- (1,-2);
+  \draw[luong1, line width=2pt] (1,-2) -- (2,-2) -- (2,-3) -- (3,-3);
+  \draw[luong2, line width=2pt] (3,-3) -- (3,-4) -- (4,-4) -- (4,-5);
+  \fill[red] (1,-2) circle (3pt) node[below left, inner sep=2pt, black] {$(2,1)$};
+  \fill[red] (3,-3) circle (3pt) node[above right, inner sep=2pt, black] {$(3,3)$};
+\end{tikzpicture}
+
+\vspace{0.3em}
+\textcolor{luong0}{luồng 0}\quad\textcolor{luong1}{luồng 1}\quad\textcolor{luong2}{luồng 2}
+\end{block}
+\end{column}
+\begin{column}{0.61\linewidth}
+\begin{block}{Ý tưởng: chia đều $C$ (Odeh và cộng sự, 2012)}
 \begin{itemize}
-  \item Một vùng \texttt{omp parallel} + \texttt{single}; mỗi nút: nửa trái là \texttt{task}, nửa phải luồng hiện tại làm,
-        \texttt{taskwait} rồi trộn.
-  \item \textbf{Cutoff}: đoạn $\le$ \texttt{cutoff} sắp tuần tự, không tạo task (mặc định $2^{14}$; S3 thử $1024$, $16\,384$, $262\,144$).
-        Nhỏ: tốn chi phí tạo task; lớn: khó chia đều cho $p$ luồng.
-  \item \textbf{Trộn song song ở $\approx \log_2 p$ mức trên} (\texttt{merge\_tasks}): mỗi task tự tính \texttt{co\_rank} hai đầu
-        đoạn của mình. Trộn tuần tự ở gốc thì tăng tốc tối đa chỉ $\approx \log_2(n/32)/2 \approx 9$ với $n = 10^7$.
-        Không gọi \texttt{merge\_par\_path} trong task vì sẽ thành song song lồng nhau.
-  \item \textbf{Bộ nhớ phụ}: một buffer \texttt{tmp} $n$ phần tử ($4n$ byte, 40~MB khi $n = 10^7$) cấp phát một lần;
-        hai hàm đệ quy đổi vai \texttt{a}/\texttt{tmp} nên mỗi mức chỉ trộn một lần, không chép ngược.
-  \item Lá $\le 32$ phần tử dùng insertion sort; cả thuật toán ổn định như \texttt{std::stable\_sort}.
+  \item Sau $k$ bước đứng ở $(i, j)$ với $i + j = k$ (đường chéo)
+  \item $k_t = t\lfloor N/p \rfloor + \min(t, N \bmod p)$; điểm cắt = giao của đường trộn với đường chéo $k_t$
 \end{itemize}
+\end{block}
+\begin{block}{Tìm điểm cắt: $\mathrm{co\_rank}(k) = i$}
+\begin{itemize}
+  \item Tìm nhị phân $i \in [\max(0, k{-}m),\ \min(k, n)]$
+  \item $A_{\mathit{mid}} \le B_{k-\mathit{mid}-1}$ thì $\mathit{lo} \gets \mathit{mid}{+}1$, ngược lại $\mathit{hi} \gets \mathit{mid}$
+  \item Mỗi điểm cắt $O(\log \min(n, m))$
+\end{itemize}
+\end{block}
+\begin{block}{Kết quả}
+\begin{itemize}
+  \item Mỗi luồng $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ phần tử, \textbf{không phụ thuộc dữ liệu}
+  \item Ví dụ bên: \alert{$3, 3, 3$} phần tử (v1: $4, 4, 1$)
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
 \end{frame}
+
+\begin{frame}[t]{Merge sort song song}
+\nho
+\centering
+\vspace{-0.6em}
+\begin{tikzpicture}[y=0.42cm, every node/.style={font=\footnotesize}]
+  \node[buoc=gray, align=center] (v) at (0,0) {Một vùng\\\texttt{omp parallel} + \texttt{single}};
+  \node[buoc=gray] (n) at (3.1,0) {Mỗi nút};
+  \node[buoc=luong0] (l) at (6.9,0.8) {Nửa trái: \texttt{task}};
+  \node[buoc=luong1] (r) at (6.9,-0.8) {Nửa phải: luồng hiện tại làm};
+  \node[buoc=gray] (w) at (10.6,0) {\texttt{taskwait}};
+  \node[buoc=luong2] (m) at (12.6,0) {Trộn};
+  \draw[->] (v) -- (n); \draw[->] (n.east) -- (l.west); \draw[->] (n.east) -- (r.west);
+  \draw[->] (l.east) -- (w.west); \draw[->] (r.east) -- (w.west); \draw[->] (w) -- (m);
+\end{tikzpicture}\par\vspace{-0.9em}
+\begin{columns}[T]
+\begin{column}{0.485\linewidth}
+\begin{block}{Cutoff}
+\begin{itemize}
+  \item Đoạn $\le$ \texttt{cutoff} sắp tuần tự, không tạo task
+  \item Mặc định $2^{14}$; S3 thử $1024$, $16\,384$, $262\,144$
+  \item Nhỏ: tốn chi phí tạo task; lớn: khó chia đều cho $p$ luồng
+\end{itemize}
+\end{block}
+\begin{block}{Đoạn lá}
+\begin{itemize}
+  \item Lá $\le 32$ phần tử dùng insertion sort
+  \item Cả thuật toán ổn định như \texttt{std::stable\_sort}
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.485\linewidth}
+\begin{block}{Trộn song song ở $\approx \log_2 p$ mức trên}
+\begin{itemize}
+  \item \texttt{merge\_tasks}: mỗi task tự tính \texttt{co\_rank} hai đầu đoạn của mình
+  \item Trộn tuần tự ở gốc: tăng tốc tối đa chỉ \alert{$\approx \log_2(n/32)/2 \approx 9$} với $n = 10^7$
+  \item Không gọi \texttt{merge\_par\_path} trong task: sẽ thành song song lồng nhau
+\end{itemize}
+\end{block}
+\begin{block}{Bộ nhớ phụ: $4n$ byte (40~MB khi $n = 10^7$)}
+\begin{itemize}
+  \item Một buffer \texttt{tmp} $n$ phần tử, cấp phát một lần
+  \item Hai hàm đệ quy đổi vai \texttt{a}/\texttt{tmp}: mỗi mức chỉ trộn một lần, không chép ngược
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+\endgroup

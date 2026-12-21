@@ -1,8 +1,8 @@
-% slides.tex - Khung slide (Beamer, 16:9). Chủ sở hữu: Người 1 (chỉ N1 sửa file này).
+% slides.tex - Khung slide (Beamer, 16:9). Chủ sở hữu: Phạm Minh Tuấn (chỉ Tuấn sửa file này).
 % Mỗi người chỉ sửa file phần của mình:
-%   slide_n1.tex  N1  Giới thiệu, bài chung tích vô hướng, kết luận
-%   slide_n2.tex  N2  Thuật toán merge, Merge Path, merge sort
-%   slide_n3.tex  N3  Môi trường đo, kết quả thực nghiệm
+%   slide_n1.tex  Tuấn   Giới thiệu, bài chung tích vô hướng, kết luận
+%   slide_n2.tex  Thắng  Thuật toán merge, Merge Path, merge sort
+%   slide_n3.tex  Trọng  Môi trường đo, kết quả thực nghiệm
 % Biên dịch: bash scripts/build_docs.sh  (ra docs/Slide.pdf)
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{Madrid}
@@ -15,6 +15,29 @@
 \subtitle{Chủ đề 12 và bài chung tích vô hướng -- \HocPhan}
 \author[Nhóm \TenNhom]{\ThanhVienMot \\ \ThanhVienHai \\ \ThanhVienBa}
 \date{\ThangNam}
+
+% Trang bìa: logo trường + khoa, khối tiêu đề, bảng thông tin (giảng viên, lớp, nhóm, thành viên).
+\definecolor{bia}{rgb}{0.2,0.2,0.7}  % màu structure của theme Madrid
+\setbeamertemplate{title page}{%
+  \vspace*{-1.2em}
+  \begin{center}
+  \includegraphics[height=1.3cm]{../common/logo_hust}\hspace{0.8em}%
+  \includegraphics[height=1.3cm]{../common/logo_fami}\par\vspace{0.7em}
+  \begin{beamercolorbox}[sep=7pt, center, rounded=true, shadow=true]{title}
+    \usebeamerfont{title}\inserttitle\par\vspace{2pt}
+    \usebeamerfont{subtitle}\insertsubtitle\par
+  \end{beamercolorbox}\vspace{0.7em}
+  {\small
+  \begin{tabular}{@{}l@{\hspace{1em}}>{\color{bia}}l@{}}
+    \textbf{Giảng viên hướng dẫn:} & \textbf{\GiangVien} \\
+    \textbf{Mã lớp:} & \MaLop \\
+    \textbf{Nhóm sinh viên thực hiện:} & \textbf{Nhóm \TenNhom} \\
+     & \ThanhVienMot \\
+     & \ThanhVienHai \\
+     & \ThanhVienBa \\
+  \end{tabular}\par}\vspace{0.6em}
+  {\small \NoiNop, \ThangNam\par}
+  \end{center}}
 
 \begin{document}
 
