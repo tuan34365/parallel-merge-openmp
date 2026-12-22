@@ -45,8 +45,8 @@ chép nốt phần còn lại của mảng kia.
 \paragraph{Độ phức tạp.}
 Mỗi phần tử của $C$ được ghi đúng một lần, nên thời gian là $\Theta(n + m)$, với tối đa $n + m - 1$ phép so sánh.
 Bộ nhớ phụ $O(1)$ (ghi thẳng vào $C$). Với mỗi phần tử của $C$, thuật toán đọc 4 byte, ghi 4 byte và chỉ làm
-một phép so sánh, nên khi $N$ lớn (mảng vượt cache) tốc độ bị giới hạn bởi băng thông bộ nhớ chứ không bởi
-khả năng tính toán. Điều này ảnh hưởng đến mức tăng tốc có thể đạt được khi song song hóa (thảo luận ở
+một phép so sánh, nên khi $N$ lớn (mảng vượt cache) băng thông bộ nhớ có thể trở thành giới hạn. Mức độ tùy phân phối dữ
+liệu: khi kết quả so sánh khó đoán, chi phí dự đoán rẽ nhánh sai trong từng lõi lớn hơn nhiều. Điều này ảnh hưởng đến mức tăng tốc có thể đạt được khi song song hóa (thảo luận ở
 mục~\ref{sec:merge-thaoluan}).
 
 \section{Thiết kế PCAM}

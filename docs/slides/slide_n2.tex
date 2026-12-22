@@ -25,7 +25,7 @@
 \begin{itemize}
   \item Hai con trỏ, $A_i \le B_j$ thì lấy $A$ (ổn định, như \texttt{std::merge})
   \item $\Theta(N)$, $N = n + m$; bộ nhớ phụ $O(1)$
-  \item Mỗi phần tử đọc 4 byte, ghi 4 byte: \textbf{giới hạn bởi băng thông}
+  \item Mỗi phần tử đọc 4 byte, ghi 4 byte: \textbf{giới hạn tùy phân phối}
 \end{itemize}
 \end{block}
 \end{column}
@@ -34,7 +34,7 @@
 \begin{itemize}
   \item Tìm điểm cắt, chia thành $p$ bài trộn con độc lập
   \item Luồng $t$ gọi \texttt{merge\_seq}, ghi vào \textbf{đoạn riêng} của $C$
-  \item Không cần đồng bộ
+  \item Không cần khóa; chỉ có rào chắn cuối vùng song song
 \end{itemize}
 \end{block}
 \end{column}

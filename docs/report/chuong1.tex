@@ -32,8 +32,8 @@ toán dấu phẩy động. Cường độ tính toán (\emph{arithmetic intensi
   \label{eq:dot-intensity}
 \end{equation}
 Với $n = 10^8$, hai vector chiếm $1{,}6$~GB, lớn hơn bộ nhớ đệm của mọi CPU thông dụng nhiều lần, nên dữ liệu phải
-đọc từ RAM. Khi đó tốc độ thực thi chủ yếu do \textbf{băng thông bộ nhớ} quyết định chứ không do tốc độ tính toán
-của các lõi: bài toán thuộc loại giới hạn bởi bộ nhớ (\emph{memory-bound}). Đặc điểm này được dùng để giải thích
+đọc từ RAM. Khi đủ nhiều lõi cùng chạy, tốc độ thực thi chủ yếu do \textbf{băng thông bộ nhớ} quyết định chứ không do
+tốc độ tính toán của các lõi: bài toán thuộc loại giới hạn bởi bộ nhớ (\emph{memory-bound}). Đặc điểm này được dùng để giải thích
 giới hạn tăng tốc ở mục~\ref{sec:dot-nhanxet}.
 
 \paragraph{Mục tiêu.}
@@ -110,6 +110,8 @@ $\lceil \log_2 p \rceil$ bước nếu theo sơ đồ cây. Do đó
   T_p = O\!\left(\frac{n}{p} + \log p\right), \qquad S(p) = \frac{T_{seq}}{T_p}, \qquad E(p) = \frac{S(p)}{p}.
   \label{eq:dot-tp}
 \end{equation}
+Công thức~\eqref{eq:dot-tp} ứng với thu gọn theo cây. Cài đặt của nhóm và libgomp gộp lần lượt $p$ tổng, tức
+$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể.
 Theo mô hình này $S(p) \approx p$ khi $n \gg p$. Trên máy thật, $S(p)$ còn bị chặn bởi ba yếu tố: băng thông bộ nhớ
 (mục~\ref{sec:dot-baitoan}), chi phí tạo đội luồng và rào chắn (đáng kể khi $n$ nhỏ), và tranh chấp tài nguyên khi
 $p$ vượt số luồng phần cứng.
@@ -225,7 +227,7 @@ khoảng $1{,}4\cdot10^3$ đến $1{,}7\cdot10^4$. Bảng~\ref{tab:dot-error} ch
 Ba nhận xét:
 \begin{itemize}
   \item \textbf{Sai số rất nhỏ ở mọi cấu hình:} lớn nhất $6{,}6\cdot10^{-14}$ với \texttt{random01} và
-        $5{,}6\cdot10^{-13}$ với \texttt{signed}, nhỏ hơn ngưỡng kiểm thử $10^{-9}$ hàng chục nghìn lần. Sai số lớn hơn
+        $5{,}6\cdot10^{-13}$ với \texttt{signed}, nhỏ hơn ngưỡng kiểm thử $10^{-9}$ khoảng 15\,000 lần và 1\,800 lần. Sai số lớn hơn
         khi $\kappa$ lớn, đúng như lý thuyết: phép triệt tiêu khuếch đại sai số tương đối.
   \item \textbf{Sai số không tăng theo số luồng.} Khi $p$ tăng, sai số lên xuống không theo xu hướng nào; ở $n = 10^8$
         bản tuần tự lại có sai số lớn nhất với dữ liệu \texttt{signed}. Lý do là chia thành $p$ khối làm mỗi tổng riêng
@@ -264,8 +266,8 @@ tranh dòng cache), rồi tăng lên 2,4 ($p = 2$), 5,7 ($p = 4$), 8,4 ($p = 8$)
 $p = 32$. Hệ quả là \texttt{partial} chậm hơn cả bản tuần tự ở mọi số luồng (speedup 0,17--0,66), và tại $p = 4$
 còn chậm hơn chính nó ở $p = 1$ (744~ms so với 513~ms): thêm luồng làm chương trình chậm đi. Tỉ số lớn nhất ở
 $p = 8$ và $p = 16$, khi 8 hoặc 16 ô \texttt{double} chỉ chiếm 64 hoặc 128 byte, tức một đến ba dòng cache, nên
-nhiều luồng cùng tranh một dòng; với $p = 32$ các ô trải trên nhiều dòng hơn và mỗi luồng ghi ít lần hơn, nên tỉ số
-giảm.
+nhiều luồng cùng tranh một dòng. Với $p = 32$, mỗi dòng cache vẫn chứa 8 ô nhưng chỉ 16 luồng thật sự chạy đồng thời,
+đây có thể là lý do tỉ số giảm; nhóm chưa đo riêng để kiểm chứng.
 
 Ngược lại, \texttt{partial\_pad} tăng tốc đều theo số luồng (530; 263; 130; 63,2~ms với $p = 1, 2, 4, 8$, tức gần
 gấp đôi mỗi lần tăng gấp đôi $p$). Nó vẫn chậm hơn \texttt{reduction} vì mỗi vòng lặp phải đọc và ghi ô tổng
