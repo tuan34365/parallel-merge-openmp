@@ -334,6 +334,18 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: đếm lại số cấu hình `reduction` không tất định (18) trước khi duyệt PR #22; đối chiếu hash commit bằng `git log`; build báo cáo, slide không lỗi, 0 `\TODO`.
 - Commit/issue liên quan: nhánh `docs/n1-chot`
 
+### 28
+- Thời gian: 22/12/2026
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: rà soát toàn bộ bản v1.2 theo góc nhìn giảng viên; sửa các câu sai hoặc mâu thuẫn trong báo cáo và slide.
+- Prompt hoặc tóm tắt prompt: "Đóng vai chuyên gia tính toán song song và giảng viên hướng dẫn, rà soát kỹ toàn bộ dự án xem đã đúng, đủ, chuẩn lý thuyết chưa"; "Hướng dẫn tôi sửa các lỗi".
+- Kết quả: bản nhận xét; hai bản vá sửa câu chữ ở Chương 1, Chương 2, Kết luận, phụ lục B, slide, README; script tính lại số. Không sửa mã nguồn và số đo.
+- Phần đã sử dụng: toàn bộ hai bản vá.
+- Chỉnh sửa của nhóm: ...
+- Kiểm chứng: AI build và chạy lại toàn bộ test, chạy ThreadSanitizer trên v1, v2, merge sort, dot (không có cảnh báo), tính lại các con số từ `results/raw`, build thử báo cáo và slide. Người 3 chạy lại script tính số trên máy mình.
+- Commit/issue liên quan: nhánh `docs/sua-v1.3`, commit `3848338`, `039913c`
+
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
