@@ -342,7 +342,7 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Prompt hoặc tóm tắt prompt: "Đóng vai chuyên gia tính toán song song và giảng viên hướng dẫn, rà soát kỹ toàn bộ dự án xem đã đúng, đủ, chuẩn lý thuyết chưa"; "Hướng dẫn tôi sửa các lỗi".
 - Kết quả: bản nhận xét; hai bản vá sửa câu chữ ở Chương 1, Chương 2, Kết luận, phụ lục B, slide, README; script tính lại số. Không sửa mã nguồn và số đo.
 - Phần đã sử dụng: toàn bộ hai bản vá.
-- Chỉnh sửa của nhóm: ...
+- Chỉnh sửa của nhóm: Người 3 đọc lại từng câu đã đổi, giữ nguyên nội dung bản vá.
 - Kiểm chứng: AI build và chạy lại toàn bộ test, chạy ThreadSanitizer trên v1, v2, merge sort, dot (không có cảnh báo), tính lại các con số từ `results/raw`, build thử báo cáo và slide. Người 3 chạy lại script tính số trên máy mình.
 - Commit/issue liên quan: nhánh `docs/sua-v1.3`, commit `3848338`, `039913c`
 
