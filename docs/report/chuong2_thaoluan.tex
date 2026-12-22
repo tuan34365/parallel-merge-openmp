@@ -32,5 +32,5 @@ Với random, $n = 5\cdot10^7$ và $p = 16$, ba giá trị cutoff 1024, 16384 v�
   \item \textbf{Cutoff chỉ thử ba giá trị} và ngưỡng insertion sort 32 không được đo để chọn.
   \item \textbf{Đo trong WSL2, không phải Windows như dự kiến.} WSL2 chỉ được cấp 7,4~GB RAM và lịch luồng đi qua Hyper-V; các phép đo ở $p = L = 16$ dao động mạnh (29 trong 51 cấu hình bị cảnh báo $\mathit{IQR}/\tilde t > 10\%$, mục~\ref{ssec:phantan}). Kết quả trên Windows trực tiếp có thể khác, nhất là ở $p = L$.
   \item \textbf{Lượt M1 chỉ đo ở $p = L$,} là số luồng dao động mạnh nhất; ngưỡng có lợi ở số luồng nhỏ hơn chưa được đo.
-  \item \textbf{Chỉ đo với $n = m$.} Khi $n$ nhỏ hơn $m$ nhiều, v1 mất cân bằng nặng hơn, nên lợi ích của Merge Path có thể lớn hơn; nhóm chưa đo trường hợp này.
+  \item \textbf{Chỉ đo với $n = m$.} Khi $n \ll m$, v1 có thể lệch tải nặng hơn; nhóm chưa đo.
 \end{itemize}
