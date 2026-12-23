@@ -14,7 +14,7 @@ cứu như sau.
 \begin{itemize}
   \item \textbf{RQ1 (Merge Path so với v1).} Merge Path chỉ tạo khác biệt khi dữ liệu làm v1 mất cân bằng: trên
         nearly\_sorted, v2 nhanh hơn v1 khoảng 1,2--1,4 lần với $p \ge 4$; trên random và dup\_heavy hai bản ngang nhau (tỉ số
-        0,88--1,20, trong phạm vi dao động đo). Mức lợi nhỏ hơn nhiều so với độ mất cân bằng ($\lambda_e = 8{,}5$ tại
+        0,88--1,20 với $n = m = 5\cdot10^7$, trong phạm vi dao động đo). Mức lợi nhỏ hơn nhiều so với độ mất cân bằng ($\lambda_e = 8{,}5$ tại
         $p = 16$) vì speedup của v1 không vượt quá cận $2p/(p+1) < 2$, đúng như phân tích lý thuyết, còn v2 bị chặn
         bởi băng thông bộ nhớ; vì vậy trên máy có băng thông lớn hơn, khoảng cách giữa hai bản sẽ tăng. Chi phí tìm
         co\_rank dưới 0,4\% thời gian, nên Merge Path là lựa chọn hợp lý khi không biết trước phân phối dữ liệu

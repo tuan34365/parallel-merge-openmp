@@ -304,12 +304,12 @@ Vì vậy chỉ cần một rào chắn ngầm ở cuối vùng song song; ngoà
 
 Thời gian của bước trộn song song do luồng nặng nhất quyết định. Đo độ mất cân bằng bằng tỉ số
 \[
-  \lambda = \frac{\max_t e_t}{\overline{e}}, \qquad \overline{e} = \frac{N}{p},
+  \lambda_e = \frac{\max_t e_t}{\overline{e}}, \qquad \overline{e} = \frac{N}{p},
 \]
-với $e_t$ là số phần tử luồng $t$ trộn (cột \texttt{elems} trong \texttt{loadbalance.csv}); $\lambda = 1$ là cân bằng hoàn toàn.
+với $e_t$ là số phần tử luồng $t$ trộn (cột \texttt{elems} trong \texttt{loadbalance.csv}); $\lambda_e = 1$ là cân bằng hoàn toàn.
 
 \paragraph{v2.} Mọi đoạn dài $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ với \emph{mọi} phân phối dữ liệu, nên
-$\lambda = \lceil N/p \rceil / (N/p) \le 1 + p/N$, thực tế bằng 1 khi $N \gg p$.
+$\lambda_e = \lceil N/p \rceil / (N/p) \le 1 + p/N$, thực tế bằng 1 khi $N \gg p$.
 
 \paragraph{v1, trường hợp xấu nhất.}
 Giả sử $n = m$ và mọi phần tử của $B$ lớn hơn mọi phần tử của $A$ (gần với phân phối \texttt{nearly\_sorted}: $A|B$
@@ -317,7 +317,7 @@ gần như đã sắp xếp). Với $t = 1, \dots, p-1$, $A_{a_t}$ nhỏ hơn m�
 luồng đầu chỉ trộn $n/p$ phần tử của $A$, còn luồng cuối trộn $n/p + m$ phần tử, gồm cả mảng $B$:
 \[
   \max_t e_t = \frac{n}{p} + n = \frac{n(p+1)}{p}, \qquad \overline{e} = \frac{2n}{p}, \qquad
-  \lambda_{\text{v1}} = \frac{p + 1}{2}.
+  \lambda_{e,\text{v1}} = \frac{p + 1}{2}.
 \]
 Thời gian trộn song song xấp xỉ thời gian luồng nặng nhất, gấp $(p+1)/2$ lần lý tưởng, nên tăng tốc của bước trộn
 v1 trên dữ liệu này bị chặn bởi
@@ -335,9 +335,9 @@ mỗi đoạn $A$ kéo theo xấp xỉ $m/p$ phần tử $B$ và v1 gần cân b
 \toprule
 $p$ & 2 & 4 & 8 & 16 \\
 \midrule
-$\lambda_{\text{v1}} = (p+1)/2$ & 1{,}5 & 2{,}5 & 4{,}5 & 8{,}5 \\
+$\lambda_{e,\text{v1}} = (p+1)/2$ & 1{,}5 & 2{,}5 & 4{,}5 & 8{,}5 \\
 Cận tăng tốc $2p/(p+1)$ & 1{,}33 & 1{,}60 & 1{,}78 & 1{,}88 \\
-$\lambda_{\text{v2}}$ & 1 & 1 & 1 & 1 \\
+$\lambda_{e,\text{v2}}$ & 1 & 1 & 1 & 1 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -345,7 +345,7 @@ $\lambda_{\text{v2}}$ & 1 & 1 & 1 & 1 \\
 Phân phối \texttt{nearly\_sorted} của nhóm chỉ cho $A$ và $B$ chồng lấn một phần nhỏ miền giá trị ở cuối $A$; các phần tử
 chồng lấn đều nằm trong đoạn $A$ cuối cùng, nên $b_1 = \dots = b_{p-1} = 0$ và công thức trên vẫn đúng. \texttt{test\_merge}
 in ra số phần tử mỗi luồng với $n = m = 10^6$, $p = 8$: v1 cho $125\,000$ ở 7 luồng đầu và $1\,125\,000$ ở luồng cuối,
-$\lambda = 4{,}5$, trùng với lý thuyết; v2 cho $250\,000$ ở cả 8 luồng, $\lambda = 1$. Các con số này là đếm tất định,
+$\lambda_e = 4{,}5$, trùng với lý thuyết; v2 cho $250\,000$ ở cả 8 luồng, $\lambda_e = 1$. Các con số này là đếm tất định,
 không phải đo thời gian; số liệu thời gian từng luồng ở mục~\ref{sec:merge-ketqua}.
 
 \subsection{Độ phức tạp và đo thời gian từng pha}
@@ -480,9 +480,10 @@ Chương trình \texttt{tests/test\_merge.cpp} (chạy: \texttt{bash scripts/run
   \item \textbf{Merge sort}: \texttt{mergesort\_seq} và \texttt{mergesort\_par} so với \texttt{std::stable\_sort} trên 3 phân
         phối $\times$ $n \in \{0, 1, 7, 1000, 10^6\}$ $\times$ $p \in \{1, 2, 3, 8, 16\}$ $\times$
         $\texttt{cutoff} \in \{1024, 16\,384, 262\,144\}$.
-  \item \textbf{Chạy lặp}: MinGW không có ThreadSanitizer, nên thay bằng chạy lặp 100 lần v1, v2 ($n = m = 10^6$) và
-        \texttt{mergesort\_par} ($n = 10^6$) với $p = 16$; lần nào cũng phải đúng. Một lỗi tranh chấp dữ liệu thường làm kết quả
-        sai ngẫu nhiên ở vài lần chạy.
+  \item \textbf{Chạy lặp}: chạy 100 lần v1, v2 ($n = m = 10^6$) và \texttt{mergesort\_par} ($n = 10^6$) với $p = 16$; lần
+        nào cũng phải đúng. Một lỗi tranh chấp dữ liệu thường làm kết quả sai ngẫu nhiên ở vài lần chạy. Cách này chỉ phát
+        hiện được lỗi có biểu hiện, không chứng minh là không có tranh chấp; lập luận chính vẫn là các vùng ghi rời nhau ở
+        mục~\ref{sec:merge-songsong} và~\ref{sec:merge-sort}.
 \end{itemize}
 Trên mã nguồn hiện tại, \texttt{test\_merge} cho 2136 kiểm tra đạt, 0 lỗi. Ngoài ra đã thử cố ý đổi $\le$ thành $<$
 trong \texttt{co\_rank}: test phần tử trùng báo sai, cho thấy test bắt được lỗi vi phạm quy tắc ưu tiên $A$.

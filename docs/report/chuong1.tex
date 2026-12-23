@@ -45,8 +45,8 @@ false sharing ảnh hưởng ra sao, và sai số làm tròn có thay đổi the
 \section{Thiết kế song song theo PCAM}
 \label{sec:dot-pcam}
 
-Quy trình PCAM chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, giao tiếp) tìm mức song song tối đa,
-không phụ thuộc máy; hai bước sau (kết tụ, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
+Quy trình PCAM chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, truyền thông) tìm mức song song tối đa,
+không phụ thuộc máy; hai bước sau (gộp, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
 
 \begin{table}[ht]
 \centering
@@ -59,10 +59,10 @@ Bước & Nội dung \\
 \midrule
 Phân hoạch & Phân rã miền dữ liệu: mỗi chỉ số $i$ là một tác vụ nguyên tố tính $x_i y_i$; $n$ tác vụ độc lập, mỗi tác
              vụ chỉ cần $x_i$ và $y_i$. Thêm một tác vụ cộng gộp $n$ tích. \\
-Giao tiếp & Các tác vụ nhân không trao đổi dữ liệu. Giao tiếp chỉ có ở bước cộng gộp: một phép thu gọn
+Truyền thông & Các tác vụ nhân không trao đổi dữ liệu. Truyền thông chỉ có ở bước cộng gộp: một phép thu gọn
             (\emph{reduction}) toàn cục, theo sơ đồ cây cần $\lceil \log_2 n \rceil$ bước. Nếu mọi tác vụ cộng thẳng vào
             một biến chung thì có tranh chấp dữ liệu (\emph{race condition}). \\
-Kết tụ & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
+Gộp & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
          $\bigl[\lfloor tn/p \rfloor,\ \lfloor (t+1)n/p \rfloor\bigr)$. Mỗi khối cộng vào một tổng cục bộ; phép thu gọn
          toàn cục chỉ còn cộng $p$ tổng thay vì $n$ tích. \\
 Ánh xạ & Gán tĩnh khối $t$ cho luồng $t$ (\texttt{schedule(static)}): mọi phần tử có chi phí như nhau nên không cần
@@ -71,11 +71,11 @@ Kết tụ & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nh
 \end{tabularx}
 \end{table}
 
-Cách chia khối ở bước kết tụ có ba tính chất cần cho cài đặt:
+Cách chia khối ở bước gộp có ba tính chất cần cho cài đặt:
 \begin{itemize}
   \item \textbf{Cân bằng tải:} số phần tử hai khối chênh nhau nhiều nhất 1, kể cả khi $n$ không chia hết cho $p$;
         khối cuối luôn kết thúc đúng tại $n$ nên không bỏ sót phần dư.
-  \item \textbf{Ít giao tiếp:} mỗi luồng chỉ ghi kết quả của mình một lần, vào cuối.
+  \item \textbf{Ít truyền thông:} mỗi luồng chỉ ghi kết quả của mình một lần, vào cuối.
   \item \textbf{Cục bộ bộ nhớ:} mỗi luồng duyệt một vùng nhớ liên tục, tận dụng được dòng cache và bộ nạp trước
         (\emph{prefetcher}) của phần cứng.
 \end{itemize}
@@ -156,7 +156,7 @@ Mã nguồn~\ref{code:dot-reduction} là cách viết chuẩn của OpenMP. Mệ
 luồng một bản sao riêng của \texttt{sum}, khởi tạo bằng 0, và tự cộng các bản sao vào biến gốc khi kết thúc vòng lặp;
 tranh chấp dữ liệu bị loại bỏ mà không cần khóa. Dùng \texttt{critical} hay \texttt{atomic} cho từng phép cộng sẽ buộc
 $n$ phép cộng thực hiện tuần tự. Mệnh đề \texttt{schedule(static)} chia vòng lặp thành $p$ khối liền nhau, chênh nhau
-nhiều nhất một phần tử, đúng bước kết tụ và ánh xạ ở Bảng~\ref{tab:dot-pcam}.
+nhiều nhất một phần tử, đúng bước gộp và ánh xạ ở Bảng~\ref{tab:dot-pcam}.
 
 \noindent\begin{minipage}{\linewidth}
 \trichcode[firstline=14, lastline=22]{dot/dot.cpp}{Phương án \texttt{reduction}, trích \texttt{src/dot/dot.cpp}}
@@ -166,7 +166,7 @@ nhiều nhất một phần tử, đúng bước kết tụ và ánh xạ ở B�
 \subsection{Mảng tổng riêng: \texttt{partial} và \texttt{partial\_pad}}
 \label{subsec:dot-partial}
 Hai phương án này cài đặt tường minh Thuật toán~\ref{alg:dot-partial} (Mã nguồn~\ref{code:dot-partial}): mỗi luồng
-tự tính đoạn chỉ số của mình theo công thức ở bước kết tụ, cộng dồn vào ô thứ $t$ của một mảng tổng dùng chung, và
+tự tính đoạn chỉ số của mình theo công thức ở bước gộp, cộng dồn vào ô thứ $t$ của một mảng tổng dùng chung, và
 sau vùng song song luồng chính cộng các ô lại. Hai phương án chỉ khác cách bố trí mảng tổng trong bộ nhớ:
 \begin{itemize}
   \item \texttt{partial}: các ô là các \texttt{double} liên tiếp, nên 8 ô liên tiếp có thể nằm chung một dòng cache

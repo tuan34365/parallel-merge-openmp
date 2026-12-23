@@ -34,7 +34,7 @@ Lệnh cần TeX Live có XeLaTeX. Hình (\texttt{results/figures/}) và bảng 
 \chapter{Nhật ký sử dụng AI}
 \label{app:ai}
 
-Nhật ký đầy đủ theo mẫu của đề (thời gian, người dùng, công cụ, mục đích, prompt, kết quả, phần đã dùng, chỉnh sửa, kiểm chứng, commit liên quan) nằm trong \texttt{AI\_USAGE.md} của kho mã, gồm 28 mục ghi từ 09/11 đến 22/12/2026. Bảng~\ref{tab:ai-tomtat} tóm tắt theo người.
+Nhật ký đầy đủ theo mẫu của đề (thời gian, người dùng, công cụ, mục đích, prompt, kết quả, phần đã dùng, chỉnh sửa, kiểm chứng, commit liên quan) nằm trong \texttt{AI\_USAGE.md} của kho mã, gồm 29 mục ghi từ 09/11 đến 23/12/2026. Bảng~\ref{tab:ai-tomtat} tóm tắt theo người.
 
 \begin{table}[ht]
 \centering
@@ -47,7 +47,7 @@ Thành viên & Số mục & Công cụ & Việc có dùng AI \\
 \midrule
 Phạm Minh Tuấn & 9 & Claude Code & Lập kế hoạch phân công; khung repo, \texttt{dot} và \texttt{test\_dot}; sửa đồng hồ đo, lỗi \texttt{partial}; khung LaTeX; Chương 1, chương trình đo sai số; lời nói đầu, kết luận; slide giới thiệu, tích vô hướng và kết luận; review PR; chốt bản nộp \\
 Phạm Toàn Thắng & 8 & Claude Code & Học Merge Path; \texttt{merge\_seq}, v1, v2 (\texttt{co\_rank}), \texttt{test\_merge}; mục 2.1--2.5; sửa giải thích RQ1, RQ4 ở 2.8; slide thuật toán trộn \\
-Khoa Đăng Trọng & 11 & Claude (claude.ai) & \texttt{datagen}, \texttt{bench}, script thống kê và vẽ hình, \texttt{tables.py}; tiêu chí chọn máy đo; mục 1.6, 2.6, 2.7, nháp 2.8, slide thực nghiệm; README, phụ lục; review PR; rà soát bản v1.2 \\
+Khoa Đăng Trọng & 12 & Claude (claude.ai) & \texttt{datagen}, \texttt{bench}, script thống kê và vẽ hình, \texttt{tables.py}; tiêu chí chọn máy đo; mục 1.6, 2.6, 2.7, nháp 2.8, slide thực nghiệm; README, phụ lục; review PR; rà soát bản v1.2 và v1.3 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -56,7 +56,7 @@ Nguyên tắc nhóm áp dụng cho mọi phần có AI hỗ trợ:
 \begin{itemize}
   \item \textbf{Code} chỉ được merge sau khi build sạch và qua bộ kiểm thử (2136 kiểm thử của \texttt{test\_merge}, 336 của \texttt{test\_dot}, dấu vân tay seed 42 của \texttt{test\_datagen}), và được thành viên khác review qua pull request.
   \item \textbf{Số liệu} trong báo cáo chỉ lấy từ \texttt{results/} của lần đo chính thức; bảng sinh tự động bằng \texttt{tables.py}, không gõ tay. Khi review, mỗi con số được dò lại với \texttt{results/tables}, \texttt{results/summary} hoặc \texttt{results/raw}; các lỗi phát hiện qua cách này (ví dụ tỉ lệ 12\% thành 13\% ở 2.8, số đoạn lá ở 2.7, số cấu hình \texttt{reduction} không tất định ở 1.5) đều được sửa và ghi lại trong nhật ký.
-  \item \textbf{Văn bản} do AI soạn nháp được người phụ trách đọc lại, sửa lời và chịu trách nhiệm; không đưa thông tin cá nhân (họ tên, MSSV) lên dịch vụ AI.
+  \item \textbf{Văn bản} do AI soạn nháp được người phụ trách đọc lại, sửa lời và chịu trách nhiệm. Khi chốt bản nộp, họ tên thành viên, số nhóm và mã lớp có xuất hiện trong phiên làm việc với AI (mục 27 của nhật ký).
 \end{itemize}
 
 \chapter{Đóng góp của thành viên}
