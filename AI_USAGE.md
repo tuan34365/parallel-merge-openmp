@@ -346,6 +346,17 @@ Mỗi người tự ghi ngay sau mỗi lần dùng AI, theo đúng mẫu của �
 - Kiểm chứng: AI build và chạy lại toàn bộ test, chạy ThreadSanitizer trên v1, v2, merge sort, dot (không có cảnh báo), tính lại các con số từ `results/raw`, build thử báo cáo và slide. Người 3 chạy lại script tính số trên máy mình.
 - Commit/issue liên quan: nhánh `docs/sua-v1.3`, commit `3848338`, `039913c`
 
+### 29
+- Thời gian: 23/12/2026
+- Người sử dụng: Người 3 – Khoa Đăng Trọng
+- Công cụ/mô hình: Claude (Anthropic), giao diện Claude.ai
+- Mục đích: rà soát lần hai trên nhánh docs/sua-v1.3; soạn phần lý thuyết và chi phí đồng bộ còn thiếu.
+- Prompt hoặc tóm tắt prompt: gửi lại yêu cầu ở mục 28 (đóng vai chuyên gia và giảng viên, rà soát toàn bộ dự án).
+- Kết quả: bản nhận xét lần hai; bản vá 1 sửa câu chữ ở 2.4–2.8, phụ lục B; bản vá 2 thêm mục 2.6.7, 2.7.7, 2.7.11, 2.8.5, danh mục ký hiệu, 6 tài liệu tham khảo, 5 bảng trong tables.py, vẽ lại hình speedup trong plot.py. Không đo thêm, không sửa số liệu thô.
+- Phần đã sử dụng: cả hai bản vá.
+- Chỉnh sửa của nhóm: 
+- Kiểm chứng: AI tính lại các con số từ `results/raw` và build thử báo cáo, slide. Người 3 chạy `kiem_tra_lan_2.py` trên máy mình và mở đọc các nguồn được dẫn.
+- Commit/issue liên quan: PR #27
 <!-- Mẫu cho lần tiếp theo:
 ### <số thứ tự>
 - Thời gian:
