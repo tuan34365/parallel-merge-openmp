@@ -52,7 +52,7 @@ mục~\ref{sec:merge-thaoluan}).
 \section{Thiết kế PCAM}
 \label{sec:merge-pcam}
 
-Áp dụng phương pháp PCAM (Partitioning, Communication, Agglomeration, Mapping) cho bài trộn.
+Áp dụng phương pháp PCAM (Partitioning, Communication, Agglomeration, Mapping)~\cite{foster1995, baigiang} cho bài trộn.
 
 \paragraph{Partitioning (phân hoạch).}
 Phân hoạch theo miền dữ liệu, có hai cách:
@@ -372,6 +372,13 @@ Bộ nhớ phụ $O(p)$ chỉ gồm các điểm cắt và mảng thống kê; k
 cắt xong là trộn ngay), nên \texttt{t\_partition\_ms} và \texttt{t\_merge\_ms} được lấy là \emph{giá trị lớn nhất} theo các
 luồng. v1 và v2 đo theo đúng cùng một cách để so sánh công bằng.
 
+\paragraph{Work--span.} Với v2, tổng công việc là $T_1 = \Theta(N + p\log\min(n, m))$: phần thêm so với bản tuần tự chỉ là
+$2p$ lần tìm nhị phân, nên v2 tối ưu về công việc khi $p = O(N/\log N)$. Nếu chia mịn tới mức mỗi đoạn dài $\Theta(\log N)$
+phần tử thì đường găng là $T_\infty = \Theta(\log N)$ và độ song song $T_1/T_\infty = \Theta(N/\log N)$. Vì vậy với
+$N = 10^8$ và $p \le 32$, thuật toán không phải là chỗ giới hạn tăng tốc của v2; giới hạn nằm ở phần cứng
+(mục~\ref{ssec:dongbo} và~\ref{ssec:bangthong}). Với v1 trên dữ liệu xấu nhất, luồng cuối phải trộn ít nhất $m$ phần tử nên
+$T_\infty \ge m = N/2$ và tăng tốc không vượt quá 2, đúng như cận ở mục~\ref{subsec:merge-canbang}.
+
 \section{Merge sort song song}
 \label{sec:merge-sort}
 
@@ -457,6 +464,15 @@ giải phóng.
         $n$ phần tử, cộng $O(32\,n)$ cho insertion sort ở lá). Với $p$ luồng, mỗi mức đều chia được thành $\ge p$ mẩu việc
         (mức trên nhờ \texttt{merge\_tasks}, mức dưới nhờ số nút), nên thời gian lý tưởng là $O\big((n \log n)/p\big)$ cộng
         chi phí tạo task và $O(\log n)$ lần \texttt{co\_rank} trên mỗi nhánh.
+  \item \textbf{Work--span}: chỉ đếm số phần tử được trộn, $T_1 \approx n\log_2(n/32)$. Khi $p$ là lũy thừa của 2 và
+        $n \gg p \cdot \texttt{cutoff}$, ở mức $\ell = 0, \dots, \log_2 p$ mỗi nút trộn $n/2^\ell$ phần tử bằng $p/2^\ell$
+        task, nên mỗi mức góp $n/p$ vào đường găng; các mức dưới trộn tuần tự góp $n/(2p) + n/(4p) + \dots < n/p$. Vậy
+        \begin{equation}
+          T_\infty \approx \frac{n\,(\log_2 p + 2)}{p}.
+          \label{eq:sort-span}
+        \end{equation}
+        Với $n = 5\cdot10^7$ và $p = 16$: $T_1 \approx 20{,}6\,n$, $T_\infty \approx 0{,}375\,n$, độ song song
+        $T_1/T_\infty \approx 55$. Nếu trộn tuần tự ở mọi mức thì $T_\infty \approx 2n$ và độ song song chỉ khoảng 10.
   \item \textbf{Bộ nhớ phụ}: đúng một buffer \texttt{tmp} $n$ phần tử, tức $4n$ byte với \texttt{int32\_t} (ví dụ 40~MB khi
         $n = 10^7$), dùng chung cho mọi task; không cấp phát trong đệ quy. Cộng thêm ngăn xếp đệ quy $O(\log n)$ khung và các
         task đang chờ (số task không quá $O(n/\texttt{cutoff} + p \log p)$).

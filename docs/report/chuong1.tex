@@ -45,7 +45,7 @@ false sharing ảnh hưởng ra sao, và sai số làm tròn có thay đổi the
 \section{Thiết kế song song theo PCAM}
 \label{sec:dot-pcam}
 
-Quy trình PCAM chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, truyền thông) tìm mức song song tối đa,
+Quy trình PCAM~\cite{foster1995, baigiang} chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, truyền thông) tìm mức song song tối đa,
 không phụ thuộc máy; hai bước sau (gộp, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
 
 \begin{table}[ht]
@@ -111,7 +111,9 @@ $\lceil \log_2 p \rceil$ bước nếu theo sơ đồ cây. Do đó
   \label{eq:dot-tp}
 \end{equation}
 Công thức~\eqref{eq:dot-tp} ứng với thu gọn theo cây. Cài đặt của nhóm và libgomp gộp lần lượt $p$ tổng, tức
-$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể.
+$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể. Theo mô hình work--span
+(mục~\ref{ssec:mohinh}), tổng công việc là $T_1 = \Theta(n)$ và đường găng là $T_\infty = \Theta(\log n)$, nên bản thân
+bài toán có độ song song $T_1/T_\infty = \Theta(n/\log n)$, rất lớn so với số lõi của máy.
 Theo mô hình này $S(p) \approx p$ khi $n \gg p$. Trên máy thật, $S(p)$ còn bị chặn bởi ba yếu tố: băng thông bộ nhớ
 (mục~\ref{sec:dot-baitoan}), chi phí tạo đội luồng và rào chắn (đáng kể khi $n$ nhỏ), và tranh chấp tài nguyên khi
 $p$ vượt số luồng phần cứng.
@@ -255,7 +257,12 @@ tới $p = 32$ (4,12; 3,83; 4,03), dù máy có 8 lõi vật lý. Tại $p = 8$,
 băng thông đọc khoảng 50,7~GB/s. Khi đã đạt mức này, thêm luồng không làm dữ liệu về nhanh hơn: các lõi chỉ chờ bộ
 nhớ. Đây chính là hệ quả của cường độ tính toán thấp~\eqref{eq:dot-intensity}. So với băng thông lý thuyết
 $B_{peak} = 89{,}6$~GB/s của RAM (giả định hai kênh, mục~\ref{ssec:chiso}), mức đạt được khoảng 57\%; phần chênh lệch
-là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Ở $n = 10^6$
+là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Nói theo mô hình
+Roofline~\cite{williams2009} (mục~\ref{ssec:mohinh}), với $I = 0{,}125$ FLOP/byte thì trần do bộ nhớ là
+$I \cdot B_{peak} = 0{,}125 \times 89{,}6 = 11{,}2$~GFLOP/s; bản tuần tự đạt $2n/\tilde t_{seq} \approx 1{,}5$~GFLOP/s và
+\texttt{reduction} với 8 luồng đạt khoảng 6,3~GFLOP/s. Tỉ lệ tuần tự Karp--Flatt của \texttt{reduction}
+(Bảng~\ref{tab:karpflatt}) cho cùng kết luận: gần 0 tới $p = 4$ rồi tăng lên 0,13--0,22 từ $p = 8$, tức phần mất mát
+lớn dần theo $p$ chứ không phải do một đoạn mã tuần tự cố định. Ở $n = 10^6$
 ($p = 16$), \texttt{reduction} chỉ mất 1,11~ms so với 1,29~ms của bản tuần tự (Bảng~\ref{tab:dot-d1}): chi phí đánh
 thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với khối lượng tính, nên song song hóa gần như không có lợi.
 

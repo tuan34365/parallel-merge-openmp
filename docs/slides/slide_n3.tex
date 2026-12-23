@@ -61,6 +61,20 @@ D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
 \hinh[0.7\linewidth]{merge_loadbalance_nearly_sorted.png}
 \end{frame}
 
+\begin{frame}{Merge Path bỏ được lệch tải nhưng chạm giới hạn băng thông}
+\centering\small
+Phân rã $p\,T_p$ (\%), $n = m = 5\cdot10^7$
+
+\vspace{0.4em}
+\input{../../results/tables/tab_overhead}
+
+\vspace{0.6em}
+\begin{itemize}
+  \item nearly\_sorted, $p = 8$: lệch tải $60\% \to 17\%$, nhưng tranh băng thông $18\% \to 52\%$; phần có ích chỉ $21\% \to 30\%$
+  \item Đồng bộ: khoảng 1\% khi $p \le 8$, tới 15\% khi dùng hết 16 luồng logic
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Merge sort: cutoff 1024--262144 chênh nhau không quá 4\%}
 \centering
 \hinh[0.7\linewidth]{sort_cutoff_random.png}

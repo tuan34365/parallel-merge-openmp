@@ -8,7 +8,8 @@ Cách dùng:  python scripts/plot.py [--root results] [--dpi 200]
 
 Các loại biểu đồ:
   <p>_time-size_<dist>     thời gian (median, thanh lỗi Q1–Q3) theo kích thước, trục log–log  (D1, M1, S1)
-  <p>_speedup_<dist>       speedup theo số luồng, kèm đường lý tưởng S = p                   (D2, M2, S2)
+  <p>_speedup_<dist>       speedup theo số luồng (thanh lỗi: T_seq/Q3 tới T_seq/Q1), kèm đường
+                           lý tưởng S = p; merge nearly_sorted kèm cận 2p/(p+1) của v1      (D2, M2, S2)
   <p>_efficiency_<dist>    efficiency theo số luồng                                         (D2, M2, S2)
   <p>_boxplot_<dist>       phân bố R lần đo theo số luồng (độ phân tán)                    (D2, M2, S2)
   <p>_bandwidth_<dist>     băng thông hiệu dụng GB/s theo số luồng                          (D2, M2)
@@ -140,20 +141,33 @@ def plot_vs_threads(s, problem, env, out, made, col, ylabel, fname, title, ideal
         if len(threads) < 2:
             continue
         fig, ax = plt.subplots()
+        top = 0.0
         for algo, h in by_algo(g):
             h = h.sort_values("threads")
             if h[col].isna().all() or (len(h) == 1 and col in ("speedup", "efficiency")):
                 continue  # bản tuần tự chỉ có p = 1: không vẽ đường speedup
             c, mk, ls, lab = style(problem, algo)
-            ax.plot(h["threads"], h[col], color=c, marker=mk, ls=ls, label=lab)
+            if col == "speedup":
+                # S = T_seq / T_par: Q1, Q3 của T_par cho hai đầu thanh lỗi của S
+                lo, hi = h[col] * h["median_ms"] / h["q3_ms"], h[col] * h["median_ms"] / h["q1_ms"]
+                ax.errorbar(h["threads"], h[col], yerr=[h[col] - lo, hi - h[col]], color=c, marker=mk, ls=ls,
+                            label=lab, capsize=3, elinewidth=1)
+                top = max(top, hi.max())
+            else:
+                ax.plot(h["threads"], h[col], color=c, marker=mk, ls=ls, label=lab)
         if ideal == "linear":
             ax.plot(threads, threads, color=INK2, lw=1, ls=(0, (4, 3)), label="lý tưởng S = p")
+            if problem == "merge" and dist == "nearly_sorted":
+                ax.plot(threads, [2 * t / (t + 1) for t in threads], color=C2, lw=1, ls=":",
+                        label="cận của v1: 2p/(p+1)")
         elif ideal == "one":
             ax.axhline(1.0, color=INK2, lw=1, ls=(0, (4, 3)), label="lý tưởng E = 1")
         thread_axis(ax, threads)
         mark_cores(ax, env)
         ax.set_ylabel(ylabel)
         ax.set_ylim(bottom=0)
+        if ideal == "linear":   # cắt trục theo số đo, nếu không đường S = p ép các đường đo xuống sát trục hoành
+            ax.set_ylim(top=min(1.05 * max(threads), 1.5 * top))
         ax.set_title(f"{problem}: {title} – {DIST_VI.get(dist, dist)}, {cfg_text(g)}")
         ax.legend()
         save(fig, os.path.join(out, f"{problem}_{fname}_{dist}.png"), made)

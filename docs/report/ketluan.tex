@@ -38,7 +38,8 @@ cứu như sau.
 
 Điểm chung của hai bài toán là trên một máy đa lõi, \emph{băng thông bộ nhớ} chứ không phải số lõi thường là giới hạn
 cuối cùng: tích vô hướng dừng ở speedup khoảng 4 dù máy có 8 lõi, và phép trộn trên dữ liệu gần như có thứ tự dừng ở
-khoảng 2,4. Song song hóa chỉ mở rộng tốt khi mỗi byte đọc từ bộ nhớ đi kèm đủ nhiều việc tính toán: phép trộn trên
+khoảng 2,4 trong khi băng thông chỉ cho phép tối đa khoảng 3,2 (Bảng~\ref{tab:membound}). Chi phí đồng bộ nhỏ hơn
+nhiều, dưới 1,5\% khi số luồng không vượt số lõi. Song song hóa chỉ mở rộng tốt khi mỗi byte đọc từ bộ nhớ đi kèm đủ nhiều việc tính toán: phép trộn trên
 dữ liệu random mở rộng được vì mỗi lõi tốn nhiều thời gian cho rẽ nhánh sai, còn merge sort mở rộng được vì các tầng
 đệ quy dưới làm việc trên đoạn nhỏ nằm gọn trong cache. Các hạn chế của phép đo (một máy,
 đo trong WSL2, không ghim luồng) được nêu ở cuối mục~\ref{sec:merge-thaoluan}.

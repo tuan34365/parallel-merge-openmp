@@ -1,0 +1,5 @@
+"Bài, dữ liệu",T_seq (ms),Q (GB),T_mem (ms),S_mem,S đo lớn nhất
+"dot, reduction",130,1.60,31.6,4.1,4.12
+"merge v2, ngẫu nhiên",546,1.20,23.7,23.1,9.02
+"merge v2, gần sắp xếp",76.3,1.20,23.7,3.2,2.47
+"merge v2, nhiều trùng",87.1,1.20,23.7,3.7,2.84

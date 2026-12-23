@@ -1,0 +1,30 @@
+% kyhieu.tex - Danh mục ký hiệu và chữ viết tắt.
+\chapter*{Danh mục ký hiệu}
+\addcontentsline{toc}{chapter}{Danh mục ký hiệu}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Ký hiệu & Ý nghĩa & Định nghĩa ở \\
+\midrule
+$n$, $m$, $N$ & Số phần tử của $A$ (hoặc của vector, của mảng cần sắp), của $B$, và $N = n + m$ & mục~\ref{sec:merge-baitoan} \\
+$p$ & Số luồng OpenMP chương trình yêu cầu & mục~\ref{ssec:moitruong-may} \\
+$P$, $L$ & Số lõi vật lý và số luồng phần cứng (luồng logic) của máy; máy đo có $P = 8$, $L = 16$ & mục~\ref{ssec:moitruong-may} \\
+v1, v2 & Trộn song song chia đều theo $A$, và trộn theo Merge Path & mục~\ref{sec:merge-songsong} \\
+$t_{alg}$ & Thời gian của một lời gọi hàm, $t_{partition} + t_{compute}$ & mục~\ref{ssec:quytrinh} \\
+$\tilde t$, $\mathit{IQR}$ & Trung vị và khoảng tứ phân vị của 5 lần đo & Bảng~\ref{tab:thongke} \\
+$T_{seq}$, $T_p$ & Thời gian của bản tuần tự và của bản song song với $p$ luồng & \eqref{eq:speedup} \\
+$T_1$, $T_\infty$ & Tổng công việc (\emph{work}) và độ dài đường găng (\emph{span}) & mục~\ref{ssec:mohinh} \\
+$S(p)$, $E(p)$ & Tăng tốc (speedup) $T_{seq}/T_p$ và hiệu suất (efficiency) $S(p)/p$ & \eqref{eq:speedup} \\
+$e_i$, $\tau_i$ & Số phần tử và thời gian trộn của luồng $i$ & \eqref{eq:lambda} \\
+$\lambda_e$, $\lambda_\tau$ & Tỉ số lớn nhất trên trung bình của $e_i$, của $\tau_i$ & \eqref{eq:lambda} \\
+$W$ & Tổng thời gian các luồng chờ luồng chậm nhất & \eqref{eq:lambda} \\
+$T_{sync}$ & Chi phí đồng bộ $T_p - \max_i \tau_i$ & \eqref{eq:phanra} \\
+$f$ & Tỉ lệ tuần tự (Amdahl, Karp--Flatt) & \eqref{eq:karpflatt} \\
+$BW$, $B_{peak}$, $B$ & Băng thông hiệu dụng, băng thông lý thuyết, băng thông đọc lớn nhất đo được & \eqref{eq:bw}, \eqref{eq:tmem} \\
+$I$ & Cường độ tính toán (FLOP/byte) & \eqref{eq:dot-intensity} \\
+$Q$, $T_{mem}$ & Số byte phải đi qua RAM và thời gian tối thiểu để chuyển chúng & \eqref{eq:tmem} \\
+\bottomrule
+\end{tabularx}
+\end{center}

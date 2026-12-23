@@ -200,6 +200,52 @@ W = \sum_{i=1}^{p}\Bigl(\max_j \tau_j - \tau_i\Bigr) = p\,(\tau_{max} - \bar\tau
 \end{equation}
 $\lambda = 1$ là cân bằng hoàn hảo, $\lambda = p$ là một luồng làm toàn bộ việc. $W$ là tổng thời gian các luồng ngồi chờ ở rào chắn ngầm cuối vùng song song, dùng làm thước đo trực tiếp chi phí đồng bộ do mất cân bằng tải. Báo cáo dùng trung vị của các chỉ số này qua 5 lần đo (\texttt{loadbalance\_summary.csv}).
 
+\subsection{Các mô hình dùng để giải thích kết quả}
+\label{ssec:mohinh}
+
+Speedup cho biết bản song song nhanh hơn bao nhiêu lần nhưng không cho biết phần thời gian mất đi nằm ở đâu. Nhóm dùng bốn mô hình sau để trả lời câu hỏi đó. Các bảng tương ứng cũng do \texttt{scripts/tables.py} tính từ \texttt{results/}.
+
+\paragraph{Phân rã chi phí phụ và chi phí đồng bộ.}
+Khi chạy $T_p = t_{alg}$ với $p$ luồng, máy dành ra tổng cộng $p\,T_p$ thời gian luồng. Với $\tau_i$ ở công thức~\eqref{eq:lambda}, lượng này tách được chính xác thành bốn phần:
+\begin{equation}
+p\,T_p = \underbrace{T_{seq}}_{\text{có ích}}
+ + \underbrace{\Bigl(\sum_i \tau_i - T_{seq}\Bigr)}_{\text{phình}}
+ + \underbrace{p\,(\tau_{max} - \bar\tau)}_{\text{lệch} \,=\, W}
+ + \underbrace{p\,T_{sync}}_{\text{đồng bộ}},
+\qquad T_{sync} = T_p - \tau_{max}.
+\label{eq:phanra}
+\end{equation}
+Chia hai vế cho $p\,T_p$ thì phần ``có ích'' chính là efficiency $E(p)$, ba phần còn lại là chi phí phụ. Phần \emph{phình} là thời gian trộn tăng thêm dù khối lượng việc không đổi: các luồng tranh băng thông, dùng chung lõi qua SMT, xung nhịp giảm, hoặc bị hệ điều hành ngắt khi đang trộn. Phần \emph{lệch} là thời gian chờ luồng chậm nhất. $T_{sync}$ gồm đánh thức đội luồng, tìm điểm cắt, chờ được xếp lịch lần đầu và rào chắn ngầm ở cuối.
+
+\paragraph{Luật Amdahl và tỉ lệ tuần tự Karp--Flatt.}
+Nếu một tỉ lệ $f$ của $T_{seq}$ không song song hóa được thì theo luật Amdahl~\cite{amdahl1967}
+\begin{equation}
+S(p) \le \frac{1}{f + (1-f)/p} < \frac1f .
+\label{eq:amdahl}
+\end{equation}
+Ngược lại, từ speedup đo được có thể tính ra tỉ lệ tuần tự thực nghiệm của Karp và Flatt~\cite{karpflatt1990}:
+\begin{equation}
+f(p) = \frac{1/S(p) - 1/p}{1 - 1/p}.
+\label{eq:karpflatt}
+\end{equation}
+Nếu $f(p)$ gần như không đổi theo $p$, mất mát có dạng một phần tuần tự cố định; nếu $f(p)$ tăng theo $p$, mất mát đến từ chi phí lớn dần theo số luồng. $f(p)$ gộp mọi loại mất mát, nên $f$ lớn chưa chắc chương trình có đoạn mã tuần tự.
+
+\paragraph{Work--span và cận Brent.}
+Gọi $T_1$ là tổng công việc và $T_\infty$ là độ dài đường găng (thời gian khi có vô hạn bộ xử lý). Theo Brent~\cite{brent1974}, nếu bộ lập lịch không để bộ xử lý rảnh khi còn việc thì $T_p \le T_1/p + T_\infty$, nên
+\begin{equation}
+S(p) \ge \frac{T_1}{T_1/p + T_\infty}.
+\label{eq:brent}
+\end{equation}
+Cận này giả định mỗi bước tốn thời gian như nhau dù chạy với bao nhiêu luồng. Vì vậy, khi số đo thấp hơn cận, phần thiếu phải do phần cứng hoặc chi phí lập lịch, không phải do cấu trúc thuật toán thiếu song song.
+
+\paragraph{Giới hạn băng thông (Roofline).}
+Mô hình Roofline~\cite{williams2009} chặn tốc độ tính bởi $\min(\text{tốc độ đỉnh của lõi},\ I \times \text{băng thông})$. Viết theo thời gian, một thuật toán phải chuyển $Q$ byte qua RAM thì không thể nhanh hơn
+\begin{equation}
+T_{mem} = \frac{Q}{B}, \qquad\text{nên}\qquad S(p) \le S_{mem} = \frac{T_{seq}}{T_{mem}}
+\label{eq:tmem}
+\end{equation}
+với mọi $p$. Ở đây $Q = 16n$ byte với tích vô hướng và $Q = 12(n+m)$ byte với merge (kể cả write-allocate). $B = 50{,}7$~GB/s là băng thông lớn nhất đo được trên chính máy này (\texttt{reduction}, lượt D2), vì Roofline dùng băng thông đạt được trong thực tế chứ không dùng con số lý thuyết. Do $B$ lấy từ tích vô hướng, $S_{mem}$ của tích vô hướng trùng với speedup đo được theo cách định nghĩa; chỉ kết quả với merge là một phép kiểm tra độc lập.
+
 \subsection{Các yếu tố ảnh hưởng tới độ tin cậy}
 \label{ssec:tincay}
 
@@ -268,14 +314,14 @@ Hai cấu hình nhỏ cho số bất thường và cần đọc thận trọng: 
 \begin{figure}[h]
 \centering
 \hinh{merge_speedup_random.png}
-\caption{Speedup của v1 và Merge Path theo số luồng, dữ liệu random, $n = m = 5\cdot10^7$ (lượt M2)}
+\caption[Speedup của v1 và Merge Path theo số luồng, random (lượt M2)]{Speedup của v1 và Merge Path theo số luồng, dữ liệu random, $n = m = 5\cdot10^7$ (lượt M2). Thanh lỗi ở các hình speedup là $\tilde t_{seq}/Q_3$ tới $\tilde t_{seq}/Q_1$; trục tung cắt theo số đo}
 \label{fig:merge-speedup}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \hinh{merge_speedup_nearly_sorted.png}
-\caption{Speedup của v1 và Merge Path theo số luồng, dữ liệu nearly\_sorted (lượt M2)}
+\caption[Speedup của v1 và Merge Path theo số luồng, nearly\_sorted (lượt M2)]{Speedup của v1 và Merge Path theo số luồng, dữ liệu nearly\_sorted (lượt M2), cùng cận lý thuyết $2p/(p+1)$ của v1}
 \label{fig:merge-speedup-ns}
 \end{figure}
 
@@ -353,6 +399,44 @@ Mất cân bằng thời gian $\lambda_\tau$ của v1 trên nearly\_sorted (1,41
 
 Ngược lại, thời gian sinh dữ liệu $t_{init}$ là 4,7--12,9 giây (sinh và sắp xếp $10^8$ phần tử, chạy tuần tự), lớn hơn $t_{alg}$ khoảng 145--410 lần. Nếu tính speedup trên $t_{total}$, mọi khác biệt giữa các thuật toán sẽ biến mất, đúng như lý do chọn $t_{alg}$ ở mục~\ref{ssec:quytrinh}. Cột $t_{io}$ bằng 0 vì dữ liệu sinh trong bộ nhớ.
 
+\subsection{Chi phí đồng bộ, truyền thông và phân rã chi phí phụ}
+\label{ssec:dongbo}
+
+\begin{table}[h]
+\centering
+\caption[Chi phí đồng bộ $T_{sync}$ của merge (lượt M2)]{Chi phí đồng bộ $T_{sync} = t_{alg} - \max_i \tau_i$ của merge: trung vị (ms), trong ngoặc là phần trăm của $t_{alg}$ (lượt M2)}
+\label{tab:sync}
+\small
+\bang{tab_sync}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption[Phân rã $p\,T_p$ của merge tại $p = 8$ và $p = 16$ (lượt M2)]{Phân rã $p\,T_p$ của merge theo công thức~\eqref{eq:phanra}, tính bằng phần trăm, trên lần đo có $t_{alg}$ là trung vị (lượt M2)}
+\label{tab:overhead}
+\small
+\bang{tab_overhead}
+\end{table}
+
+\paragraph{Chi phí đồng bộ.}
+Mỗi lời gọi v1 hoặc v2 chỉ đồng bộ hai lần, lúc đánh thức đội luồng và ở rào chắn ngầm cuối vùng song song; không có khóa hay phép nguyên tử. Vì vậy $T_{sync}$ không phụ thuộc $n$ về mặt thuật toán, chỉ phụ thuộc $p$ và cách hệ điều hành xếp luồng. Bảng~\ref{tab:sync} cho thấy ba vùng:
+\begin{itemize}
+  \item $2 \le p \le P$: $T_{sync}$ chỉ 0,09--0,39~ms, không quá 1\% của $t_{alg}$; ngoại lệ là v1 trên random tại $p = 4$ (2,76~ms; 1,4\%), cấu hình có dao động mạnh;
+  \item $p = L$: 0,9--5,2~ms, tức 2--14\%, vì mọi luồng phần cứng đều bận nên chỉ cần một tiến trình khác chen vào là có luồng bắt đầu trễ;
+  \item $p = 2L$: 6--10~ms, tức 10--28\%. Lúc này một nửa số luồng phải chờ được xếp lịch. Ngoài ra khi số luồng vượt số CPU, libgomp giảm mạnh số vòng quay chờ (mặc định từ 300\,000 xuống 100 vòng) rồi cho luồng ngủ~\cite{libgomp}, nên mỗi lần đồng bộ phải qua hệ điều hành.
+\end{itemize}
+
+\paragraph{Liên hệ với ngưỡng có lợi (RQ2).}
+Vì $T_{sync}$ không giảm khi $n$ nhỏ đi, song song hóa chỉ có lợi khi phần thời gian tiết kiệm được lớn hơn nó: $T_{seq}\,(1 - 1/S^*) > T_{sync}$, với $S^*$ là speedup ở kích thước lớn. Với nearly\_sorted tại $p = 16$, $S^* \approx 2{,}4$ và $T_{sync} \approx 0{,}9$--$4{,}4$~ms cho $T_{seq} > 1{,}5$--$7{,}5$~ms, tức $n = m$ khoảng $10^6$ tới $5\cdot10^6$ (bản tuần tự tốn 0,76~ns mỗi phần tử). Kết quả đo ở Bảng~\ref{tab:merge-m1} phù hợp với ước lượng này: speedup của v2 là 0,99 ở $10^6$ và 1,89 ở $10^7$.
+
+\paragraph{Truyền thông.}
+Trong bộ nhớ chung không có thông điệp; truyền thông là dữ liệu đi qua cache và RAM. Hai mảng $A$, $B$ chỉ được đọc. Mảng $C$ được ghi thành $p$ đoạn liên tục rời nhau, nên nhiều nhất $p - 1$ dòng cache ở ranh giới bị hai luồng cùng ghi (dưới 2~KB với $p = 32$), không đáng kể so với false sharing ở bản \texttt{partial} của Chương~\ref{ch:dot}. Phần lớn là lưu lượng RAM, từ $8(n+m)$ tới $12(n+m)$ byte, không phụ thuộc $p$; chi phí của nó là việc các luồng phải chia nhau băng thông (mục~\ref{ssec:bangthong}).
+
+\paragraph{Thời gian mất đi đâu?}
+Bảng~\ref{tab:overhead} trả lời trực tiếp vì sao Merge Path chỉ nhanh hơn v1 khoảng 1,4 lần trên nearly\_sorted. Tại $p = 8$, v1 mất 60\% thời gian luồng vì lệch tải. Merge Path giảm phần này còn 17\%, nhưng khi cả 8 luồng cùng làm việc thì chúng tranh băng thông, phần phình tăng từ 18\% lên 52\%; phần có ích vì vậy chỉ tăng từ 21\% lên 30\%. Trên dup\_heavy, hai bản đều mất khoảng 55\% cho phần phình, nên cách chia việc không còn quan trọng. Trên random, 85\% thời gian là có ích. Ở $p = 8$ chi phí đồng bộ không quá 1,2\% trong mọi trường hợp.
+
+Tại $p = 16$, phần lệch của v2 cũng tăng (18--32\%) dù số phần tử chia đều, do hai luồng SMT chung lõi và luồng bị ngắt, còn phần đồng bộ lên tới 15,5\%. Các con số ở $p = 16$ lấy từ một lần đo trong khi $T_{sync}$ dao động nhiều giữa các lần (Bảng~\ref{tab:sync}), nên chỉ nên đọc theo bậc độ lớn.
+
 \subsection{Băng thông bộ nhớ hiệu dụng (RQ3)}
 \label{ssec:bangthong}
 
@@ -380,6 +464,19 @@ Nếu tính cả lưu lượng \emph{write-allocate} khi ghi $C$ (hệ số 1,5)
 
 \paragraph{Kết luận cho RQ3: phụ thuộc phân phối.}
 Với nearly\_sorted và dup\_heavy, băng thông tăng tới $p = 8$ rồi đứng yên ở 25--27~GB/s từ $p = 8$ tới $p = 32$, trong khi số luồng tăng 4 lần: bài toán bị \textbf{giới hạn bởi băng thông bộ nhớ}, và đây là lý do speedup của chúng dừng quanh 2,4--2,9 (mục~\ref{ssec:theoluong}). Với random, bản tuần tự chỉ đạt 1,5~GB/s và băng thông tăng đều theo $p$ tới 13,7~GB/s, vẫn còn cách mốc 26~GB/s; ở đây giới hạn là \textbf{độ trễ của dự đoán rẽ nhánh sai trong từng lõi}, nên bài toán mở rộng gần tuyến tính theo số lõi và còn hưởng lợi từ SMT. Trên máy nhiều lõi hơn, merge với dữ liệu random sẽ tiếp tục tăng tốc cho tới khi chạm cùng giới hạn băng thông.
+
+\paragraph{Đối chiếu với giới hạn băng thông.}
+Bảng~\ref{tab:membound} tính cận $S_{mem}$ của công thức~\eqref{eq:tmem}. Trộn $10^8$ phần tử phải chuyển ít nhất 1,2~GB, mất tối thiểu 23,7~ms, nên speedup trên nearly\_sorted không thể quá 3,2 và trên dup\_heavy không quá 3,7 dù có bao nhiêu lõi. Số đo 2,47 và 2,84 đạt khoảng 77\% cận này. Trên random, bản tuần tự chậm nên cận là 23,1, cao hơn nhiều so với 8 lõi của máy: băng thông không phải là thứ chặn nó.
+
+\begin{table}[h]
+\centering
+\caption[Cận tăng tốc do băng thông $S_{mem}$ và speedup lớn nhất đo được]{Cận tăng tốc do băng thông $S_{mem} = T_{seq}/T_{mem}$ với $B = 50{,}7$~GB/s, và speedup lớn nhất đo được với $p \ge 2$ (lượt D2, M2)}
+\label{tab:membound}
+\small
+\bang{tab_mem_bound}
+\end{table}
+
+Bằng chứng thứ hai là bản tuần tự: khi $n = m$ tăng từ $10^5$ (ba mảng chiếm 1,6~MB, vừa trong L3) lên $5\cdot10^7$ (800~MB), thời gian mỗi phần tử không tăng dần theo kích thước: 5,1--6,0~ns trên random, 0,71--0,87~ns trên nearly\_sorted và 0,79--1,19~ns trên dup\_heavy, trong đó giá trị lớn nhất đều ở $n = m = 10^7$. Như vậy một luồng chưa bị RAM làm chậm; bão hòa chỉ xuất hiện khi nhiều luồng cùng đọc ghi.
 
 \subsection{Merge sort song song}
 \label{ssec:mergesort}
@@ -413,6 +510,19 @@ Với $n = 5\cdot10^7$ và $p = 16$, \texttt{ms\_par} mất 1002~ms trên random
 \paragraph{Theo số luồng.}
 Khác với merge, merge sort tiếp tục tăng tốc tới $p = 2L$: trên random speedup là 1,78; 2,45; 4,06; 6,67; 9,10 với $p = 2, 4, 8, 16, 32$ (Bảng~\ref{tab:sort-s2}). Phần lớn các tầng đệ quy làm việc trên đoạn nằm gọn trong cache của từng lõi, chỉ vài tầng trên cùng đọc ghi qua RAM, nên merge sort ít bị giới hạn bởi băng thông hơn merge một lượt. Efficiency giảm từ 0,89 ($p = 2$) xuống 0,51 ($p = 8$) và 0,28 ($p = 32$) dù bước trộn ở các mức trên đã được song song hóa bằng Merge Path (mục~\ref{sec:merge-sort}). Các nguyên nhân có thể là: những tầng trên cùng đọc ghi qua RAM và chia nhau băng thông, xung nhịp giảm khi nhiều lõi cùng chạy, và từ $p > 8$ các luồng dùng chung lõi vật lý; nhóm chưa đo riêng từng nguyên nhân. Trên nearly\_sorted speedup thấp nhất (5,80 tại $p = 32$) vì bản tuần tự đã nhanh do dữ liệu gần như có thứ tự.
 
+\paragraph{So với cận work--span.}
+Bảng~\ref{tab:brent} đặt số đo cạnh cận~\eqref{eq:brent}, với $T_1$ và $T_\infty$ tính theo công thức~\eqref{eq:sort-span}. Tại $p = 2$, speedup trên random (1,78) xấp xỉ cận (1,7). Từ $p = 4$ số đo thấp hơn cận, và khoảng cách rộng dần: 2,45 so với 3,3; 4,06 so với 6,4; 6,67 so với 12,4. Độ song song $T_1/T_\infty$ luôn lớn hơn $p$ ít nhất gần 3 lần, nên thuật toán không thiếu việc để chia; phần thiếu là do mỗi bước trộn tốn thời gian hơn khi nhiều luồng cùng chạy. Chi phí task cũng không phải nguyên nhân chính: ở lượt S3, cutoff 1024 tạo nhiều hơn cutoff 16384 khoảng $6{,}1\cdot10^4$ task mà thời gian không tăng quá mức dao động 45~ms, tức mỗi task không tốn quá khoảng $16 \times 45~\text{ms} / 6{,}1\cdot10^4 \approx 12$~µs thời gian luồng.
+
+\begin{table}[h]
+\centering
+\caption[Merge sort: cận dưới của speedup theo Brent và speedup đo được (lượt S2)]{Merge sort, $n = 5\cdot10^7$: đường găng, độ song song, cận dưới của speedup theo~\eqref{eq:brent} và speedup đo được (lượt S2)}
+\label{tab:brent}
+\small
+\bang{tab_brent}
+\end{table}
+
+Một điểm cần lưu ý khi đọc số của merge sort: buffer phụ được cấp phát bên trong hàm, nên $t_{alg}$ của cả \texttt{ms\_seq} lẫn \texttt{ms\_par} gồm cả lỗi trang khi chạm vào 200~MB này lần đầu.
+
 \subsection{Ngưỡng cắt và bộ nhớ phụ (RQ4)}
 \label{ssec:cutoff}
 
@@ -434,6 +544,26 @@ Khác với merge, merge sort tiếp tục tăng tốc tới $p = 2L$: trên ran
 Ba giá trị cutoff cho thời gian rất gần nhau: 1016~ms (1024), 1028~ms (16384) và 987~ms (262144) (Bảng~\ref{tab:cutoff}). Cutoff 262144 nhanh nhất nhưng chỉ hơn hai giá trị còn lại 3--4\%, trong khi $\mathit{IQR}$ của chúng là 19--45~ms, tức cùng bậc với chênh lệch. Vì vậy với $n = 5\cdot10^7$ và $p = 16$, \textbf{cutoff trong khoảng $[2^{10}, 2^{18}]$ hầu như không ảnh hưởng tới thời gian}. Lý do: đệ quy chia đôi tới khi đoạn không quá cutoff, nên ngay cả với cutoff lớn nhất vẫn có $2^8 = 256$ đoạn lá, gấp 16 lần số luồng, đủ để chia đều; còn với cutoff nhỏ nhất, khoảng $6{,}5\cdot10^4$ task vẫn chỉ tốn chi phí tạo task nhỏ so với 1~giây sắp xếp. Cutoff chỉ trở nên quan trọng khi $n$ nhỏ hơn nhiều hoặc $p$ lớn hơn nhiều, điều nhóm chưa đo. Số liệu S3 nhất quán với S1: cùng cấu hình cutoff 16384 cho 1028~ms ở S3 và 1002~ms ở S1, lệch 2,6\%.
 
 \paragraph{Bộ nhớ phụ.} Merge sort dùng đúng một buffer $n$ phần tử \texttt{int32\_t}, tức $4n$ byte: 200~MB khi $n = 5\cdot10^7$, bằng kích thước mảng vào, không phụ thuộc cutoff và số luồng (mục~\ref{sec:merge-sort}). \texttt{std::sort} không cần bộ nhớ phụ đáng kể; đây là cái giá của tính ổn định và khả năng song song hóa.
+
+\subsection{Tỉ lệ tuần tự thực nghiệm Karp--Flatt}
+\label{ssec:karpflatt}
+
+\begin{table}[h]
+\centering
+\caption[Tỉ lệ tuần tự thực nghiệm Karp--Flatt $f(p)$ (lượt D2, M2, S2)]{Tỉ lệ tuần tự thực nghiệm $f(p)$ theo công thức~\eqref{eq:karpflatt} (lượt D2, M2, S2)}
+\label{tab:karpflatt}
+\small
+\bang{tab_karp_flatt}
+\end{table}
+
+Bảng~\ref{tab:karpflatt} cho thấy bốn kiểu mất mát khác nhau.
+\begin{itemize}
+  \item \textbf{v1 trên nearly\_sorted: $f = 0{,}49$--$0{,}57$, gần như không đổi.} Lý thuyết cho $f = 1/2$: toàn bộ mảng $B$, tức một nửa số phần tử, do một luồng trộn. Thay $f = 1/2$ vào luật Amdahl~\eqref{eq:amdahl} được đúng $2p/(p+1)$, cận đã tìm ra bằng cách khác ở mục~\ref{subsec:merge-canbang}. Lệch tải của v1 vì vậy tương đương một phần tuần tự chiếm một nửa chương trình.
+  \item \textbf{v2 trên random: $f = 0{,}03$--$0{,}08$.} Rất nhỏ, phù hợp với việc v2 không có phần tuần tự.
+  \item \textbf{v2 trên nearly\_sorted và dup\_heavy: $f = 0{,}28$--$0{,}41$,} dù thuật toán cũng là v2 đó. Phần này không phải mã tuần tự mà là băng thông bộ nhớ: tài nguyên dùng chung không tăng theo $p$ có tác dụng giống một phần tuần tự. Riêng ở $p = 2$, băng thông chưa bão hòa và $f = 0{,}41$ trên nearly\_sorted chủ yếu do hai nửa công việc không tốn thời gian như nhau (mục~\ref{ssec:canbang}).
+  \item \textbf{Tích vô hướng: $f$ tăng từ 0,01--0,04 ($p \le 4$) lên 0,13--0,22 ($p \ge 8$),} dấu hiệu của băng thông bắt đầu bão hòa giữa $p = 4$ và $p = 8$. Merge sort thì ngược lại: $f$ giảm từ 0,21--0,31 ở $p = 4$ xuống 0,08--0,15 ở $p = 32$, nên vẫn còn tăng tốc được.
+\end{itemize}
+Các con số trên chỉ xét thời gian thuật toán. Nếu tính cả chương trình, việc sinh và sắp xếp dữ liệu vào chạy tuần tự: với merge trên random, $t_{init} \approx 12{,}9$~s so với $T_{seq} = 0{,}546$~s, tức $f \approx 0{,}96$, và theo luật Amdahl cả chương trình không thể nhanh hơn 1,04 lần.
 
 \subsection{Độ phân tán của phép đo}
 \label{ssec:phantan}
@@ -459,5 +589,6 @@ Phần dao động còn lại có thể giải thích như sau: khi chương tr�
   \item \textbf{RQ2.} Với $p = 16$, song song hóa có lợi ở mọi phân phối từ $n = m = 10^7$. Ở $5\cdot10^7$, speedup của v2 đạt 9,32 trên random (lượt M1; lượt M2 cho 8,18) nhưng chỉ 2,36 trên nearly\_sorted và 2,72 trên dup\_heavy; efficiency tại $p = P = 8$ là 0,85 với random.
   \item \textbf{RQ3.} Merge trên nearly\_sorted và dup\_heavy bị giới hạn bởi băng thông bộ nhớ (đứng ở 25--27~GB/s từ $p = 8$); trên random bị giới hạn bởi dự đoán rẽ nhánh trong từng lõi và còn mở rộng được.
   \item \textbf{RQ4.} Cutoff từ 1024 tới 262144 cho thời gian chênh nhau không quá 4\%, trong phạm vi dao động đo; bộ nhớ phụ là $4n$ byte (200~MB với $n = 5\cdot10^7$). Merge sort song song nhanh hơn \texttt{std::sort} 5,4 lần với 16 luồng.
+  \item \textbf{Chi phí phụ.} Chi phí đồng bộ của merge dưới 1,5\% thời gian với $p \le 8$, 2--14\% ở $p = 16$ và 10--28\% ở $p = 32$. Phần mất mát lớn nhất là lệch tải (v1, nearly\_sorted) và tranh băng thông (v2 trên nearly\_sorted, cả hai bản trên dup\_heavy).
   \item Chi phí phân hoạch của cả hai bản dưới 0,4\% thời gian thuật toán; mọi 785 lần đo đều cho kết quả đúng.
 \end{itemize}
