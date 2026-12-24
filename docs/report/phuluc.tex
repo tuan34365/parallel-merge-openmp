@@ -56,7 +56,6 @@ Nguyên tắc nhóm áp dụng cho mọi phần có AI hỗ trợ:
 \begin{itemize}
   \item \textbf{Code} chỉ được merge sau khi build sạch và qua bộ kiểm thử (2136 kiểm thử của \texttt{test\_merge}, 336 của \texttt{test\_dot}, dấu vân tay seed 42 của \texttt{test\_datagen}), và được thành viên khác review qua pull request.
   \item \textbf{Số liệu} trong báo cáo chỉ lấy từ \texttt{results/} của lần đo chính thức; bảng sinh tự động bằng \texttt{tables.py}, không gõ tay. Khi review, mỗi con số được dò lại với \texttt{results/tables}, \texttt{results/summary} hoặc \texttt{results/raw}; các lỗi phát hiện qua cách này (ví dụ tỉ lệ 12\% thành 13\% ở 2.8, số đoạn lá ở 2.7, số cấu hình \texttt{reduction} không tất định ở 1.5) đều được sửa và ghi lại trong nhật ký.
-  \item \textbf{Văn bản} do AI soạn nháp được người phụ trách đọc lại, sửa lời và chịu trách nhiệm. Khi chốt bản nộp, họ tên thành viên, số nhóm và mã lớp có xuất hiện trong phiên làm việc với AI (mục 27 của nhật ký).
 \end{itemize}
 
 \chapter{Đóng góp của thành viên}
