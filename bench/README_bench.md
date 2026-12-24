@@ -4,8 +4,8 @@
 
 | File | Việc |
 |---|---|
-| `bench/bench_main.cpp` | CLI mục 7.3: sinh dữ liệu một lần, với mỗi số luồng chạy 1 warm-up + R lần đo, kiểm tra kết quả, ghi `results/raw/<problem>.csv` và `results/raw/loadbalance.csv` |
-| `bench/placeholder_algos.hpp` | Thuật toán tạm (`std::merge`, `std::stable_sort`, vòng lặp dot đơn) cùng chữ ký mục 7.2. Chỉ dùng khi biên dịch với `-DBENCH_PLACEHOLDER`. **Số đo bằng bản này không đưa vào báo cáo** |
+| `bench/bench_main.cpp` | Đọc tham số dòng lệnh, sinh dữ liệu một lần, với mỗi số luồng chạy 1 warm-up + R lần đo, kiểm tra kết quả, ghi `results/raw/<problem>.csv` và `results/raw/loadbalance.csv` |
+| `bench/placeholder_algos.hpp` | Thuật toán tạm (`std::merge`, `std::stable_sort`, vòng lặp dot đơn) cùng chữ ký hàm. Chỉ dùng khi biên dịch với `-DBENCH_PLACEHOLDER`. **Số đo bằng bản này không đưa vào báo cáo** |
 | `scripts/run_all.sh` | Chạy 7 lượt D1, D2, M1, M2, S1, S2, S3, rồi `collect_env.py`, `summarize.py`, `plot.py` |
 | `scripts/collect_env.py` | Sinh `results/env.json` (CPU, số lõi, RAM, OS, g++, cờ, phiên bản OpenMP, ngày đo) |
 | `scripts/summarize.py` | median, Q1, Q3, IQR, min, max, std, speedup, efficiency, GB/s → `results/summary/` |
@@ -13,15 +13,7 @@
 
 ## Build `bin/bench` (Git Bash, thư mục gốc repo)
 
-Trong lúc chưa có `merge.hpp` và `dot.hpp`:
-
-```bash
-mkdir -p bin
-g++ -std=c++17 -O2 -fopenmp -DBENCH_PLACEHOLDER -Iinclude -Ibench \
-    bench/bench_main.cpp src/datagen/datagen.cpp -o bin/bench
-```
-
-Khi đã có code thật của N1, N2 (đưa dòng này vào `scripts/build.sh`):
+`bash scripts/build.sh` build `bin/bench` cùng các chương trình khác. Build riêng `bench`:
 
 ```bash
 g++ -std=c++17 -O2 -fopenmp -Iinclude bench/bench_main.cpp src/datagen/datagen.cpp \
@@ -55,7 +47,7 @@ Một lệnh `bench` riêng lẻ, ví dụ:
 - GB/s = byte tối thiểu phải đọc + ghi chia median: merge 8(n+m) byte, dot 16n byte; sort để trống. Đây là cận dưới của lưu lượng thật.
 - Phân vị: nội suy tuyến tính (numpy mặc định). std: độ lệch chuẩn mẫu (chia R − 1).
 
-## Đồng hồ đo (đổi ngày 24/11/2026)
+## Đồng hồ đo
 
 `bench` đo bằng `std::chrono::steady_clock`, **không** dùng `omp_get_wtime()`. Lý do: lần chạy thử trên máy Windows của Người 3 (g++ 12.1 MinGW-W64, libgomp) cho mọi số đo đều là 0, 1, 2, … hoặc 15–16 ms. Tức `omp_get_wtime` ở đó chỉ chính xác cỡ 1 ms và nhảy theo nhịp ~15,6 ms của đồng hồ hệ thống. Kết quả: 115/125 dòng dot, 274/315 dòng merge, 79/225 dòng sort ghi 0 ms, và `summarize.py` dừng vì chia cho 0. Đây chính là lỗi "thời gian bị làm tròn tới hàng nghìn µs" của báo cáo Nhóm 6 mà file phân công (mục 1.2) đã cảnh báo, và mục đó cho phép dùng `steady_clock`. Kiểm tra độ phân giải trên máy đo:
 
@@ -83,14 +75,9 @@ g++ -std=c++17 -O2 -fopenmp bench/clock_resolution.cpp -o bin/clock_resolution &
 | Sai số tương đối của `dot_seq` so với tham chiếu `long double` (n = 1e6, 1e7, 1e8) | cỡ 10⁻¹⁴, nhỏ hơn ngưỡng 10⁻⁹ nhiều bậc, nên ngưỡng kiểm tra không báo sai oan |
 | 9 trường hợp CLI sai (algo lạ, `--threads 0`, `--n -5`, `--cutoff 0`, tag sai bài…) | đều dừng với mã 2 và thông báo rõ |
 
-Chưa kiểm tra: Windows + Git Bash + MSYS2 UCRT64 (dùng `nguoi3/kiemtra_windows.sh`, chạy một lệnh).
+## Quy ước của CSV
 
-## Ba điểm cần nhóm xác nhận
-
-1. **Cột `m` của bài sort chứa cutoff** (`ms_par`), còn `ms_seq` và `std_sort` ghi 0; bài dot ghi `m = 0`. Lý do: CSV mục 7.4 không có cột cutoff mà lượt S3 cần phân biệt 3 cutoff. Cách khác là thêm cột `cutoff`, nhưng như vậy là đổi hợp đồng mục 7.4.
-2. **Cờ thêm, không đổi cột:** `--lb-out` (đường dẫn `loadbalance.csv`, mặc định cạnh `--out`) và `--inner K` (lặp K lần trong một phép đo cho kích thước rất nhỏ, mặc định 1). `loadbalance.csv` được ghi cho mọi lượt có `naive`/`path` (M1 và M2); `plot.py` chỉ vẽ M2.
-3. **Bộ nhớ merge 5e7:** A + B + C + mảng tham chiếu = 1,2 GB (kế hoạch ghi 0,8 GB vì chưa tính mảng tham chiếu). Máy 8 GB vẫn đủ.
-
-Trong lúc chờ nhóm trả lời, code dùng phương án đề xuất ở cả ba điểm (cutoff ghi vào cột `m`; hai cờ thêm; giữ mảng tham chiếu). Ngoài ra `--inner` mặc định 1 và `run_all.sh` không dùng nó: kích thước nhỏ nhất của ma trận chính thức (merge 1e5 + 1e5, dot 1e6) chạy cỡ trăm micro giây trở lên, lớn hơn nhiều so với độ phân giải của đồng hồ `std::chrono::steady_clock` (cỡ 0,1 µs, xem mục Đồng hồ đo). Nếu nhóm quyết khác thì chỉ cần sửa `run_all.sh`.
-
-Gợi ý cho `.gitignore`: `bin/`, `results_quick/`, `results/raw/backup/`. Gợi ý cho `.gitattributes`: `*.sh text eol=lf`, để Git trên Windows không đổi `run_all.sh` sang CRLF (bash sẽ báo lỗi `$'\r'`).
+1. Cột `m` của bài sort chứa cutoff (`ms_par`); `ms_seq` và `std_sort` ghi 0. Bài dot ghi `m = 0`.
+2. `--lb-out` là đường dẫn `loadbalance.csv` (mặc định cạnh `--out`). Tệp này được ghi cho mọi lượt có `naive`, `path` (M1 và M2); khi phân tích phải lọc theo cột `tag`. `plot.py` chỉ vẽ M2.
+3. `--inner K` lặp K lần trong một phép đo, dành cho kích thước rất nhỏ. Mặc định 1, `run_all.sh` không dùng.
+4. Bộ nhớ của merge 5e7: A + B + C + mảng tham chiếu = 1,2 GB.

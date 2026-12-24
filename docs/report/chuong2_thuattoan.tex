@@ -45,14 +45,14 @@ chép nốt phần còn lại của mảng kia.
 \paragraph{Độ phức tạp.}
 Mỗi phần tử của $C$ được ghi đúng một lần, nên thời gian là $\Theta(n + m)$, với tối đa $n + m - 1$ phép so sánh.
 Bộ nhớ phụ $O(1)$ (ghi thẳng vào $C$). Với mỗi phần tử của $C$, thuật toán đọc 4 byte, ghi 4 byte và chỉ làm
-một phép so sánh, nên khi $N$ lớn (mảng vượt cache) tốc độ bị giới hạn bởi băng thông bộ nhớ chứ không bởi
-khả năng tính toán. Điều này ảnh hưởng đến mức tăng tốc có thể đạt được khi song song hóa (thảo luận ở
+một phép so sánh, nên khi $N$ lớn (mảng vượt cache) băng thông bộ nhớ có thể trở thành giới hạn. Mức độ tùy phân phối dữ
+liệu: khi kết quả so sánh khó đoán, chi phí dự đoán rẽ nhánh sai trong từng lõi lớn hơn nhiều. Điều này ảnh hưởng đến mức tăng tốc có thể đạt được khi song song hóa (thảo luận ở
 mục~\ref{sec:merge-thaoluan}).
 
 \section{Thiết kế PCAM}
 \label{sec:merge-pcam}
 
-Áp dụng phương pháp PCAM (Partitioning, Communication, Agglomeration, Mapping) cho bài trộn.
+Áp dụng phương pháp PCAM (Partitioning, Communication, Agglomeration, Mapping)~\cite{foster1995, baigiang} cho bài trộn.
 
 \paragraph{Partitioning (phân hoạch).}
 Phân hoạch theo miền dữ liệu, có hai cách:
@@ -304,12 +304,12 @@ Vì vậy chỉ cần một rào chắn ngầm ở cuối vùng song song; ngoà
 
 Thời gian của bước trộn song song do luồng nặng nhất quyết định. Đo độ mất cân bằng bằng tỉ số
 \[
-  \lambda = \frac{\max_t e_t}{\overline{e}}, \qquad \overline{e} = \frac{N}{p},
+  \lambda_e = \frac{\max_t e_t}{\overline{e}}, \qquad \overline{e} = \frac{N}{p},
 \]
-với $e_t$ là số phần tử luồng $t$ trộn (cột \texttt{elems} trong \texttt{loadbalance.csv}); $\lambda = 1$ là cân bằng hoàn toàn.
+với $e_t$ là số phần tử luồng $t$ trộn (cột \texttt{elems} trong \texttt{loadbalance.csv}); $\lambda_e = 1$ là cân bằng hoàn toàn.
 
 \paragraph{v2.} Mọi đoạn dài $\lfloor N/p \rfloor$ hoặc $\lceil N/p \rceil$ với \emph{mọi} phân phối dữ liệu, nên
-$\lambda = \lceil N/p \rceil / (N/p) \le 1 + p/N$, thực tế bằng 1 khi $N \gg p$.
+$\lambda_e = \lceil N/p \rceil / (N/p) \le 1 + p/N$, thực tế bằng 1 khi $N \gg p$.
 
 \paragraph{v1, trường hợp xấu nhất.}
 Giả sử $n = m$ và mọi phần tử của $B$ lớn hơn mọi phần tử của $A$ (gần với phân phối \texttt{nearly\_sorted}: $A|B$
@@ -317,7 +317,7 @@ gần như đã sắp xếp). Với $t = 1, \dots, p-1$, $A_{a_t}$ nhỏ hơn m�
 luồng đầu chỉ trộn $n/p$ phần tử của $A$, còn luồng cuối trộn $n/p + m$ phần tử, gồm cả mảng $B$:
 \[
   \max_t e_t = \frac{n}{p} + n = \frac{n(p+1)}{p}, \qquad \overline{e} = \frac{2n}{p}, \qquad
-  \lambda_{\text{v1}} = \frac{p + 1}{2}.
+  \lambda_{e,\text{v1}} = \frac{p + 1}{2}.
 \]
 Thời gian trộn song song xấp xỉ thời gian luồng nặng nhất, gấp $(p+1)/2$ lần lý tưởng, nên tăng tốc của bước trộn
 v1 trên dữ liệu này bị chặn bởi
@@ -335,9 +335,9 @@ mỗi đoạn $A$ kéo theo xấp xỉ $m/p$ phần tử $B$ và v1 gần cân b
 \toprule
 $p$ & 2 & 4 & 8 & 16 \\
 \midrule
-$\lambda_{\text{v1}} = (p+1)/2$ & 1{,}5 & 2{,}5 & 4{,}5 & 8{,}5 \\
+$\lambda_{e,\text{v1}} = (p+1)/2$ & 1{,}5 & 2{,}5 & 4{,}5 & 8{,}5 \\
 Cận tăng tốc $2p/(p+1)$ & 1{,}33 & 1{,}60 & 1{,}78 & 1{,}88 \\
-$\lambda_{\text{v2}}$ & 1 & 1 & 1 & 1 \\
+$\lambda_{e,\text{v2}}$ & 1 & 1 & 1 & 1 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -345,7 +345,7 @@ $\lambda_{\text{v2}}$ & 1 & 1 & 1 & 1 \\
 Phân phối \texttt{nearly\_sorted} của nhóm chỉ cho $A$ và $B$ chồng lấn một phần nhỏ miền giá trị ở cuối $A$; các phần tử
 chồng lấn đều nằm trong đoạn $A$ cuối cùng, nên $b_1 = \dots = b_{p-1} = 0$ và công thức trên vẫn đúng. \texttt{test\_merge}
 in ra số phần tử mỗi luồng với $n = m = 10^6$, $p = 8$: v1 cho $125\,000$ ở 7 luồng đầu và $1\,125\,000$ ở luồng cuối,
-$\lambda = 4{,}5$, trùng với lý thuyết; v2 cho $250\,000$ ở cả 8 luồng, $\lambda = 1$. Các con số này là đếm tất định,
+$\lambda_e = 4{,}5$, trùng với lý thuyết; v2 cho $250\,000$ ở cả 8 luồng, $\lambda_e = 1$. Các con số này là đếm tất định,
 không phải đo thời gian; số liệu thời gian từng luồng ở mục~\ref{sec:merge-ketqua}.
 
 \subsection{Độ phức tạp và đo thời gian từng pha}
@@ -371,6 +371,13 @@ Bộ nhớ phụ $O(p)$ chỉ gồm các điểm cắt và mảng thống kê; k
 \texttt{steady\_clock} (lớp \texttt{Timer} trong \texttt{common.hpp}). Hai pha không có rào chắn ở giữa (mỗi luồng tìm điểm
 cắt xong là trộn ngay), nên \texttt{t\_partition\_ms} và \texttt{t\_merge\_ms} được lấy là \emph{giá trị lớn nhất} theo các
 luồng. v1 và v2 đo theo đúng cùng một cách để so sánh công bằng.
+
+\paragraph{Work--span.} Với v2, tổng công việc là $T_1 = \Theta(N + p\log\min(n, m))$: phần thêm so với bản tuần tự chỉ là
+$2p$ lần tìm nhị phân, nên v2 tối ưu về công việc khi $p = O(N/\log N)$. Nếu chia mịn tới mức mỗi đoạn dài $\Theta(\log N)$
+phần tử thì đường găng là $T_\infty = \Theta(\log N)$ và độ song song $T_1/T_\infty = \Theta(N/\log N)$. Vì vậy với
+$N = 10^8$ và $p \le 32$, thuật toán không phải là chỗ giới hạn tăng tốc của v2; giới hạn nằm ở phần cứng
+(mục~\ref{ssec:dongbo} và~\ref{ssec:bangthong}). Với v1 trên dữ liệu xấu nhất, luồng cuối phải trộn ít nhất $m$ phần tử nên
+$T_\infty \ge m = N/2$ và tăng tốc không vượt quá 2, đúng như cận ở mục~\ref{subsec:merge-canbang}.
 
 \section{Merge sort song song}
 \label{sec:merge-sort}
@@ -457,6 +464,15 @@ giải phóng.
         $n$ phần tử, cộng $O(32\,n)$ cho insertion sort ở lá). Với $p$ luồng, mỗi mức đều chia được thành $\ge p$ mẩu việc
         (mức trên nhờ \texttt{merge\_tasks}, mức dưới nhờ số nút), nên thời gian lý tưởng là $O\big((n \log n)/p\big)$ cộng
         chi phí tạo task và $O(\log n)$ lần \texttt{co\_rank} trên mỗi nhánh.
+  \item \textbf{Work--span}: chỉ đếm số phần tử được trộn, $T_1 \approx n\log_2(n/32)$. Khi $p$ là lũy thừa của 2 và
+        $n \gg p \cdot \texttt{cutoff}$, ở mức $\ell = 0, \dots, \log_2 p$ mỗi nút trộn $n/2^\ell$ phần tử bằng $p/2^\ell$
+        task, nên mỗi mức góp $n/p$ vào đường găng; các mức dưới trộn tuần tự góp $n/(2p) + n/(4p) + \dots < n/p$. Vậy
+        \begin{equation}
+          T_\infty \approx \frac{n\,(\log_2 p + 2)}{p}.
+          \label{eq:sort-span}
+        \end{equation}
+        Với $n = 5\cdot10^7$ và $p = 16$: $T_1 \approx 20{,}6\,n$, $T_\infty \approx 0{,}375\,n$, độ song song
+        $T_1/T_\infty \approx 55$. Nếu trộn tuần tự ở mọi mức thì $T_\infty \approx 2n$ và độ song song chỉ khoảng 10.
   \item \textbf{Bộ nhớ phụ}: đúng một buffer \texttt{tmp} $n$ phần tử, tức $4n$ byte với \texttt{int32\_t} (ví dụ 40~MB khi
         $n = 10^7$), dùng chung cho mọi task; không cấp phát trong đệ quy. Cộng thêm ngăn xếp đệ quy $O(\log n)$ khung và các
         task đang chờ (số task không quá $O(n/\texttt{cutoff} + p \log p)$).
@@ -480,9 +496,10 @@ Chương trình \texttt{tests/test\_merge.cpp} (chạy: \texttt{bash scripts/run
   \item \textbf{Merge sort}: \texttt{mergesort\_seq} và \texttt{mergesort\_par} so với \texttt{std::stable\_sort} trên 3 phân
         phối $\times$ $n \in \{0, 1, 7, 1000, 10^6\}$ $\times$ $p \in \{1, 2, 3, 8, 16\}$ $\times$
         $\texttt{cutoff} \in \{1024, 16\,384, 262\,144\}$.
-  \item \textbf{Chạy lặp}: MinGW không có ThreadSanitizer, nên thay bằng chạy lặp 100 lần v1, v2 ($n = m = 10^6$) và
-        \texttt{mergesort\_par} ($n = 10^6$) với $p = 16$; lần nào cũng phải đúng. Một lỗi tranh chấp dữ liệu thường làm kết quả
-        sai ngẫu nhiên ở vài lần chạy.
+  \item \textbf{Chạy lặp}: chạy 100 lần v1, v2 ($n = m = 10^6$) và \texttt{mergesort\_par} ($n = 10^6$) với $p = 16$; lần
+        nào cũng phải đúng. Một lỗi tranh chấp dữ liệu thường làm kết quả sai ngẫu nhiên ở vài lần chạy. Cách này chỉ phát
+        hiện được lỗi có biểu hiện, không chứng minh là không có tranh chấp; lập luận chính vẫn là các vùng ghi rời nhau ở
+        mục~\ref{sec:merge-songsong} và~\ref{sec:merge-sort}.
 \end{itemize}
 Trên mã nguồn hiện tại, \texttt{test\_merge} cho 2136 kiểm tra đạt, 0 lỗi. Ngoài ra đã thử cố ý đổi $\le$ thành $<$
 trong \texttt{co\_rank}: test phần tử trùng báo sai, cho thấy test bắt được lỗi vi phạm quy tắc ưu tiên $A$.

@@ -1,6 +1,6 @@
 # Song song hóa bài toán Trộn hai danh sách đã sắp xếp (Parallel Merge)
 
-Đồ án cuối kỳ học phần **Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
+Báo cáo nhóm học phần **Tính toán song song (MI4364)**, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
 Nhóm 206 · Chủ đề 12 · C++17 + OpenMP.
 
 - **Bài chung:** tích vô hướng 2 vector (tuần tự, `reduction`, mảng tổng riêng có và không padding).
@@ -19,7 +19,17 @@ results/   raw/, summary/, figures/, tables/, env.json, may_do.txt, run_all.log
 docs/      report/ (báo cáo LaTeX), slides/ (Beamer), common/ (kiểu chữ dùng chung)
 ```
 
-## 2. Cài đặt môi trường (Windows 10/11)
+## 2. Cài đặt môi trường
+
+### 2a. WSL2 hoặc Ubuntu (nên dùng, số liệu chính thức đo ở đây)
+
+```bash
+sudo apt update && sudo apt install git g++ python3-pandas python3-matplotlib
+```
+
+### 2b. Windows 10/11 với MSYS2
+
+Build và test được. Với bản MinGW-w64 g++ 12.1 (msvcrt), các lượt đổi số luồng trong cùng một tiến trình dừng với mã 127 (phụ lục A của báo cáo), nên muốn chạy đủ các lượt đo thì dùng WSL2.
 
 1. Cài [Git for Windows](https://git-scm.com/download/win).
 2. Cài [MSYS2](https://www.msys2.org/). Mở **MSYS2 UCRT64**, chạy:
@@ -43,7 +53,7 @@ bash scripts/run_tests.sh    # chạy mọi bin/test_*
 
 Báo cáo ở `docs/report/`, slide (Beamer) ở `docs/slides/`. Mỗi người chỉ sửa file của mình (bảng ở đầu `docs/report/main.tex` và `docs/slides/slides.tex`).
 
-- **Chưa có biên dịch tự động trên GitHub Actions.** Không cài được TeX Live thì nhờ N1 gửi `docs/BaoCao.pdf`.
+- **Chưa có biên dịch tự động trên GitHub Actions.** Không cài được TeX Live thì xem bản dựng sẵn `docs/BaoCao.pdf`, `docs/Slide.pdf`.
 - **Trên Windows:** TeX Live cho Windows (có `xelatex`, `latexmk`) chạy được `bash scripts/build_docs.sh` trong Git Bash.
 - **Trên máy (WSL Ubuntu):** cài một lần
   `sudo apt install texlive-xetex texlive-latex-extra texlive-lang-other texlive-science latexmk fonts-texgyre`,
@@ -62,7 +72,7 @@ bash scripts/run_all.sh                  # đo chính thức, ghi vào results/
 bash scripts/run_all.sh --only M2,S3     # chỉ chạy lại các lượt này
 ```
 
-`run_all.sh` chạy lần lượt 7 lượt đo D1, D2 (tích vô hướng), M1, M2 (merge), S1, S2, S3 (merge sort) theo ma trận ở `PHAN_CONG_NHOM_CHU_DE_12.md` mục 7.5c, mỗi cấu hình 1 lần khởi động + 5 lần đo, seed 42, rồi tự gọi:
+`run_all.sh` chạy lần lượt 7 lượt đo D1, D2 (tích vô hướng), M1, M2 (merge), S1, S2, S3 (merge sort) theo ma trận ở mục 2.6.3 của báo cáo, mỗi cấu hình 1 lần khởi động + 5 lần đo, seed 42, rồi tự gọi:
 
 | Script | Đầu vào | Đầu ra |
 |---|---|---|
@@ -99,12 +109,13 @@ Số trong báo cáo chỉ lấy từ `results/`. `results_quick/` chỉ để k
 | Số luồng | p ∈ {1, 2, 4, 8, 16, 32}, L = 16 |
 | Thời gian | 7 lượt trong 14 phút 39 giây, chạy lại M2 2 phút 27 giây; 0 lệnh lỗi (`results/run_all.log`) |
 
-Máy cắm sạc, chế độ nguồn Best performance, tắt ngủ, tạm dừng Windows Update, đóng ứng dụng nền. Kế hoạch ban đầu là đo trên Windows với MSYS2 UCRT64 (mục 2); nhóm chuyển sang WSL2 vì máy đo đã có sẵn môi trường này, lý do và ảnh hưởng ghi ở báo cáo mục 2.6.
+Máy cắm sạc, chế độ nguồn Best performance, tắt ngủ, tạm dừng Windows Update, đóng ứng dụng nền. Kế hoạch ban đầu là đo trên Windows với MSYS2 UCRT64 (mục 2b); nhóm chuyển sang WSL2 vì máy đo đã có sẵn môi trường này, lý do và ảnh hưởng ghi ở báo cáo mục 2.6.
 
 ## 6. Nguồn tham khảo và giấy phép
 
 - Bài giảng Tính toán song song, TS. Vũ Thành Nam, Khoa Toán – Tin, ĐH Bách khoa Hà Nội.
-- *(Ghi mọi thư viện hoặc đoạn mã tham khảo bên ngoài kèm giấy phép của nó, nếu có.)*
+- S. Odeh, O. Green, Z. Mwassi, O. Shmueli, Y. Birk, "Merge Path – Parallel Merging Made Simple", IPDPSW 2012: ý tưởng của bản v2 (`merge_par_path`, `co_rank`).
+- Thư viện dùng khi chạy: libstdc++ và libgomp của GCC (GPLv3 kèm GCC Runtime Library Exception); pandas (BSD 3-Clause); matplotlib (giấy phép riêng của Matplotlib, dựa trên giấy phép PSF).
 
 ## 7. Thành viên
 

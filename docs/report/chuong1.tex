@@ -32,8 +32,8 @@ toán dấu phẩy động. Cường độ tính toán (\emph{arithmetic intensi
   \label{eq:dot-intensity}
 \end{equation}
 Với $n = 10^8$, hai vector chiếm $1{,}6$~GB, lớn hơn bộ nhớ đệm của mọi CPU thông dụng nhiều lần, nên dữ liệu phải
-đọc từ RAM. Khi đó tốc độ thực thi chủ yếu do \textbf{băng thông bộ nhớ} quyết định chứ không do tốc độ tính toán
-của các lõi: bài toán thuộc loại giới hạn bởi bộ nhớ (\emph{memory-bound}). Đặc điểm này được dùng để giải thích
+đọc từ RAM. Khi đủ nhiều lõi cùng chạy, tốc độ thực thi chủ yếu do \textbf{băng thông bộ nhớ} quyết định chứ không do
+tốc độ tính toán của các lõi: bài toán thuộc loại giới hạn bởi bộ nhớ (\emph{memory-bound}). Đặc điểm này được dùng để giải thích
 giới hạn tăng tốc ở mục~\ref{sec:dot-nhanxet}.
 
 \paragraph{Mục tiêu.}
@@ -45,8 +45,8 @@ false sharing ảnh hưởng ra sao, và sai số làm tròn có thay đổi the
 \section{Thiết kế song song theo PCAM}
 \label{sec:dot-pcam}
 
-Quy trình PCAM chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, giao tiếp) tìm mức song song tối đa,
-không phụ thuộc máy; hai bước sau (kết tụ, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
+Quy trình PCAM~\cite{foster1995, baigiang} chia việc thiết kế thành bốn bước: hai bước đầu (phân hoạch, truyền thông) tìm mức song song tối đa,
+không phụ thuộc máy; hai bước sau (gộp, ánh xạ) điều chỉnh theo máy cụ thể. Bảng~\ref{tab:dot-pcam} tóm tắt.
 
 \begin{table}[ht]
 \centering
@@ -59,10 +59,10 @@ Bước & Nội dung \\
 \midrule
 Phân hoạch & Phân rã miền dữ liệu: mỗi chỉ số $i$ là một tác vụ nguyên tố tính $x_i y_i$; $n$ tác vụ độc lập, mỗi tác
              vụ chỉ cần $x_i$ và $y_i$. Thêm một tác vụ cộng gộp $n$ tích. \\
-Giao tiếp & Các tác vụ nhân không trao đổi dữ liệu. Giao tiếp chỉ có ở bước cộng gộp: một phép thu gọn
+Truyền thông & Các tác vụ nhân không trao đổi dữ liệu. Truyền thông chỉ có ở bước cộng gộp: một phép thu gọn
             (\emph{reduction}) toàn cục, theo sơ đồ cây cần $\lceil \log_2 n \rceil$ bước. Nếu mọi tác vụ cộng thẳng vào
             một biến chung thì có tranh chấp dữ liệu (\emph{race condition}). \\
-Kết tụ & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
+Gộp & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
          $\bigl[\lfloor tn/p \rfloor,\ \lfloor (t+1)n/p \rfloor\bigr)$. Mỗi khối cộng vào một tổng cục bộ; phép thu gọn
          toàn cục chỉ còn cộng $p$ tổng thay vì $n$ tích. \\
 Ánh xạ & Gán tĩnh khối $t$ cho luồng $t$ (\texttt{schedule(static)}): mọi phần tử có chi phí như nhau nên không cần
@@ -71,11 +71,11 @@ Kết tụ & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nh
 \end{tabularx}
 \end{table}
 
-Cách chia khối ở bước kết tụ có ba tính chất cần cho cài đặt:
+Cách chia khối ở bước gộp có ba tính chất cần cho cài đặt:
 \begin{itemize}
   \item \textbf{Cân bằng tải:} số phần tử hai khối chênh nhau nhiều nhất 1, kể cả khi $n$ không chia hết cho $p$;
         khối cuối luôn kết thúc đúng tại $n$ nên không bỏ sót phần dư.
-  \item \textbf{Ít giao tiếp:} mỗi luồng chỉ ghi kết quả của mình một lần, vào cuối.
+  \item \textbf{Ít truyền thông:} mỗi luồng chỉ ghi kết quả của mình một lần, vào cuối.
   \item \textbf{Cục bộ bộ nhớ:} mỗi luồng duyệt một vùng nhớ liên tục, tận dụng được dòng cache và bộ nạp trước
         (\emph{prefetcher}) của phần cứng.
 \end{itemize}
@@ -110,6 +110,10 @@ $\lceil \log_2 p \rceil$ bước nếu theo sơ đồ cây. Do đó
   T_p = O\!\left(\frac{n}{p} + \log p\right), \qquad S(p) = \frac{T_{seq}}{T_p}, \qquad E(p) = \frac{S(p)}{p}.
   \label{eq:dot-tp}
 \end{equation}
+Công thức~\eqref{eq:dot-tp} ứng với thu gọn theo cây. Cài đặt của nhóm và libgomp gộp lần lượt $p$ tổng, tức
+$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể. Theo mô hình work--span
+(mục~\ref{ssec:mohinh}), tổng công việc là $T_1 = \Theta(n)$ và đường găng là $T_\infty = \Theta(\log n)$, nên bản thân
+bài toán có độ song song $T_1/T_\infty = \Theta(n/\log n)$, rất lớn so với số lõi của máy.
 Theo mô hình này $S(p) \approx p$ khi $n \gg p$. Trên máy thật, $S(p)$ còn bị chặn bởi ba yếu tố: băng thông bộ nhớ
 (mục~\ref{sec:dot-baitoan}), chi phí tạo đội luồng và rào chắn (đáng kể khi $n$ nhỏ), và tranh chấp tài nguyên khi
 $p$ vượt số luồng phần cứng.
@@ -154,7 +158,7 @@ Mã nguồn~\ref{code:dot-reduction} là cách viết chuẩn của OpenMP. Mệ
 luồng một bản sao riêng của \texttt{sum}, khởi tạo bằng 0, và tự cộng các bản sao vào biến gốc khi kết thúc vòng lặp;
 tranh chấp dữ liệu bị loại bỏ mà không cần khóa. Dùng \texttt{critical} hay \texttt{atomic} cho từng phép cộng sẽ buộc
 $n$ phép cộng thực hiện tuần tự. Mệnh đề \texttt{schedule(static)} chia vòng lặp thành $p$ khối liền nhau, chênh nhau
-nhiều nhất một phần tử, đúng bước kết tụ và ánh xạ ở Bảng~\ref{tab:dot-pcam}.
+nhiều nhất một phần tử, đúng bước gộp và ánh xạ ở Bảng~\ref{tab:dot-pcam}.
 
 \noindent\begin{minipage}{\linewidth}
 \trichcode[firstline=14, lastline=22]{dot/dot.cpp}{Phương án \texttt{reduction}, trích \texttt{src/dot/dot.cpp}}
@@ -164,7 +168,7 @@ nhiều nhất một phần tử, đúng bước kết tụ và ánh xạ ở B�
 \subsection{Mảng tổng riêng: \texttt{partial} và \texttt{partial\_pad}}
 \label{subsec:dot-partial}
 Hai phương án này cài đặt tường minh Thuật toán~\ref{alg:dot-partial} (Mã nguồn~\ref{code:dot-partial}): mỗi luồng
-tự tính đoạn chỉ số của mình theo công thức ở bước kết tụ, cộng dồn vào ô thứ $t$ của một mảng tổng dùng chung, và
+tự tính đoạn chỉ số của mình theo công thức ở bước gộp, cộng dồn vào ô thứ $t$ của một mảng tổng dùng chung, và
 sau vùng song song luồng chính cộng các ô lại. Hai phương án chỉ khác cách bố trí mảng tổng trong bộ nhớ:
 \begin{itemize}
   \item \texttt{partial}: các ô là các \texttt{double} liên tiếp, nên 8 ô liên tiếp có thể nằm chung một dòng cache
@@ -225,7 +229,7 @@ khoảng $1{,}4\cdot10^3$ đến $1{,}7\cdot10^4$. Bảng~\ref{tab:dot-error} ch
 Ba nhận xét:
 \begin{itemize}
   \item \textbf{Sai số rất nhỏ ở mọi cấu hình:} lớn nhất $6{,}6\cdot10^{-14}$ với \texttt{random01} và
-        $5{,}6\cdot10^{-13}$ với \texttt{signed}, nhỏ hơn ngưỡng kiểm thử $10^{-9}$ hàng chục nghìn lần. Sai số lớn hơn
+        $5{,}6\cdot10^{-13}$ với \texttt{signed}, nhỏ hơn ngưỡng kiểm thử $10^{-9}$ khoảng 15\,000 lần và 1\,800 lần. Sai số lớn hơn
         khi $\kappa$ lớn, đúng như lý thuyết: phép triệt tiêu khuếch đại sai số tương đối.
   \item \textbf{Sai số không tăng theo số luồng.} Khi $p$ tăng, sai số lên xuống không theo xu hướng nào; ở $n = 10^8$
         bản tuần tự lại có sai số lớn nhất với dữ liệu \texttt{signed}. Lý do là chia thành $p$ khối làm mỗi tổng riêng
@@ -253,7 +257,12 @@ tới $p = 32$ (4,12; 3,83; 4,03), dù máy có 8 lõi vật lý. Tại $p = 8$,
 băng thông đọc khoảng 50,7~GB/s. Khi đã đạt mức này, thêm luồng không làm dữ liệu về nhanh hơn: các lõi chỉ chờ bộ
 nhớ. Đây chính là hệ quả của cường độ tính toán thấp~\eqref{eq:dot-intensity}. So với băng thông lý thuyết
 $B_{peak} = 89{,}6$~GB/s của RAM (giả định hai kênh, mục~\ref{ssec:chiso}), mức đạt được khoảng 57\%; phần chênh lệch
-là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Ở $n = 10^6$
+là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Nói theo mô hình
+Roofline~\cite{williams2009} (mục~\ref{ssec:mohinh}), với $I = 0{,}125$ FLOP/byte thì trần do bộ nhớ là
+$I \cdot B_{peak} = 0{,}125 \times 89{,}6 = 11{,}2$~GFLOP/s; bản tuần tự đạt $2n/\tilde t_{seq} \approx 1{,}5$~GFLOP/s và
+\texttt{reduction} với 8 luồng đạt khoảng 6,3~GFLOP/s. Tỉ lệ tuần tự Karp--Flatt của \texttt{reduction}
+(Bảng~\ref{tab:karpflatt}) cho cùng kết luận: gần 0 tới $p = 4$ rồi tăng lên 0,13--0,22 từ $p = 8$, tức phần mất mát
+lớn dần theo $p$ chứ không phải do một đoạn mã tuần tự cố định. Ở $n = 10^6$
 ($p = 16$), \texttt{reduction} chỉ mất 1,11~ms so với 1,29~ms của bản tuần tự (Bảng~\ref{tab:dot-d1}): chi phí đánh
 thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với khối lượng tính, nên song song hóa gần như không có lợi.
 
@@ -264,8 +273,8 @@ tranh dòng cache), rồi tăng lên 2,4 ($p = 2$), 5,7 ($p = 4$), 8,4 ($p = 8$)
 $p = 32$. Hệ quả là \texttt{partial} chậm hơn cả bản tuần tự ở mọi số luồng (speedup 0,17--0,66), và tại $p = 4$
 còn chậm hơn chính nó ở $p = 1$ (744~ms so với 513~ms): thêm luồng làm chương trình chậm đi. Tỉ số lớn nhất ở
 $p = 8$ và $p = 16$, khi 8 hoặc 16 ô \texttt{double} chỉ chiếm 64 hoặc 128 byte, tức một đến ba dòng cache, nên
-nhiều luồng cùng tranh một dòng; với $p = 32$ các ô trải trên nhiều dòng hơn và mỗi luồng ghi ít lần hơn, nên tỉ số
-giảm.
+nhiều luồng cùng tranh một dòng. Với $p = 32$, mỗi dòng cache vẫn chứa 8 ô nhưng chỉ 16 luồng thật sự chạy đồng thời,
+đây có thể là lý do tỉ số giảm; nhóm chưa đo riêng để kiểm chứng.
 
 Ngược lại, \texttt{partial\_pad} tăng tốc đều theo số luồng (530; 263; 130; 63,2~ms với $p = 1, 2, 4, 8$, tức gần
 gấp đôi mỗi lần tăng gấp đôi $p$). Nó vẫn chậm hơn \texttt{reduction} vì mỗi vòng lặp phải đọc và ghi ô tổng

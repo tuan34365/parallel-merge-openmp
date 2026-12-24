@@ -45,23 +45,37 @@ D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
   \item Trung vị, $\mathit{IQR}$ của $t_{alg} = t_{partition} + t_{compute}$
   \item $S(p) = \tilde t_{seq} / \tilde t_{par}(p)$, \ $E = S/p$
   \item $BW = 8(n+m)/\tilde t$ (cận dưới)
-  \item $\lambda = \max_i e_i / \bar e$, thời gian chờ $W$
+  \item $\lambda_e = \max_i e_i / \bar e$, thời gian chờ $W$
 \end{itemize}
 \end{column}
 \end{columns}
 \end{frame}
 
-\begin{frame}{Speedup: v1 và Merge Path}
+\begin{frame}{Dữ liệu random: v1 và Merge Path tăng tốc như nhau}
 \centering
 \hinh[0.7\linewidth]{merge_speedup_random.png}
 \end{frame}
 
-\begin{frame}{Cân bằng tải}
+\begin{frame}{v1 dồn 53\% phần tử vào một luồng, Merge Path chia đều}
 \centering
 \hinh[0.7\linewidth]{merge_loadbalance_nearly_sorted.png}
 \end{frame}
 
-\begin{frame}{Merge sort: ảnh hưởng của cutoff}
+\begin{frame}{Merge Path bỏ được lệch tải nhưng chạm giới hạn băng thông}
+\centering\small
+Phân rã $p\,T_p$ (\%), $n = m = 5\cdot10^7$
+
+\vspace{0.4em}
+\input{../../results/tables/tab_overhead}
+
+\vspace{0.6em}
+\begin{itemize}
+  \item nearly\_sorted, $p = 8$: lệch tải $60\% \to 17\%$, nhưng tranh băng thông $18\% \to 52\%$; phần có ích chỉ $21\% \to 30\%$
+  \item Đồng bộ: khoảng 1\% khi $p \le 8$, tới 15\% khi dùng hết 16 luồng logic
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Merge sort: cutoff 1024--262144 chênh nhau không quá 4\%}
 \centering
 \hinh[0.7\linewidth]{sort_cutoff_random.png}
 \end{frame}

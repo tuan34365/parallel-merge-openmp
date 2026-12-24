@@ -1,0 +1,11 @@
+% tab_mem_bound.tex – sinh bởi scripts/tables.py, KHÔNG sửa tay. D2, M2: T_mem = Q/B voi B = 50.7 GB/s (dot, reduction, lon nhat); S_mem = T_seq/T_mem.
+\begin{tabular}{lrrrrr}
+\toprule
+Bài, dữ liệu & $T_{seq}$ (ms) & $Q$ (GB) & $T_{mem}$ (ms) & $S_{mem}$ & $S$ đo lớn nhất \\
+\midrule
+dot, reduction & 130 & 1{,}60 & 31{,}6 & 4{,}1 & 4{,}12 \\
+merge v2, ngẫu nhiên & 546 & 1{,}20 & 23{,}7 & 23{,}1 & 9{,}02 \\
+merge v2, gần sắp xếp & 76{,}3 & 1{,}20 & 23{,}7 & 3{,}2 & 2{,}47 \\
+merge v2, nhiều trùng & 87{,}1 & 1{,}20 & 23{,}7 & 3{,}7 & 2{,}84 \\
+\bottomrule
+\end{tabular}

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """scripts/tables.py  (Người 3)
 
-Xuất mọi bảng số của báo cáo từ results/summary/*.csv, results/raw/merge.csv và
-results/env.json, ghi vào results/tables/:
+Xuất mọi bảng số của báo cáo từ results/summary/*.csv, results/raw/merge.csv,
+results/raw/loadbalance.csv và results/env.json, ghi vào results/tables/:
   <tên>.tex   khối tabular (booktabs) để \\input trong docs/report/*.tex
   <tên>.csv   cùng nội dung, đã làm tròn (để đối chiếu hoặc dán vào Word)
 Không có số nào nhập tay: chạy lại sau mỗi lần đo là bảng tự cập nhật.
@@ -15,6 +15,7 @@ Quy tắc làm tròn (thống nhất cho cả báo cáo):
   GB/s                  1 chữ số thập phân
   tỉ số mất cân bằng    2 chữ số thập phân
   tỉ lệ phần trăm       1 chữ số thập phân
+  T_sync (ms)           2 chữ số thập phân (nhiều giá trị nhỏ hơn 0,1 ms)
 
 Bảng                     Nguồn                          Dùng cho
   tab_env                env.json                       2.6.1
@@ -25,10 +26,15 @@ Bảng                     Nguồn                          Dùng cho
   tab_v1_vs_v2           merge_summary (M2)             2.7.4 (RQ1)
   tab_loadbalance        loadbalance_summary (M2)       2.7.5
   tab_breakdown          raw/merge.csv (M2, p = L)      2.7.6
-  tab_bandwidth          merge_summary (M2)             2.7.7 (RQ3)
-  tab_sort_S1            sort_summary (S1)              2.7.8
-  tab_sort_S2            sort_summary (S2)              2.7.8
-  tab_cutoff_S3          sort_summary (S3)              2.7.9 (RQ4)
+  tab_bandwidth          merge_summary (M2)             2.7.8 (RQ3)
+  tab_sort_S1            sort_summary (S1)              2.7.9
+  tab_sort_S2            sort_summary (S2)              2.7.9
+  tab_cutoff_S3          sort_summary (S3)              2.7.10 (RQ4)
+  tab_sync               raw/merge + loadbalance (M2)   2.7.7 (chi phí đồng bộ)
+  tab_overhead           raw/merge + loadbalance (M2)   2.7.7 (phân rã chi phí phụ)
+  tab_karp_flatt         *_summary (D2, M2, S2)         2.7.11
+  tab_mem_bound          *_summary (D2, M2)             2.7.8 (Roofline)
+  tab_brent              sort_summary (S2)              2.7.9 (work-span)
 Bảng nào thiếu dữ liệu nguồn thì bỏ qua và in ra, không dừng.
 """
 import argparse
@@ -91,9 +97,10 @@ def f_n_plain(v):
 
 
 # ------------------------------------------------------------------ ghi bảng
-def write_table(out, name, header, rows, note, align=None, groups=None, convert=True):
+def write_table(out, name, header, rows, note, align=None, groups=None, convert=True, top=None):
     """header: list ô tiêu đề (đã là LaTeX); rows: list list (chuỗi đã định dạng, '.' thập phân).
-    groups: list (chỉ số hàng bắt đầu nhóm) để chèn \\midrule giữa các khối (ví dụ theo dist)."""
+    groups: list (chỉ số hàng bắt đầu nhóm) để chèn \\midrule giữa các khối (ví dụ theo dist).
+    top: list (nhãn, số cột) cho dòng tiêu đề gộp phía trên; trong CSV nhãn được ghép vào tên cột."""
     if not rows:
         print(f"tables: BO QUA {name}: khong co du lieu ({note})")
         return
@@ -105,7 +112,11 @@ def write_table(out, name, header, rows, note, align=None, groups=None, convert=
         s = re.sub(r"\$10\^\{(\d+)\}\$", r"1e\1", s)                    # $10^{5}$ -> 1e5
         return (s.replace("$", "").replace("\\_", "_").replace("\\%", "%")
                  .replace("{", "").replace("}", "").replace("\\", ""))
-    pd.DataFrame([[plain(c) for c in r] for r in rows], columns=[plain(h) for h in header]) \
+    cols = [plain(h) for h in header]
+    if top:
+        lab = [plain(t) for t, k in top for _ in range(k)]
+        cols = [f"{c} ({t})" if t else c for c, t in zip(cols, lab)]
+    pd.DataFrame([[plain(c) for c in r] for r in rows], columns=cols) \
       .to_csv(os.path.join(out, name + ".csv"), index=False)
 
     def tex(c):
@@ -115,8 +126,15 @@ def write_table(out, name, header, rows, note, align=None, groups=None, convert=
             c = re.sub(r"(\d)\.(\d)", lambda m: m.group(1) + "{" + DEC + "}" + m.group(2), c)
         return c
     lines = [f"% {name}.tex – sinh bởi scripts/tables.py, KHÔNG sửa tay. {note}",
-             f"\\begin{{tabular}}{{{align}}}", "\\toprule",
-             " & ".join(header) + " \\\\", "\\midrule"]
+             f"\\begin{{tabular}}{{{align}}}", "\\toprule"]
+    if top:
+        start, rules = 1, []
+        for t, k in top:
+            if t:
+                rules.append(f"\\cmidrule(lr){{{start}-{start + k - 1}}}")
+            start += k
+        lines += [" & ".join(f"\\multicolumn{{{k}}}{{c}}{{{t}}}" for t, k in top) + " \\\\", " ".join(rules)]
+    lines += [" & ".join(header) + " \\\\", "\\midrule"]
     for i, r in enumerate(rows):
         if i in groups and i > 0:
             lines.append("\\midrule")
@@ -368,6 +386,108 @@ def tab_sort(s, out):
                     f"S3: ms_par, random, n = {f_n_plain(s3['n'].iloc[0])}, p = {int(s3['threads'].iloc[0])}.")
 
 
+# ------------------------------------------------------------------ mô hình chi phí
+def m2_runs(raw, lb):
+    """Mỗi lần đo song song của M2 một dòng: t_alg, tổng, trung bình và lớn nhất của thời gian trộn tau_i (ms)."""
+    key = ["algo", "dist", "n", "m", "threads", "run"]
+    r = raw[(raw["tag"] == "M2") & (raw["correct"] == 1) & (raw["algo"] != "seq")].copy()
+    r["t_alg"] = r["t_partition_ms"] + r["t_compute_ms"]
+    g = lb[lb["tag"] == "M2"].groupby(key)["time_ms"].agg(tau_sum="sum", tau_mean="mean", tau_max="max")
+    r = r[key + ["t_alg"]].merge(g.reset_index(), on=key)
+    r["t_sync"] = r["t_alg"] - r["tau_max"]
+    return r
+
+
+def tab_model(dot, merge, sort, raw, lb, L, out):
+    """Bảng cho các mô hình: chi phí đồng bộ, phân rã chi phí phụ, Karp-Flatt, giới hạn băng thông, Brent."""
+    m2 = merge[merge["tag"] == "M2"] if merge is not None else None
+    if raw is not None and lb is not None and m2 is not None and len(m2):
+        r = m2_runs(raw, lb)
+        ps = sorted(r["threads"].unique())
+        rows = []
+        for d in DISTS:
+            for i, a in enumerate(("naive", "path")):
+                q = r[(r["dist"] == d) & (r["algo"] == a)]
+                cells = []
+                for p in ps:
+                    h = q[q["threads"] == p]
+                    cells.append(f"{f_dec(2)(h['t_sync'].median())} ({f_pct(100 * (h['t_sync'] / h['t_alg']).median())})")
+                rows.append([DIST_VI[d] if i == 0 else "", "v1" if a == "naive" else "v2"] + cells)
+        write_table(out, "tab_sync", ["Phân phối", "Bản"] + [f"$p={p}$" for p in ps], rows,
+                    "M2: median cua T_sync = t_alg - max tau_i (ms), trong ngoac: % cua t_alg.",
+                    align="ll" + "r" * len(ps), groups=range(0, len(rows), 2))
+
+        # p.T_p = T_seq + (tong tau_i - T_seq) + p.(max - mean) + p.T_sync, tính trên lần đo có t_alg là trung vị
+        # nên các phần cộng lại đúng bằng 100% và phần đầu đúng bằng efficiency ở tab_merge_M2.
+        P = [p for p in (L // 2, L) if p in ps]
+        rows = []
+        for d in DISTS:
+            tseq = med(m2, algo="seq", dist=d)
+            for i, a in enumerate(("naive", "path")):
+                row = [DIST_VI[d] if i == 0 else "", "v1" if a == "naive" else "v2"]
+                for p in P:
+                    h = r[(r["dist"] == d) & (r["algo"] == a) & (r["threads"] == p)].sort_values("t_alg")
+                    x = h.iloc[len(h) // 2]
+                    cost = p * x["t_alg"]
+                    row += [f_pct(100 * v / cost) for v in (
+                        tseq, x["tau_sum"] - tseq, p * (x["tau_max"] - x["tau_mean"]), p * x["t_sync"])]
+                rows.append(row)
+        write_table(out, "tab_overhead",
+                    ["Phân phối", "Bản"] + ["có ích", "phình", "lệch", "đồng bộ"] * len(P), rows,
+                    f"M2, p = {P}: % cua p.T_p, lan do co t_alg la trung vi.",
+                    align="ll" + "rrrr" * len(P), groups=range(0, len(rows), 2),
+                    top=[("", 2)] + [(f"$p={p}$", 4) for p in P])
+
+    # tỉ lệ tuần tự thực nghiệm Karp-Flatt: f = (1/S - 1/p) / (1 - 1/p)
+    series = [(dot, "D2", "reduction", "random", "dot, reduction")]
+    series += [(merge, "M2", "naive", "nearly_sorted", "merge v1, " + DIST_VI["nearly_sorted"])]
+    series += [(merge, "M2", "path", d, "merge v2, " + DIST_VI[d]) for d in DISTS]
+    series += [(sort, "S2", "ms_par", d, "merge sort, " + DIST_VI[d]) for d in DISTS]
+    rows, ps = [], [2, 4, 8, L, 2 * L]
+    for s, tag, a, d, lab in series:
+        if s is None:
+            continue
+        g = s[s["tag"] == tag]
+        S = [col(g, "speedup", algo=a, dist=d, threads=p) for p in ps]
+        rows.append([lab] + [f_sp((1 / v - 1 / p) / (1 - 1 / p)) for v, p in zip(S, ps)])
+    write_table(out, "tab_karp_flatt", ["Bài, dữ liệu"] + [f"$p={p}$" for p in ps], rows,
+                "D2, M2, S2: f = (1/S - 1/p)/(1 - 1/p), S = ti so trung vi.")
+
+    # giới hạn băng thông: T_mem = Q/B với Q là số byte qua RAM (merge: 12 byte/phần tử, kể cả write-allocate)
+    if dot is not None and m2 is not None and len(m2):
+        d2 = dot[dot["tag"] == "D2"]
+        B = d2["gbps"].max()
+        items = [("dot, reduction", d2, "reduction", "random", 16 * float(d2["n"].iloc[0]))]
+        items += [("merge v2, " + DIST_VI[d], m2, "path", d, 12 * float(m2["n"].iloc[0] + m2["m"].iloc[0]))
+                  for d in DISTS]
+        rows = []
+        for lab, s, a, d, byte in items:
+            tseq = med(s, algo="seq", dist=d)
+            tmem = byte / B / 1e6                        # GB/s = 1e6 byte/ms
+            par = s[(s["algo"] == a) & (s["dist"] == d) & (s["threads"] > 1)]
+            rows.append([lab, f_time(tseq), f_dec(2)(byte / 1e9), f_time(tmem), f_dec(1)(tseq / tmem),
+                         f_sp(par["speedup"].max())])
+        write_table(out, "tab_mem_bound",
+                    ["Bài, dữ liệu", "$T_{seq}$ (ms)", "$Q$ (GB)", "$T_{mem}$ (ms)", "$S_{mem}$", "$S$ đo lớn nhất"],
+                    rows, f"D2, M2: T_mem = Q/B voi B = {B:.1f} GB/s (dot, reduction, lon nhat); S_mem = T_seq/T_mem.")
+
+    # work-span của merge sort: T_1/n = log2(n/32), T_inf/n = (log2 p + 2)/p, cận dưới S >= T_1/(T_1/p + T_inf)
+    if sort is not None and len(sort[sort["tag"] == "S2"]):
+        s2 = sort[sort["tag"] == "S2"]
+        n = int(s2["n"].iloc[0])
+        w = math.log2(n / 32)
+        rows = []
+        for p in ps:
+            span = (math.log2(p) + 2) / p
+            rows.append([str(p), f_dec(3)(span), f_dec(1)(w / span), f_dec(1)(w / (w / p + span))] +
+                        [f_sp(col(s2, "speedup", algo="ms_par", dist=d, threads=p)) for d in DISTS])
+        write_table(out, "tab_brent",
+                    ["$p$", "$T_\\infty/n$", "$T_1/T_\\infty$", "cận dưới $S$"] +
+                    [DIST_VI[d] for d in DISTS], rows,
+                    f"S2: n = {f_n_plain(n)}, T_1/n = log2(n/32) = {w:.1f}.", align="r" * 7,
+                    top=[("", 1), ("Lý thuyết", 3), ("$S$ đo", 3)])
+
+
 # ------------------------------------------------------------------ main
 def main():
     global DEC
@@ -398,6 +518,7 @@ def main():
         tab_merge(merge, lbs, raw, L, out)
     if sort is not None:
         tab_sort(sort, out)
+    tab_model(dot, merge, sort, raw, load(os.path.join(a.root, "raw", "loadbalance.csv")), L, out)
     if dot is None and merge is None and sort is None:
         raise SystemExit("tables: chua co file summary nao. Chay summarize.py truoc.")
     print(f"tables: xong, xem {out}/")
