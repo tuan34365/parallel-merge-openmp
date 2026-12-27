@@ -1,4 +1,4 @@
-p,T_infty/n (Lý thuyết),T_1/T_infty (Lý thuyết),cận dưới S (Lý thuyết),ngẫu nhiên (S đo),gần sắp xếp (S đo),nhiều trùng (S đo)
+p,T_infty/n (Lý thuyết),T_1/T_infty (Lý thuyết),cận dưới S (Lý thuyết),random (S đo),nearly_sorted (S đo),dup_heavy (S đo)
 2,1.500,13.7,1.7,1.78,1.62,1.75
 4,1.000,20.6,3.3,2.45,2.06,2.31
 8,0.625,32.9,6.4,4.06,3.31,3.71

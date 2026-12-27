@@ -13,8 +13,8 @@ cứu như sau.
 
 \begin{itemize}
   \item \textbf{RQ1 (Merge Path so với v1).} Merge Path chỉ tạo khác biệt khi dữ liệu làm v1 mất cân bằng: trên
-        nearly\_sorted, v2 nhanh hơn v1 khoảng 1,2--1,4 lần với $p \ge 4$; trên random và dup\_heavy hai bản ngang nhau (tỉ số
-        0,88--1,20 với $n = m = 5\cdot10^7$, trong phạm vi dao động đo). Mức lợi nhỏ hơn nhiều so với độ mất cân bằng ($\lambda_e = 8{,}5$ tại
+        nearly\_sorted, v2 nhanh hơn v1 khoảng 1,2-1,4 lần với $p \ge 4$; trên random và dup\_heavy hai bản ngang nhau (tỉ số
+        0,88-1,20 với $n = m = 5\cdot10^7$, trong phạm vi dao động đo). Mức lợi nhỏ hơn nhiều so với độ mất cân bằng ($\lambda_e = 8{,}5$ tại
         $p = 16$) vì speedup của v1 không vượt quá cận $2p/(p+1) < 2$, đúng như phân tích lý thuyết, còn v2 bị chặn
         bởi băng thông bộ nhớ; vì vậy trên máy có băng thông lớn hơn, khoảng cách giữa hai bản sẽ tăng. Chi phí tìm
         co\_rank dưới 0,4\% thời gian, nên Merge Path là lựa chọn hợp lý khi không biết trước phân phối dữ liệu
@@ -24,7 +24,7 @@ cứu như sau.
         và 2,72 trên dup\_heavy; efficiency với random đạt 0,85 tại $p = 8$. Cùng một thuật toán có thể chênh nhau hơn
         3 lần chỉ do phân phối đầu vào.
   \item \textbf{RQ3 (băng thông hay tính toán).} Tùy phân phối: trên nearly\_sorted và dup\_heavy, phép trộn bị giới
-        hạn bởi băng thông bộ nhớ (đứng ở 25--27~GB/s từ $p = 8$); trên random, giới hạn nằm ở dự đoán rẽ nhánh sai
+        hạn bởi băng thông bộ nhớ (đứng ở 25-27~GB/s từ $p = 8$); trên random, giới hạn nằm ở dự đoán rẽ nhánh sai
         trong từng lõi (13,7~GB/s và vẫn tăng theo $p$).
   \item \textbf{RQ4 (cutoff và bộ nhớ phụ).} Ba giá trị cutoff 1024, 16384 và 262144 cho thời gian chênh nhau không
         quá 4\%, cùng cỡ dao động đo, nên trong khoảng đã thử ($n = 5\cdot10^7$, $p = 16$) giá trị mặc định $2^{14}$ là hợp lý. Bộ nhớ phụ là đúng một buffer $4n$ byte
@@ -37,7 +37,7 @@ cứu như sau.
 \end{itemize}
 
 Điểm chung của hai bài toán là trên một máy đa lõi, \emph{băng thông bộ nhớ} chứ không phải số lõi thường là giới hạn
-cuối cùng: tích vô hướng dừng ở speedup khoảng 4 dù máy có 8 lõi, và phép trộn trên dữ liệu gần như có thứ tự dừng ở
+cuối cùng: tích vô hướng dừng ở speedup khoảng 4 dù máy có 8 lõi, và phép trộn trên nearly\_sorted dừng ở
 khoảng 2,4 trong khi băng thông chỉ cho phép tối đa khoảng 3,2 (Bảng~\ref{tab:membound}). Chi phí đồng bộ nhỏ hơn
 nhiều, dưới 1,5\% khi số luồng không vượt số lõi. Song song hóa chỉ mở rộng tốt khi mỗi byte đọc từ bộ nhớ đi kèm đủ nhiều việc tính toán: phép trộn trên
 dữ liệu random mở rộng được vì mỗi lõi tốn nhiều thời gian cho rẽ nhánh sai, còn merge sort mở rộng được vì các tầng

@@ -46,7 +46,8 @@ STYLE = {
 }
 SIZE_TAG = {"dot": "D1", "merge": "M1", "sort": "S1"}
 THREAD_TAG = {"dot": "D2", "merge": "M2", "sort": "S2"}
-DIST_VI = {"random": "ngẫu nhiên", "nearly_sorted": "gần sắp xếp", "dup_heavy": "nhiều giá trị trùng"}
+# Tên phân phối giữ nguyên tiếng Anh như trong code và CSV (không dịch).
+DIST_VI = {"random": "random", "nearly_sorted": "nearly_sorted", "dup_heavy": "dup_heavy"}
 
 plt.rcParams.update({
     "figure.figsize": (6.4, 4.0), "figure.facecolor": "white", "axes.facecolor": "white",
@@ -129,7 +130,7 @@ def plot_time_size(s, problem, env, out, made):
         ax.set_xlabel("Kích thước n" + (" (= m)" if problem == "merge" else ""))
         ax.set_ylabel("Thời gian median (ms), log")
         p = g["threads"].max()
-        ax.set_title(f"{problem}: thời gian theo kích thước – {DIST_VI.get(dist, dist)}, p = {p}")
+        ax.set_title(f"{problem}: thời gian theo kích thước - {DIST_VI.get(dist, dist)}, p = {p}")
         ax.legend()
         save(fig, os.path.join(out, f"{problem}_time-size_{dist}.png"), made)
 
@@ -168,7 +169,7 @@ def plot_vs_threads(s, problem, env, out, made, col, ylabel, fname, title, ideal
         ax.set_ylim(bottom=0)
         if ideal == "linear":   # cắt trục theo số đo, nếu không đường S = p ép các đường đo xuống sát trục hoành
             ax.set_ylim(top=min(1.05 * max(threads), 1.5 * top))
-        ax.set_title(f"{problem}: {title} – {DIST_VI.get(dist, dist)}, {cfg_text(g)}")
+        ax.set_title(f"{problem}: {title} - {DIST_VI.get(dist, dist)}, {cfg_text(g)}")
         ax.legend()
         save(fig, os.path.join(out, f"{problem}_{fname}_{dist}.png"), made)
 
@@ -197,7 +198,7 @@ def plot_boxplot(raw, problem, out, made):
             ax.set_title(lab, fontsize=10)
             ax.set_xlabel("Số luồng p")
         axes[0][0].set_ylabel("Thời gian (ms)")
-        fig.suptitle(f"{problem}: phân bố {d['run'].max()} lần đo – {DIST_VI.get(dist, dist)}, {cfg_text(g)}",
+        fig.suptitle(f"{problem}: phân bố {d['run'].max()} lần đo - {DIST_VI.get(dist, dist)}, {cfg_text(g)}",
                      fontsize=11)
         save(fig, os.path.join(out, f"{problem}_boxplot_{dist}.png"), made)
 
@@ -229,7 +230,7 @@ def plot_loadbalance(lb, env, out, made):
             ax.grid(axis="x", visible=False)
             ax.set_xticks(range(int(p)))
         fig.legend(*axes[0].get_legend_handles_labels(), loc="upper right", ncol=len(algos))
-        fig.suptitle(f"merge: cân bằng tải v1 và v2 – {DIST_VI.get(dist, dist)}, p = {p}, "
+        fig.suptitle(f"merge: cân bằng tải v1 và v2 - {DIST_VI.get(dist, dist)}, p = {p}, "
                      f"n = m = {fmt_n(g['n'].iloc[0])}", fontsize=11, x=0.02, ha="left")
         save(fig, os.path.join(out, f"merge_loadbalance_{dist}.png"), made)
 
@@ -250,7 +251,7 @@ def plot_cutoff(s, out, made):
         ax.set_xlabel("Cutoff (số phần tử chuyển sang sắp xếp tuần tự)")
         ax.set_ylabel("Thời gian median (ms)")
         ax.grid(axis="x", visible=False)
-        ax.set_title(f"sort: ms_par theo cutoff – {DIST_VI.get(dist, dist)}, n = {fmt_n(g['n'].iloc[0])}, "
+        ax.set_title(f"sort: ms_par theo cutoff - {DIST_VI.get(dist, dist)}, n = {fmt_n(g['n'].iloc[0])}, "
                      f"p = {g['threads'].iloc[0]}")
         save(fig, os.path.join(out, f"sort_cutoff_{dist}.png"), made)
 

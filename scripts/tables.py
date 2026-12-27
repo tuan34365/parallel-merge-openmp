@@ -46,7 +46,8 @@ import re
 import numpy as np
 import pandas as pd
 
-DIST_VI = {"random": "ngẫu nhiên", "nearly_sorted": "gần sắp xếp", "dup_heavy": "nhiều trùng"}
+# Tên phân phối giữ nguyên tiếng Anh như trong code và CSV (không dịch); dạng LaTeX vì in vào bảng .tex.
+DIST_VI = {"random": "random", "nearly_sorted": "nearly\\_sorted", "dup_heavy": "dup\\_heavy"}
 DISTS = ["random", "nearly_sorted", "dup_heavy"]
 ALGO_VI = {
     ("dot", "seq"): "seq", ("dot", "reduction"): "reduction", ("dot", "partial"): "partial",
