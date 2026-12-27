@@ -62,7 +62,7 @@ Phân hoạch & Phân rã miền dữ liệu: mỗi chỉ số $i$ là một tá
 Truyền thông & Các tác vụ nhân không trao đổi dữ liệu. Truyền thông chỉ có ở bước cộng gộp: một phép thu gọn
             (\emph{reduction}) toàn cục, theo sơ đồ cây cần $\lceil \log_2 n \rceil$ bước. Nếu mọi tác vụ cộng thẳng vào
             một biến chung thì có tranh chấp dữ liệu (\emph{race condition}). \\
-Gộp & Gom $n$ tác vụ (cỡ $10^6$--$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
+Gộp & Gom $n$ tác vụ (cỡ $10^6$-$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
          $\bigl[\lfloor tn/p \rfloor,\ \lfloor (t+1)n/p \rfloor\bigr)$. Mỗi khối cộng vào một tổng cục bộ; phép thu gọn
          toàn cục chỉ còn cộng $p$ tổng thay vì $n$ tích. \\
 Ánh xạ & Gán tĩnh khối $t$ cho luồng $t$ (\texttt{schedule(static)}): mọi phần tử có chi phí như nhau nên không cần
@@ -111,7 +111,7 @@ $\lceil \log_2 p \rceil$ bước nếu theo sơ đồ cây. Do đó
   \label{eq:dot-tp}
 \end{equation}
 Công thức~\eqref{eq:dot-tp} ứng với thu gọn theo cây. Cài đặt của nhóm và libgomp gộp lần lượt $p$ tổng, tức
-$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể. Theo mô hình work--span
+$O(n/p + p)$; với $p \le 32$ và $n \ge 10^6$, khác biệt này không đáng kể. Theo mô hình work-span
 (mục~\ref{ssec:mohinh}), tổng công việc là $T_1 = \Theta(n)$ và đường găng là $T_\infty = \Theta(\log n)$, nên bản thân
 bài toán có độ song song $T_1/T_\infty = \Theta(n/\log n)$, rất lớn so với số lõi của máy.
 Theo mô hình này $S(p) \approx p$ khi $n \gg p$. Trên máy thật, $S(p)$ còn bị chặn bởi ba yếu tố: băng thông bộ nhớ
@@ -260,8 +260,8 @@ $B_{peak} = 89{,}6$~GB/s của RAM (giả định hai kênh, mục~\ref{ssec:chi
 là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Nói theo mô hình
 Roofline~\cite{williams2009} (mục~\ref{ssec:mohinh}), với $I = 0{,}125$ FLOP/byte thì trần do bộ nhớ là
 $I \cdot B_{peak} = 0{,}125 \times 89{,}6 = 11{,}2$~GFLOP/s; bản tuần tự đạt $2n/\tilde t_{seq} \approx 1{,}5$~GFLOP/s và
-\texttt{reduction} với 8 luồng đạt khoảng 6,3~GFLOP/s. Tỉ lệ tuần tự Karp--Flatt của \texttt{reduction}
-(Bảng~\ref{tab:karpflatt}) cho cùng kết luận: gần 0 tới $p = 4$ rồi tăng lên 0,13--0,22 từ $p = 8$, tức phần mất mát
+\texttt{reduction} với 8 luồng đạt khoảng 6,3~GFLOP/s. Tỉ lệ tuần tự Karp-Flatt của \texttt{reduction}
+(Bảng~\ref{tab:karpflatt}) cho cùng kết luận: gần 0 tới $p = 4$ rồi tăng lên 0,13-0,22 từ $p = 8$, tức phần mất mát
 lớn dần theo $p$ chứ không phải do một đoạn mã tuần tự cố định. Ở $n = 10^6$
 ($p = 16$), \texttt{reduction} chỉ mất 1,11~ms so với 1,29~ms của bản tuần tự (Bảng~\ref{tab:dot-d1}): chi phí đánh
 thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với khối lượng tính, nên song song hóa gần như không có lợi.
@@ -270,7 +270,7 @@ thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với 
 Tỉ số thời gian \texttt{partial}/\texttt{partial\_pad} đo trực tiếp chi phí của false sharing, vì hai bản chỉ khác
 nhau ở vị trí các ô tổng trong bộ nhớ. Với $n = 10^8$, tỉ số này là 0,97 tại $p = 1$ (không có luồng nào khác để
 tranh dòng cache), rồi tăng lên 2,4 ($p = 2$), 5,7 ($p = 4$), 8,4 ($p = 8$), 8,2 ($p = 16$) và giảm còn 5,0 tại
-$p = 32$. Hệ quả là \texttt{partial} chậm hơn cả bản tuần tự ở mọi số luồng (speedup 0,17--0,66), và tại $p = 4$
+$p = 32$. Hệ quả là \texttt{partial} chậm hơn cả bản tuần tự ở mọi số luồng (speedup 0,17-0,66), và tại $p = 4$
 còn chậm hơn chính nó ở $p = 1$ (744~ms so với 513~ms): thêm luồng làm chương trình chậm đi. Tỉ số lớn nhất ở
 $p = 8$ và $p = 16$, khi 8 hoặc 16 ô \texttt{double} chỉ chiếm 64 hoặc 128 byte, tức một đến ba dòng cache, nên
 nhiều luồng cùng tranh một dòng. Với $p = 32$, mỗi dòng cache vẫn chứa 8 ô nhưng chỉ 16 luồng thật sự chạy đồng thời,
@@ -284,11 +284,11 @@ Do bị chặn bởi việc ghi ô tổng chứ không bởi băng thông đọc
 
 \paragraph{Hiệu suất (efficiency).}
 Hình~\ref{fig:dot-efficiency} cho thấy hiệu suất $E(p) = S(p)/p$ của các phương án ở lượt D2. Với \texttt{reduction},
-$E$ giữ ở mức 0,96--0,97 khi $p \le 4$, tức gần như không lãng phí luồng nào, rồi giảm mạnh còn 0,52 tại $p = 8$, 0,24
+$E$ giữ ở mức 0,96-0,97 khi $p \le 4$, tức gần như không lãng phí luồng nào, rồi giảm mạnh còn 0,52 tại $p = 8$, 0,24
 tại $p = 16$ và 0,13 tại $p = 32$: từ $p = 8$, thêm luồng không làm tăng speedup vì băng thông bộ nhớ đã bão hòa, nên
 mỗi luồng thêm vào chủ yếu ngồi chờ dữ liệu. \texttt{partial\_pad} có $E$ khoảng 0,25 ở mọi $p \le 8$: nó tăng tốc tuyến
 tính so với chính nó, nhưng mỗi luồng chậm hơn bản tuần tự khoảng 4 lần vì \texttt{volatile}. \texttt{partial} có $E$
-dưới 0,26 ở mọi số luồng và chỉ còn 0,02--0,03 khi $p \ge 8$.
+dưới 0,26 ở mọi số luồng và chỉ còn 0,02-0,03 khi $p \ge 8$.
 
 \begin{figure}[ht]
 \centering
@@ -300,8 +300,8 @@ dưới 0,26 ở mọi số luồng và chỉ còn 0,02--0,03 khi $p \ge 8$.
 \paragraph{Độ phân tán của phép đo.}
 Mỗi cấu hình đo 5 lần (mục~\ref{ssec:quytrinh}); Hình~\ref{fig:dot-boxplot} biểu diễn phân bố 5 lần đo đó. Ở lượt D2,
 \texttt{reduction} có $\mathit{IQR}/\tilde t$ không quá 2,5\% ở mọi $p$ trừ $p = 8$ (6,7\%), và \texttt{partial} không quá
-9,5\%; cấu hình dao động mạnh nhất là \texttt{partial\_pad} tại $p = 16$ với 21\% (trung vị 46,9~ms, min--max
-35,6--59,9~ms). Dao động lớn hơn nhiều ở lượt D1 với $n$ nhỏ và $p = L = 16$: \texttt{check\_report.txt} ghi
+9,5\%; cấu hình dao động mạnh nhất là \texttt{partial\_pad} tại $p = 16$ với 21\% (trung vị 46,9~ms, min-max
+35,6-59,9~ms). Dao động lớn hơn nhiều ở lượt D1 với $n$ nhỏ và $p = L = 16$: \texttt{check\_report.txt} ghi
 \texttt{reduction} với $n = 10^6$ có $\mathit{IQR}/\tilde t = 114\%$, vì phép đo chỉ dài khoảng 1~ms và chương trình
 dùng hết 16 luồng logic nên mọi tiến trình nền của hệ điều hành đều chen vào một luồng của nó
 (mục~\ref{ssec:phantan}). Vì vậy các kết luận ở trên chỉ dựa vào lượt D2 với $n = 10^8$, nơi phép đo dài hàng chục
@@ -317,7 +317,7 @@ mili giây và ổn định.
 \paragraph{Thời gian theo phạm vi.}
 Theo cách tách thời gian ở mục~\ref{ssec:quytrinh}, với $n = 10^8$ thời gian khởi tạo $t_{init}$ (cấp phát và sinh hai
 vector, chạy tuần tự) có trung vị khoảng 3,5~giây, trong khi thời gian thuật toán $t_{alg}$ của \texttt{reduction} chỉ
-32--134~ms, tức nhỏ hơn 26--111 lần. Thời gian I/O bằng 0 vì dữ liệu sinh trong bộ nhớ, và tích vô hướng không có pha
+32-134~ms, tức nhỏ hơn 26-111 lần. Thời gian I/O bằng 0 vì dữ liệu sinh trong bộ nhớ, và tích vô hướng không có pha
 phân hoạch riêng ($t_{partition} = 0$). Nếu tính speedup trên tổng thời gian $t_{total}$, phần khởi tạo tuần tự sẽ
 chiếm gần hết và speedup của mọi phương án đều xấp xỉ 1; đây là lý do mọi speedup trong chương được tính trên
 $t_{alg}$. Trong ứng dụng thật, tích vô hướng thường là một bước bên trong thuật toán lớn hơn (ví dụ mỗi vòng lặp của

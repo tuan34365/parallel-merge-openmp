@@ -110,7 +110,7 @@ S3 & sort & ms\_par, cutoff $\in \{1024, 16384, 262144\}$ & random & $n = 5\cdot
 \end{enumerate}
 
 \paragraph{Đồng hồ.}
-Thời gian đo bằng \texttt{std::chrono::steady\_clock} (đơn điệu; trên Linux dựa trên \texttt{CLOCK\_MONOTONIC}, trên MinGW dựa trên \texttt{QueryPerformanceCounter}). Lựa chọn này có từ khi chạy thử trên Windows với MinGW: chương trình \texttt{bench/clock\_resolution.cpp} cho thấy ở đó \texttt{omp\_get\_wtime()} chỉ nhảy theo bước cỡ 1~ms, có lúc 15--16~ms, nên phép đo dưới 1~ms ra 0. Trên máy đo (WSL2), cùng chương trình cho bước nhảy trung vị 0,04~µs với cả \texttt{omp\_get\_wtime()} lẫn \texttt{steady\_clock} (\texttt{results/clock\_resolution.txt}), nhỏ hơn hàng nghìn lần phép đo ngắn nhất của ma trận, nên độ phân giải đồng hồ không ảnh hưởng tới kết quả.
+Thời gian đo bằng \texttt{std::chrono::steady\_clock} (đơn điệu; trên Linux dựa trên \texttt{CLOCK\_MONOTONIC}, trên MinGW dựa trên \texttt{QueryPerformanceCounter}). Lựa chọn này có từ khi chạy thử trên Windows với MinGW: chương trình \texttt{bench/clock\_resolution.cpp} cho thấy ở đó \texttt{omp\_get\_wtime()} chỉ nhảy theo bước cỡ 1~ms, có lúc 15-16~ms, nên phép đo dưới 1~ms ra 0. Trên máy đo (WSL2), cùng chương trình cho bước nhảy trung vị 0,04~µs với cả \texttt{omp\_get\_wtime()} lẫn \texttt{steady\_clock} (\texttt{results/clock\_resolution.txt}), nhỏ hơn hàng nghìn lần phép đo ngắn nhất của ma trận, nên độ phân giải đồng hồ không ảnh hưởng tới kết quả.
 
 \paragraph{Các phạm vi thời gian.}
 Mỗi dòng CSV tách thời gian thành các phạm vi theo yêu cầu đề (Bảng~\ref{tab:phamvi}).
@@ -159,10 +159,10 @@ Nhỏ nhất, lớn nhất & $x_{(1)}$, $x_{(5)}$ & \texttt{min\_ms}, \texttt{ma
 \end{tabular}
 \end{table}
 
-Tứ phân vị tính bằng nội suy tuyến tính (\texttt{numpy.percentile}, phương pháp mặc định, loại 7 theo Hyndman--Fan): vị trí của phân vị $q$ là $h = (R-1)q + 1$, với $R = 5$ rơi đúng vào các vị trí 2 và 4. Độ lệch chuẩn chia cho $R - 1$. Hai lựa chọn này được nêu rõ vì phần mềm khác có thể cho $Q_1, Q_3$ khác.
+Tứ phân vị tính bằng nội suy tuyến tính (\texttt{numpy.percentile}, phương pháp mặc định, loại 7 theo Hyndman-Fan): vị trí của phân vị $q$ là $h = (R-1)q + 1$, với $R = 5$ rơi đúng vào các vị trí 2 và 4. Độ lệch chuẩn chia cho $R - 1$. Hai lựa chọn này được nêu rõ vì phần mềm khác có thể cho $Q_1, Q_3$ khác.
 
 \paragraph{Vì sao dùng trung vị.}
-Thời gian chạy trên máy tính cá nhân có phân phối lệch phải: nhiễu từ hệ điều hành (ngắt, tiến trình nền, thay đổi xung nhịp) chỉ làm chương trình chậm đi, không làm nhanh hơn. Với $R = 5$, một lần đo bất thường kéo trung bình lệch đáng kể nhưng không đổi trung vị. Vì vậy trung vị là đại lượng đại diện; $\mathit{IQR}$ và khoảng min--max cho biết độ ổn định; độ lệch chuẩn được báo cáo theo yêu cầu đề nhưng cần đọc thận trọng vì nhạy với ngoại lai.
+Thời gian chạy trên máy tính cá nhân có phân phối lệch phải: nhiễu từ hệ điều hành (ngắt, tiến trình nền, thay đổi xung nhịp) chỉ làm chương trình chậm đi, không làm nhanh hơn. Với $R = 5$, một lần đo bất thường kéo trung bình lệch đáng kể nhưng không đổi trung vị. Vì vậy trung vị là đại lượng đại diện; $\mathit{IQR}$ và khoảng min-max cho biết độ ổn định; độ lệch chuẩn được báo cáo theo yêu cầu đề nhưng cần đọc thận trọng vì nhạy với ngoại lai.
 
 Mọi bảng số ở mục~\ref{sec:merge-ketqua} và~\ref{sec:dot-thucnghiem} được \texttt{scripts/tables.py} sinh tự động từ \texttt{results/summary/}, với quy tắc làm tròn thống nhất: thời gian 3 chữ số có nghĩa (ms), speedup và efficiency 2 chữ số thập phân, băng thông 1 chữ số thập phân. Cấu hình nằm trong hai lượt đo (ví dụ M1 và M2 ở $p = 16$) được đo hai lần nên có hai số khác nhau; mỗi bảng ghi rõ lượt đo.
 
@@ -217,7 +217,7 @@ p\,T_p = \underbrace{T_{seq}}_{\text{có ích}}
 \end{equation}
 Chia hai vế cho $p\,T_p$ thì phần ``có ích'' chính là efficiency $E(p)$, ba phần còn lại là chi phí phụ. Phần \emph{phình} là thời gian trộn tăng thêm dù khối lượng việc không đổi: các luồng tranh băng thông, dùng chung lõi qua SMT, xung nhịp giảm, hoặc bị hệ điều hành ngắt khi đang trộn. Phần \emph{lệch} là thời gian chờ luồng chậm nhất. $T_{sync}$ gồm đánh thức đội luồng, tìm điểm cắt, chờ được xếp lịch lần đầu và rào chắn ngầm ở cuối.
 
-\paragraph{Luật Amdahl và tỉ lệ tuần tự Karp--Flatt.}
+\paragraph{Luật Amdahl và tỉ lệ tuần tự Karp-Flatt.}
 Nếu một tỉ lệ $f$ của $T_{seq}$ không song song hóa được thì theo luật Amdahl~\cite{amdahl1967}
 \begin{equation}
 S(p) \le \frac{1}{f + (1-f)/p} < \frac1f .
@@ -230,7 +230,7 @@ f(p) = \frac{1/S(p) - 1/p}{1 - 1/p}.
 \end{equation}
 Nếu $f(p)$ gần như không đổi theo $p$, mất mát có dạng một phần tuần tự cố định; nếu $f(p)$ tăng theo $p$, mất mát đến từ chi phí lớn dần theo số luồng. $f(p)$ gộp mọi loại mất mát, nên $f$ lớn chưa chắc chương trình có đoạn mã tuần tự.
 
-\paragraph{Work--span và cận Brent.}
+\paragraph{Work-span và cận Brent.}
 Gọi $T_1$ là tổng công việc và $T_\infty$ là độ dài đường găng (thời gian khi có vô hạn bộ xử lý). Theo Brent~\cite{brent1974}, nếu bộ lập lịch không để bộ xử lý rảnh khi còn việc thì $T_p \le T_1/p + T_\infty$, nên
 \begin{equation}
 S(p) \ge \frac{T_1}{T_1/p + T_\infty}.
@@ -301,10 +301,10 @@ Toàn bộ 785 lần đo (155 của tích vô hướng, 375 của merge, 255 c�
 \end{figure}
 
 \paragraph{Bản tuần tự phụ thuộc mạnh vào phân phối.}
-Với $n = m = 5\cdot10^7$, \texttt{merge\_seq} mất 561~ms trên dữ liệu random nhưng chỉ 79,6~ms trên nearly\_sorted và 90,9~ms trên dup\_heavy (Bảng~\ref{tab:merge-m1}), tức chậm hơn 6--7 lần dù lượng dữ liệu như nhau. Nguyên nhân chính là dự đoán rẽ nhánh: với dữ liệu random, kết quả phép so sánh $A_i \le B_j$ gần như ngẫu nhiên nên bộ dự đoán sai khoảng một nửa số lần, mỗi lần sai mất hàng chục chu kỳ; với nearly\_sorted, phép so sánh cho cùng kết quả trong những đoạn rất dài, còn với dup\_heavy các giá trị bằng nhau tạo thành khối dài liên tiếp. Riêng nearly\_sorted còn cần ít phép so sánh hơn: khi $A$ cạn, gần một nửa kết quả được chép thẳng từ $B$. Đặc điểm này quyết định cách bài toán mở rộng theo số luồng ở các mục sau.
+Với $n = m = 5\cdot10^7$, \texttt{merge\_seq} mất 561~ms trên dữ liệu random nhưng chỉ 79,6~ms trên nearly\_sorted và 90,9~ms trên dup\_heavy (Bảng~\ref{tab:merge-m1}), tức chậm hơn 6-7 lần dù lượng dữ liệu như nhau. Nguyên nhân chính là dự đoán rẽ nhánh: với dữ liệu random, kết quả phép so sánh $A_i \le B_j$ gần như ngẫu nhiên nên bộ dự đoán sai khoảng một nửa số lần, mỗi lần sai mất hàng chục chu kỳ; với nearly\_sorted, phép so sánh cho cùng kết quả trong những đoạn rất dài, còn với dup\_heavy các giá trị bằng nhau tạo thành khối dài liên tiếp. Riêng nearly\_sorted còn cần ít phép so sánh hơn: khi $A$ cạn, gần một nửa kết quả được chép thẳng từ $B$. Đặc điểm này quyết định cách bài toán mở rộng theo số luồng ở các mục sau.
 
 \paragraph{Ngưỡng có lợi của song song hóa (RQ2).}
-Ở $p = 16$, cả v1 và v2 đều nhanh hơn bản tuần tự với mọi phân phối từ $n = m = 10^7$: speedup của v2 là 4,94 (random), 1,89 (nearly\_sorted) và 2,64 (dup\_heavy), tăng lên 9,32; 2,36 và 2,72 ở $5\cdot10^7$. Ở $n = m = 10^5$, thời gian tuần tự chỉ 0,15--1,02~ms, cùng bậc với chi phí đánh thức 16 luồng và rào chắn cuối vùng song song, nên bản song song chậm hơn trên nearly\_sorted và dup\_heavy (speedup 0,02--0,38). Ở $10^6$, chỉ dữ liệu random có lợi rõ.
+Ở $p = 16$, cả v1 và v2 đều nhanh hơn bản tuần tự với mọi phân phối từ $n = m = 10^7$: speedup của v2 là 4,94 (random), 1,89 (nearly\_sorted) và 2,64 (dup\_heavy), tăng lên 9,32; 2,36 và 2,72 ở $5\cdot10^7$. Ở $n = m = 10^5$, thời gian tuần tự chỉ 0,15-1,02~ms, cùng bậc với chi phí đánh thức 16 luồng và rào chắn cuối vùng song song, nên bản song song chậm hơn trên nearly\_sorted và dup\_heavy (speedup 0,02-0,38). Ở $10^6$, chỉ dữ liệu random có lợi rõ.
 
 Hai cấu hình nhỏ cho số bất thường và cần đọc thận trọng: v2 trên random $n = m = 10^6$ đạt speedup 13,83 (0,776~ms so với 10,7~ms), trong khi v1 cùng cấu hình chỉ 1,17; v2 trên random $10^5$ lại chậm hơn tuần tự 3 lần. Chênh lệch ở $10^6$ không đến từ thuật toán: luồng chậm nhất trộn mất 0,77~ms ở v2 và 1,53~ms ở v1, phần còn lại của 9,21~ms ở v1 là thời gian đánh thức luồng và chờ xếp lịch (\texttt{loadbalance.csv}). Cấu hình $10^5$ có $\mathit{IQR}/\tilde t = 241\%$, và cặp $10^5 \to 10^6$ của v2 bị \texttt{check\_report.txt} cảnh báo vì thời gian giảm khi $n$ tăng 10 lần (mục~\ref{ssec:phantan}). Speedup 13,83 vì vậy phản ánh trường hợp thuận lợi, khi 16 luồng gần như không phải chờ: phần thời gian ngoài phép trộn của luồng chậm nhất chỉ 0,013~ms. Cache không giải thích được con số này: ba mảng $A$, $B$, $C$ ở kích thước đó chiếm $4 + 4 + 8 = 16$~MB, xấp xỉ cả L3, và bản tuần tự trên random cũng không nhanh hơn đáng kể khi mảng nhỏ đi (5,4~ns mỗi phần tử ở $10^6$ so với 5,6~ns ở $5\cdot10^7$). Ở các kích thước này thời gian chờ có thể lớn hơn thời gian trộn, nên nhóm không dùng hai con số này để kết luận. Kết luận về ngưỡng chỉ dựa trên các kích thước từ $10^7$, nơi $\mathit{IQR}$ không quá khoảng một phần ba trung vị và mọi phân phối đều cho speedup lớn hơn 1. Vì lượt M1 chỉ đo ở $p = L$, ngưỡng với số luồng nhỏ hơn có thể thấp hơn nhưng không được đo.
 
@@ -333,13 +333,13 @@ Hai cấu hình nhỏ cho số bất thường và cần đọc thận trọng: 
 \bang{tab_merge_M2}
 \end{table}
 
-\paragraph{Chi phí phụ ở $p = 1$.} Speedup tại $p = 1$ nằm trong khoảng 0,95--1,08 với mọi phân phối và cả hai bản (Bảng~\ref{tab:merge-m2}): chi phí dựng vùng song song và tìm điểm cắt không đáng kể so với 50--560~ms của phép trộn ở kích thước này. Các giá trị lớn hơn 1 chỉ là dao động đo.
+\paragraph{Chi phí phụ ở $p = 1$.} Speedup tại $p = 1$ nằm trong khoảng 0,95-1,08 với mọi phân phối và cả hai bản (Bảng~\ref{tab:merge-m2}): chi phí dựng vùng song song và tìm điểm cắt không đáng kể so với 50-560~ms của phép trộn ở kích thước này. Các giá trị lớn hơn 1 chỉ là dao động đo.
 
 \paragraph{Dữ liệu random mở rộng tốt.}
-Speedup của v2 tăng gần tuyến tính tới $p = P = 8$ (1,91; 3,45; 6,80 với $p = 2, 4, 8$; efficiency 0,85 tại $p = 8$), rồi tăng tiếp nhưng chậm lại: 8,18 tại $p = 16$ và 9,02 tại $p = 32$; v1 cho kết quả tương đương (6,81; 8,86; 9,32). Phần tăng từ $p = 8$ lên $p = 16$, khoảng 20--30\% theo trung vị, phù hợp với giả thuyết SMT: khi một luồng đang chờ sau một lần dự đoán rẽ nhánh sai, luồng thứ hai trên cùng lõi dùng đơn vị thực thi đang rảnh. Tuy nhiên chưa thể khẳng định, vì 5 lần đo của v2 tại $p = 16$ giảm dần từ 91,0 xuống 39,4~ms (mục~\ref{ssec:phantan}): tính theo từng lần đo, speedup nằm ở bất kỳ đâu từ 6,0 tới 13,9. Với $p = 32 = 2L$, thời gian không xấu đi (v1: 58,5~ms so với 61,6~ms ở $p = 16$), dù phần thời gian ngoài phép trộn của luồng chậm nhất tăng lên 6--10~ms: phần tăng này được bù bởi thời gian trộn của luồng chậm nhất giảm.
+Speedup của v2 tăng gần tuyến tính tới $p = P = 8$ (1,91; 3,45; 6,80 với $p = 2, 4, 8$; efficiency 0,85 tại $p = 8$), rồi tăng tiếp nhưng chậm lại: 8,18 tại $p = 16$ và 9,02 tại $p = 32$; v1 cho kết quả tương đương (6,81; 8,86; 9,32). Phần tăng từ $p = 8$ lên $p = 16$, khoảng 20-30\% theo trung vị, phù hợp với giả thuyết SMT: khi một luồng đang chờ sau một lần dự đoán rẽ nhánh sai, luồng thứ hai trên cùng lõi dùng đơn vị thực thi đang rảnh. Tuy nhiên chưa thể khẳng định, vì 5 lần đo của v2 tại $p = 16$ giảm dần từ 91,0 xuống 39,4~ms (mục~\ref{ssec:phantan}): tính theo từng lần đo, speedup nằm ở bất kỳ đâu từ 6,0 tới 13,9. Với $p = 32 = 2L$, thời gian không xấu đi (v1: 58,5~ms so với 61,6~ms ở $p = 16$), dù phần thời gian ngoài phép trộn của luồng chậm nhất tăng lên 6-10~ms: phần tăng này được bù bởi thời gian trộn của luồng chậm nhất giảm.
 
 \paragraph{Dữ liệu nearly\_sorted và dup\_heavy bão hòa sớm.}
-Trên nearly\_sorted, speedup của v2 chỉ đạt 1,42; 1,91; 2,39 với $p = 2, 4, 8$ rồi đứng yên quanh 2,4 tới $p = 32$; v1 còn thấp hơn, tối đa 1,77. Trên dup\_heavy, cả hai bản dừng trong khoảng 2,66--2,95 từ $p = 8$. Efficiency tại $p = 8$ chỉ còn 0,30 (v2, nearly\_sorted) và 0,33--0,37 (dup\_heavy). Bản tuần tự trên hai phân phối này đã nhanh gấp 6--7 lần random, tức đã đọc ghi bộ nhớ ở tốc độ cao (10,5 và 9,2~GB/s, Bảng~\ref{tab:bandwidth}); thêm luồng nhanh chóng chạm giới hạn băng thông bộ nhớ chung (mục~\ref{ssec:bangthong}).
+Trên nearly\_sorted, speedup của v2 chỉ đạt 1,42; 1,91; 2,39 với $p = 2, 4, 8$ rồi đứng yên quanh 2,4 tới $p = 32$; v1 còn thấp hơn, tối đa 1,77. Trên dup\_heavy, cả hai bản dừng trong khoảng 2,66-2,95 từ $p = 8$. Efficiency tại $p = 8$ chỉ còn 0,30 (v2, nearly\_sorted) và 0,33-0,37 (dup\_heavy). Bản tuần tự trên hai phân phối này đã nhanh gấp 6-7 lần random, tức đã đọc ghi bộ nhớ ở tốc độ cao (10,5 và 9,2~GB/s, Bảng~\ref{tab:bandwidth}); thêm luồng nhanh chóng chạm giới hạn băng thông bộ nhớ chung (mục~\ref{ssec:bangthong}).
 
 \subsection{So sánh v1 và Merge Path (RQ1)}
 \label{ssec:v1v2}
@@ -352,13 +352,13 @@ Trên nearly\_sorted, speedup của v2 chỉ đạt 1,42; 1,91; 2,39 với $p = 
 \bang{tab_v1_vs_v2}
 \end{table}
 
-\paragraph{Nearly\_sorted: v2 nhanh hơn khoảng 1,2--1,4 lần từ $p = 4$.}
+\paragraph{Nearly\_sorted: v2 nhanh hơn khoảng 1,2-1,4 lần từ $p = 4$.}
 Tỉ số v1/v2 là 1,29; 1,41; 1,39; 1,38 với $p = 4, 8, 16, 32$ (Bảng~\ref{tab:v1v2}); lần chạy M2 đầu tiên (\texttt{run\_all.log}) cho 1,31; 1,21; 1,31; 1,42, còn lượt M1 đo riêng ở $p = 16$ cho 1,28 (Bảng~\ref{tab:merge-m1}). Speedup đo được của v1 bám sát cận lý thuyết $2p/(p+1)$ ở Bảng~\ref{tab:merge-lambda}: 1,34; 1,48; 1,70; 1,77 so với cận 1,33; 1,60; 1,78; 1,88 tại $p = 2, 4, 8, 16$. Cận này giả định thời gian tỉ lệ với số phần tử; ở $p = 2$ số đo vượt cận 0,01, nằm trong dao động đo. Như vậy trên dữ liệu này, v1 bị giới hạn bởi đúng cơ chế mất cân bằng tải đã phân tích ở mục~\ref{subsec:merge-canbang}.
 
 Mức cải thiện 1,4 lần nhỏ hơn nhiều so với tỉ số mất cân bằng $\lambda_e = 8{,}5$ của v1 tại $p = 16$ vì hai bản bị chặn bởi hai giới hạn khác nhau. Luồng cuối của v1 trộn khoảng $5{,}3\cdot10^7$ phần tử một mình, nên thời gian của v1 gần bằng thời gian một lõi đọc ghi lượng dữ liệu đó (luồng nặng nhất mất 41,1~ms tại $p = 16$, tốc độ tương đương bản tuần tự). Ngược lại, v2 chia đều nên chạm giới hạn băng thông của cả hệ thống bộ nhớ (khoảng 26~GB/s theo cách tính $8(n+m)$). Tỉ số giữa hai giới hạn này, chứ không phải $\lambda_e$, quyết định mức lợi của Merge Path.
 
 \paragraph{Random và dup\_heavy: hai bản ngang nhau.}
-Tỉ số v1/v2 trên random nằm trong 0,92--1,20 và trên dup\_heavy trong 0,88--1,03, không có xu hướng theo $p$; các giá trị lệch khỏi 1 nhiều nhất (1,20 tại $p = 4$ trên random) rơi vào cấu hình có $\mathit{IQR}/\tilde t$ 18\% nên nằm trong mức dao động đo. Điều này khớp với phân tích: khi $A$ và $B$ xen kẽ đều, mỗi đoạn $A$ của v1 kéo theo xấp xỉ $m/p$ phần tử $B$, nên v1 vốn đã gần cân bằng (mục~\ref{ssec:canbang}) và v2 không còn gì để cải thiện; chi phí tìm co\_rank của v2 cũng không đủ lớn để làm nó chậm hơn (mục~\ref{ssec:phanra}).
+Tỉ số v1/v2 trên random nằm trong 0,92-1,20 và trên dup\_heavy trong 0,88-1,03, không có xu hướng theo $p$; các giá trị lệch khỏi 1 nhiều nhất (1,20 tại $p = 4$ trên random) rơi vào cấu hình có $\mathit{IQR}/\tilde t$ 18\% nên nằm trong mức dao động đo. Điều này khớp với phân tích: khi $A$ và $B$ xen kẽ đều, mỗi đoạn $A$ của v1 kéo theo xấp xỉ $m/p$ phần tử $B$, nên v1 vốn đã gần cân bằng (mục~\ref{ssec:canbang}) và v2 không còn gì để cải thiện; chi phí tìm co\_rank của v2 cũng không đủ lớn để làm nó chậm hơn (mục~\ref{ssec:phanra}).
 
 \subsection{Cân bằng tải}
 \label{ssec:canbang}
@@ -382,7 +382,7 @@ Tỉ số v1/v2 trên random nằm trong 0,92--1,20 và trên dup\_heavy trong 0
 Trên nearly\_sorted, $\lambda_e$ của v1 bằng đúng $1{,}50$; $2{,}50$; $4{,}50$; $8{,}50$; $16{,}50$ với $p = 2, 4, 8, 16, 32$ (Bảng~\ref{tab:loadbalance}), trùng với công thức $(p+1)/2$ ở mục~\ref{subsec:merge-canbang}. Hình~\ref{fig:merge-loadbalance} cho thấy rõ: 15 luồng đầu mỗi luồng trộn khoảng 3,1 triệu phần tử của $A$, còn luồng cuối trộn hơn 53 triệu phần tử. Phần chồng lấn 1\% giữa miền giá trị của $A$ và $B$ không làm thay đổi kết quả ở hai chữ số thập phân. Với v2, $\lambda_e = 1{,}00$ ở mọi phân phối và mọi $p$, đúng như thiết kế. Trên dup\_heavy, v1 lệch nhẹ ($\lambda_e$ từ 1,06 tới 1,50) do các khối giá trị bằng nhau dài; trên random, $\lambda_e = 1{,}00$ với cả hai bản.
 
 \paragraph{Thời gian và chi phí chờ.}
-Mất cân bằng thời gian $\lambda_\tau$ của v1 trên nearly\_sorted (1,41 tới 3,34 với $p = 2$ tới $16$) nhỏ hơn $\lambda_e$, vì các luồng nhẹ chạy đồng thời phải chia nhau băng thông bộ nhớ nên mỗi phần tử tốn thời gian hơn, trong khi luồng nặng chạy một mình ở cuối. Tổng thời gian chờ ở rào chắn $W$ của v1 tại $p = 16$ là 457~ms, tức khoảng 69\% tổng thời gian của 16 luồng ($16 \times 41{,}1$~ms) là thời gian ngồi chờ; với v2 con số là 97,9~ms, khoảng 23\%. Ngay cả khi số phần tử bằng nhau, $\lambda_\tau$ của v2 vẫn ở mức 1,2--1,3 với $p \le 16$: các luồng không chạy cùng tốc độ vì tranh băng thông và bị hệ điều hành ngắt. Trên nearly\_sorted còn có một nguyên nhân hệ thống: đoạn chỉ chép nốt $B$ rẻ hơn đoạn phải so sánh (ở $p = 2$, hai luồng mất 53,6 và 30,9~ms dù số phần tử bằng nhau), nên chia đều số phần tử chưa chắc chia đều thời gian. Tại $p = 32$, $\lambda_\tau$ của v2 tăng lên 2,88 vì 32 luồng phải chia nhau 16 luồng phần cứng: luồng nào bị hệ điều hành tạm dừng khi đang trộn thì $\tau_i$ của nó gồm cả lúc bị dừng, nên có lần đo $\tau_i$ trải từ 2,4 tới 29,7~ms dù mọi luồng trộn cùng số phần tử. Thời gian chờ được xếp lịch lần đầu không nằm trong $\tau_i$.
+Mất cân bằng thời gian $\lambda_\tau$ của v1 trên nearly\_sorted (1,41 tới 3,34 với $p = 2$ tới $16$) nhỏ hơn $\lambda_e$, vì các luồng nhẹ chạy đồng thời phải chia nhau băng thông bộ nhớ nên mỗi phần tử tốn thời gian hơn, trong khi luồng nặng chạy một mình ở cuối. Tổng thời gian chờ ở rào chắn $W$ của v1 tại $p = 16$ là 457~ms, tức khoảng 69\% tổng thời gian của 16 luồng ($16 \times 41{,}1$~ms) là thời gian ngồi chờ; với v2 con số là 97,9~ms, khoảng 23\%. Ngay cả khi số phần tử bằng nhau, $\lambda_\tau$ của v2 vẫn ở mức 1,2-1,3 với $p \le 16$: các luồng không chạy cùng tốc độ vì tranh băng thông và bị hệ điều hành ngắt. Trên nearly\_sorted còn có một nguyên nhân hệ thống: đoạn chỉ chép nốt $B$ rẻ hơn đoạn phải so sánh (ở $p = 2$, hai luồng mất 53,6 và 30,9~ms dù số phần tử bằng nhau), nên chia đều số phần tử chưa chắc chia đều thời gian. Tại $p = 32$, $\lambda_\tau$ của v2 tăng lên 2,88 vì 32 luồng phải chia nhau 16 luồng phần cứng: luồng nào bị hệ điều hành tạm dừng khi đang trộn thì $\tau_i$ của nó gồm cả lúc bị dừng, nên có lần đo $\tau_i$ trải từ 2,4 tới 29,7~ms dù mọi luồng trộn cùng số phần tử. Thời gian chờ được xếp lịch lần đầu không nằm trong $\tau_i$.
 
 \subsection{Phân rã thời gian và chi phí phân hoạch}
 \label{ssec:phanra}
@@ -397,7 +397,7 @@ Mất cân bằng thời gian $\lambda_\tau$ của v1 trên nearly\_sorted (1,41
 
 Ở $p = 16$, thời gian tìm điểm cắt $t_{partition}$ không quá 0,037~ms (Bảng~\ref{tab:breakdown}). Tính trên mọi cấu hình của M1 và M2, trung vị của nó không quá 0,05~ms và dưới 0,4\% của $t_{alg}$; riêng $n = m = 5\cdot10^7$ là không quá khoảng 0,15\%. Điều này khớp với độ phức tạp ở Bảng~\ref{tab:merge-dophuctap}: mỗi luồng chỉ thực hiện hai lần tìm kiếm nhị phân, mỗi lần tối đa khoảng $\log_2(5\cdot10^7) \approx 26$ bước, so với hàng triệu phép so sánh khi trộn. v2 tốn thời gian phân hoạch nhiều hơn v1 trên nearly\_sorted (0,037 so với 0,013~ms) nhưng chênh lệch không đáng kể. Vì vậy cái giá của cân bằng tải trong Merge Path gần như bằng 0 ở kích thước này.
 
-Ngược lại, thời gian sinh dữ liệu $t_{init}$ là 4,7--12,9 giây (sinh và sắp xếp $10^8$ phần tử, chạy tuần tự), lớn hơn $t_{alg}$ khoảng 145--410 lần. Nếu tính speedup trên $t_{total}$, mọi khác biệt giữa các thuật toán sẽ biến mất, đúng như lý do chọn $t_{alg}$ ở mục~\ref{ssec:quytrinh}. Cột $t_{io}$ bằng 0 vì dữ liệu sinh trong bộ nhớ.
+Ngược lại, thời gian sinh dữ liệu $t_{init}$ là 4,7-12,9 giây (sinh và sắp xếp $10^8$ phần tử, chạy tuần tự), lớn hơn $t_{alg}$ khoảng 145-410 lần. Nếu tính speedup trên $t_{total}$, mọi khác biệt giữa các thuật toán sẽ biến mất, đúng như lý do chọn $t_{alg}$ ở mục~\ref{ssec:quytrinh}. Cột $t_{io}$ bằng 0 vì dữ liệu sinh trong bộ nhớ.
 
 \subsection{Chi phí đồng bộ, truyền thông và phân rã chi phí phụ}
 \label{ssec:dongbo}
@@ -421,13 +421,13 @@ Ngược lại, thời gian sinh dữ liệu $t_{init}$ là 4,7--12,9 giây (sin
 \paragraph{Chi phí đồng bộ.}
 Mỗi lời gọi v1 hoặc v2 chỉ đồng bộ hai lần, lúc đánh thức đội luồng và ở rào chắn ngầm cuối vùng song song; không có khóa hay phép nguyên tử. Vì vậy $T_{sync}$ không phụ thuộc $n$ về mặt thuật toán, chỉ phụ thuộc $p$ và cách hệ điều hành xếp luồng. Bảng~\ref{tab:sync} cho thấy ba vùng:
 \begin{itemize}
-  \item $2 \le p \le P$: $T_{sync}$ chỉ 0,09--0,39~ms, không quá 1\% của $t_{alg}$; ngoại lệ là v1 trên random tại $p = 4$ (2,76~ms; 1,4\%), cấu hình có dao động mạnh;
-  \item $p = L$: 0,9--5,2~ms, tức 2--14\%, vì mọi luồng phần cứng đều bận nên chỉ cần một tiến trình khác chen vào là có luồng bắt đầu trễ;
-  \item $p = 2L$: 6--10~ms, tức 10--28\%. Lúc này một nửa số luồng phải chờ được xếp lịch. Ngoài ra khi số luồng vượt số CPU, libgomp giảm mạnh số vòng quay chờ (mặc định từ 300\,000 xuống 100 vòng) rồi cho luồng ngủ~\cite{libgomp}, nên mỗi lần đồng bộ phải qua hệ điều hành.
+  \item $2 \le p \le P$: $T_{sync}$ chỉ 0,09-0,39~ms, không quá 1\% của $t_{alg}$; ngoại lệ là v1 trên random tại $p = 4$ (2,76~ms; 1,4\%), cấu hình có dao động mạnh;
+  \item $p = L$: 0,9-5,2~ms, tức 2-14\%, vì mọi luồng phần cứng đều bận nên chỉ cần một tiến trình khác chen vào là có luồng bắt đầu trễ;
+  \item $p = 2L$: 6-10~ms, tức 10-28\%. Lúc này một nửa số luồng phải chờ được xếp lịch. Ngoài ra khi số luồng vượt số CPU, libgomp giảm mạnh số vòng quay chờ (mặc định từ 300\,000 xuống 100 vòng) rồi cho luồng ngủ~\cite{libgomp}, nên mỗi lần đồng bộ phải qua hệ điều hành.
 \end{itemize}
 
 \paragraph{Liên hệ với ngưỡng có lợi (RQ2).}
-Vì $T_{sync}$ không giảm khi $n$ nhỏ đi, song song hóa chỉ có lợi khi phần thời gian tiết kiệm được lớn hơn nó: $T_{seq}\,(1 - 1/S^*) > T_{sync}$, với $S^*$ là speedup ở kích thước lớn. Với nearly\_sorted tại $p = 16$, $S^* \approx 2{,}4$ và $T_{sync} \approx 0{,}9$--$4{,}4$~ms cho $T_{seq} > 1{,}5$--$7{,}5$~ms, tức $n = m$ khoảng $10^6$ tới $5\cdot10^6$ (bản tuần tự tốn 0,76~ns mỗi phần tử). Kết quả đo ở Bảng~\ref{tab:merge-m1} phù hợp với ước lượng này: speedup của v2 là 0,99 ở $10^6$ và 1,89 ở $10^7$.
+Vì $T_{sync}$ không giảm khi $n$ nhỏ đi, song song hóa chỉ có lợi khi phần thời gian tiết kiệm được lớn hơn nó: $T_{seq}\,(1 - 1/S^*) > T_{sync}$, với $S^*$ là speedup ở kích thước lớn. Với nearly\_sorted tại $p = 16$, $S^* \approx 2{,}4$ và $T_{sync} \approx 0{,}9$-$4{,}4$~ms cho $T_{seq} > 1{,}5$-$7{,}5$~ms, tức $n = m$ khoảng $10^6$ tới $5\cdot10^6$ (bản tuần tự tốn 0,76~ns mỗi phần tử). Kết quả đo ở Bảng~\ref{tab:merge-m1} phù hợp với ước lượng này: speedup của v2 là 0,99 ở $10^6$ và 1,89 ở $10^7$.
 
 \paragraph{Truyền thông.}
 Trong bộ nhớ chung không có thông điệp; truyền thông là dữ liệu đi qua cache và RAM. Hai mảng $A$, $B$ chỉ được đọc. Mảng $C$ được ghi thành $p$ đoạn liên tục rời nhau, nên nhiều nhất $p - 1$ dòng cache ở ranh giới bị hai luồng cùng ghi (dưới 2~KB với $p = 32$), không đáng kể so với false sharing ở bản \texttt{partial} của Chương~\ref{ch:dot}. Phần lớn là lưu lượng RAM, từ $8(n+m)$ tới $12(n+m)$ byte, không phụ thuộc $p$; chi phí của nó là việc các luồng phải chia nhau băng thông (mục~\ref{ssec:bangthong}).
@@ -435,7 +435,7 @@ Trong bộ nhớ chung không có thông điệp; truyền thông là dữ liệ
 \paragraph{Thời gian mất đi đâu?}
 Bảng~\ref{tab:overhead} trả lời trực tiếp vì sao Merge Path chỉ nhanh hơn v1 khoảng 1,4 lần trên nearly\_sorted. Tại $p = 8$, v1 mất 60\% thời gian luồng vì lệch tải. Merge Path giảm phần này còn 17\%, nhưng khi cả 8 luồng cùng làm việc thì chúng tranh băng thông, phần phình tăng từ 18\% lên 52\%; phần có ích vì vậy chỉ tăng từ 21\% lên 30\%. Trên dup\_heavy, hai bản đều mất khoảng 55\% cho phần phình, nên cách chia việc không còn quan trọng. Trên random, 85\% thời gian là có ích. Ở $p = 8$ chi phí đồng bộ không quá 1,2\% trong mọi trường hợp.
 
-Tại $p = 16$, phần lệch của v2 cũng tăng (18--32\%) dù số phần tử chia đều, do hai luồng SMT chung lõi và luồng bị ngắt, còn phần đồng bộ lên tới 15,5\%. Các con số ở $p = 16$ lấy từ một lần đo trong khi $T_{sync}$ dao động nhiều giữa các lần (Bảng~\ref{tab:sync}), nên chỉ nên đọc theo bậc độ lớn.
+Tại $p = 16$, phần lệch của v2 cũng tăng (18-32\%) dù số phần tử chia đều, do hai luồng SMT chung lõi và luồng bị ngắt, còn phần đồng bộ lên tới 15,5\%. Các con số ở $p = 16$ lấy từ một lần đo trong khi $T_{sync}$ dao động nhiều giữa các lần (Bảng~\ref{tab:sync}), nên chỉ nên đọc theo bậc độ lớn.
 
 \subsection{Băng thông bộ nhớ hiệu dụng (RQ3)}
 \label{ssec:bangthong}
@@ -463,7 +463,7 @@ Băng thông hiệu dụng lớn nhất đo được là 25,9~GB/s trên nearly\
 Nếu tính cả lưu lượng \emph{write-allocate} khi ghi $C$ (hệ số 1,5), 25,9~GB/s của merge tương ứng khoảng 39~GB/s lưu lượng thật, tức gần 80\% mốc 50,7~GB/s của tích vô hướng; phần còn lại hợp lý vì ghi bộ nhớ thường chậm hơn đọc.
 
 \paragraph{Kết luận cho RQ3: phụ thuộc phân phối.}
-Với nearly\_sorted và dup\_heavy, băng thông tăng tới $p = 8$ rồi đứng yên ở 25--27~GB/s từ $p = 8$ tới $p = 32$, trong khi số luồng tăng 4 lần: bài toán bị \textbf{giới hạn bởi băng thông bộ nhớ}, và đây là lý do speedup của chúng dừng quanh 2,4--2,9 (mục~\ref{ssec:theoluong}). Với random, bản tuần tự chỉ đạt 1,5~GB/s và băng thông tăng đều theo $p$ tới 13,7~GB/s, vẫn còn cách mốc 26~GB/s; ở đây giới hạn là \textbf{độ trễ của dự đoán rẽ nhánh sai trong từng lõi}, nên bài toán mở rộng gần tuyến tính theo số lõi và còn hưởng lợi từ SMT. Trên máy nhiều lõi hơn, merge với dữ liệu random sẽ tiếp tục tăng tốc cho tới khi chạm cùng giới hạn băng thông.
+Với nearly\_sorted và dup\_heavy, băng thông tăng tới $p = 8$ rồi đứng yên ở 25-27~GB/s từ $p = 8$ tới $p = 32$, trong khi số luồng tăng 4 lần: bài toán bị \textbf{giới hạn bởi băng thông bộ nhớ}, và đây là lý do speedup của chúng dừng quanh 2,4-2,9 (mục~\ref{ssec:theoluong}). Với random, bản tuần tự chỉ đạt 1,5~GB/s và băng thông tăng đều theo $p$ tới 13,7~GB/s, vẫn còn cách mốc 26~GB/s; ở đây giới hạn là \textbf{độ trễ của dự đoán rẽ nhánh sai trong từng lõi}, nên bài toán mở rộng gần tuyến tính theo số lõi và còn hưởng lợi từ SMT. Trên máy nhiều lõi hơn, merge với dữ liệu random sẽ tiếp tục tăng tốc cho tới khi chạm cùng giới hạn băng thông.
 
 \paragraph{Đối chiếu với giới hạn băng thông.}
 Bảng~\ref{tab:membound} tính cận $S_{mem}$ của công thức~\eqref{eq:tmem}. Trộn $10^8$ phần tử phải chuyển ít nhất 1,2~GB, mất tối thiểu 23,7~ms, nên speedup trên nearly\_sorted không thể quá 3,2 và trên dup\_heavy không quá 3,7 dù có bao nhiêu lõi. Số đo 2,47 và 2,84 đạt khoảng 77\% cận này. Trên random, bản tuần tự chậm nên cận là 23,1, cao hơn nhiều so với 8 lõi của máy: băng thông không phải là thứ chặn nó.
@@ -476,7 +476,7 @@ Bảng~\ref{tab:membound} tính cận $S_{mem}$ của công thức~\eqref{eq:tme
 \bang{tab_mem_bound}
 \end{table}
 
-Bằng chứng thứ hai là bản tuần tự: khi $n = m$ tăng từ $10^5$ (ba mảng chiếm 1,6~MB, vừa trong L3) lên $5\cdot10^7$ (800~MB), thời gian mỗi phần tử không tăng dần theo kích thước: 5,1--6,0~ns trên random, 0,71--0,87~ns trên nearly\_sorted và 0,79--1,19~ns trên dup\_heavy, trong đó giá trị lớn nhất đều ở $n = m = 10^7$. Như vậy một luồng chưa bị RAM làm chậm; bão hòa chỉ xuất hiện khi nhiều luồng cùng đọc ghi.
+Bằng chứng thứ hai là bản tuần tự: khi $n = m$ tăng từ $10^5$ (ba mảng chiếm 1,6~MB, vừa trong L3) lên $5\cdot10^7$ (800~MB), thời gian mỗi phần tử không tăng dần theo kích thước: 5,1-6,0~ns trên random, 0,71-0,87~ns trên nearly\_sorted và 0,79-1,19~ns trên dup\_heavy, trong đó giá trị lớn nhất đều ở $n = m = 10^7$. Như vậy một luồng chưa bị RAM làm chậm; bão hòa chỉ xuất hiện khi nhiều luồng cùng đọc ghi.
 
 \subsection{Merge sort song song}
 \label{ssec:mergesort}
@@ -505,12 +505,12 @@ Bằng chứng thứ hai là bản tuần tự: khi $n = m$ tăng từ $10^5$ (b
 \end{table}
 
 \paragraph{So với bản tuần tự và \texttt{std::sort}.}
-Với $n = 5\cdot10^7$ và $p = 16$, \texttt{ms\_par} mất 1002~ms trên random, nhanh hơn \texttt{ms\_seq} (6684~ms) 6,67 lần và nhanh hơn \texttt{std::sort} (5430~ms) 5,4 lần; trên nearly\_sorted và dup\_heavy speedup là 4,77 và 6,30 (Bảng~\ref{tab:sort-s1}). \texttt{ms\_seq} chậm hơn \texttt{std::sort} 1,2--1,6 lần, điều có thể dự đoán: \texttt{std::sort} của libstdc++ là introsort sắp tại chỗ, không cần buffer phụ, trong khi merge sort đọc ghi toàn bộ mảng ở mỗi mức đệ quy. Bù lại merge sort ổn định và song song hóa tự nhiên. Ở $n = 10^6$ trên nearly\_sorted, bản song song chậm hơn tuần tự (speedup 0,92) vì mảng gần như đã sắp xếp nên bản tuần tự chỉ mất 16,3~ms.
+Với $n = 5\cdot10^7$ và $p = 16$, \texttt{ms\_par} mất 1002~ms trên random, nhanh hơn \texttt{ms\_seq} (6684~ms) 6,67 lần và nhanh hơn \texttt{std::sort} (5430~ms) 5,4 lần; trên nearly\_sorted và dup\_heavy speedup là 4,77 và 6,30 (Bảng~\ref{tab:sort-s1}). \texttt{ms\_seq} chậm hơn \texttt{std::sort} 1,2-1,6 lần, điều có thể dự đoán: \texttt{std::sort} của libstdc++ là introsort sắp tại chỗ, không cần buffer phụ, trong khi merge sort đọc ghi toàn bộ mảng ở mỗi mức đệ quy. Bù lại merge sort ổn định và song song hóa tự nhiên. Ở $n = 10^6$ trên nearly\_sorted, bản song song chậm hơn tuần tự (speedup 0,92) vì mảng gần như đã sắp xếp nên bản tuần tự chỉ mất 16,3~ms.
 
 \paragraph{Theo số luồng.}
-Khác với merge, merge sort tiếp tục tăng tốc tới $p = 2L$: trên random speedup là 1,78; 2,45; 4,06; 6,67; 9,10 với $p = 2, 4, 8, 16, 32$ (Bảng~\ref{tab:sort-s2}). Phần lớn các tầng đệ quy làm việc trên đoạn nằm gọn trong cache của từng lõi, chỉ vài tầng trên cùng đọc ghi qua RAM, nên merge sort ít bị giới hạn bởi băng thông hơn merge một lượt. Efficiency giảm từ 0,89 ($p = 2$) xuống 0,51 ($p = 8$) và 0,28 ($p = 32$) dù bước trộn ở các mức trên đã được song song hóa bằng Merge Path (mục~\ref{sec:merge-sort}). Các nguyên nhân có thể là: những tầng trên cùng đọc ghi qua RAM và chia nhau băng thông, xung nhịp giảm khi nhiều lõi cùng chạy, và từ $p > 8$ các luồng dùng chung lõi vật lý; nhóm chưa đo riêng từng nguyên nhân. Trên nearly\_sorted speedup thấp nhất (5,80 tại $p = 32$) vì bản tuần tự đã nhanh do dữ liệu gần như có thứ tự.
+Khác với merge, merge sort tiếp tục tăng tốc tới $p = 2L$: trên random speedup là 1,78; 2,45; 4,06; 6,67; 9,10 với $p = 2, 4, 8, 16, 32$ (Bảng~\ref{tab:sort-s2}). Phần lớn các tầng đệ quy làm việc trên đoạn nằm gọn trong cache của từng lõi, chỉ vài tầng trên cùng đọc ghi qua RAM, nên merge sort ít bị giới hạn bởi băng thông hơn merge một lượt. Efficiency giảm từ 0,89 ($p = 2$) xuống 0,51 ($p = 8$) và 0,28 ($p = 32$) dù bước trộn ở các mức trên đã được song song hóa bằng Merge Path (mục~\ref{sec:merge-sort}). Các nguyên nhân có thể là: những tầng trên cùng đọc ghi qua RAM và chia nhau băng thông, xung nhịp giảm khi nhiều lõi cùng chạy, và từ $p > 8$ các luồng dùng chung lõi vật lý; nhóm chưa đo riêng từng nguyên nhân. Trên nearly\_sorted speedup thấp nhất (5,80 tại $p = 32$) vì bản tuần tự đã nhanh do dữ liệu nearly\_sorted gần như đã có thứ tự.
 
-\paragraph{So với cận work--span.}
+\paragraph{So với cận work-span.}
 Bảng~\ref{tab:brent} đặt số đo cạnh cận~\eqref{eq:brent}, với $T_1$ và $T_\infty$ tính theo công thức~\eqref{eq:sort-span}. Tại $p = 2$, speedup trên random (1,78) xấp xỉ cận (1,7). Từ $p = 4$ số đo thấp hơn cận, và khoảng cách rộng dần: 2,45 so với 3,3; 4,06 so với 6,4; 6,67 so với 12,4. Độ song song $T_1/T_\infty$ luôn lớn hơn $p$ ít nhất gần 3 lần, nên thuật toán không thiếu việc để chia; phần thiếu là do mỗi bước trộn tốn thời gian hơn khi nhiều luồng cùng chạy. Chi phí task cũng không phải nguyên nhân chính: ở lượt S3, cutoff 1024 tạo nhiều hơn cutoff 16384 khoảng $6{,}1\cdot10^4$ task mà thời gian không tăng quá mức dao động 45~ms, tức mỗi task không tốn quá khoảng $16 \times 45~\text{ms} / 6{,}1\cdot10^4 \approx 12$~µs thời gian luồng.
 
 \begin{table}[h]
@@ -541,16 +541,16 @@ Một điểm cần lưu ý khi đọc số của merge sort: buffer phụ đư�
 \bang{tab_cutoff_S3}
 \end{table}
 
-Ba giá trị cutoff cho thời gian rất gần nhau: 1016~ms (1024), 1028~ms (16384) và 987~ms (262144) (Bảng~\ref{tab:cutoff}). Cutoff 262144 nhanh nhất nhưng chỉ hơn hai giá trị còn lại 3--4\%, trong khi $\mathit{IQR}$ của chúng là 19--45~ms, tức cùng bậc với chênh lệch. Vì vậy với $n = 5\cdot10^7$ và $p = 16$, \textbf{cutoff trong khoảng $[2^{10}, 2^{18}]$ hầu như không ảnh hưởng tới thời gian}. Lý do: đệ quy chia đôi tới khi đoạn không quá cutoff, nên ngay cả với cutoff lớn nhất vẫn có $2^8 = 256$ đoạn lá, gấp 16 lần số luồng, đủ để chia đều; còn với cutoff nhỏ nhất, khoảng $6{,}5\cdot10^4$ task vẫn chỉ tốn chi phí tạo task nhỏ so với 1~giây sắp xếp. Cutoff chỉ trở nên quan trọng khi $n$ nhỏ hơn nhiều hoặc $p$ lớn hơn nhiều, điều nhóm chưa đo. Số liệu S3 nhất quán với S1: cùng cấu hình cutoff 16384 cho 1028~ms ở S3 và 1002~ms ở S1, lệch 2,6\%.
+Ba giá trị cutoff cho thời gian rất gần nhau: 1016~ms (1024), 1028~ms (16384) và 987~ms (262144) (Bảng~\ref{tab:cutoff}). Cutoff 262144 nhanh nhất nhưng chỉ hơn hai giá trị còn lại 3-4\%, trong khi $\mathit{IQR}$ của chúng là 19-45~ms, tức cùng bậc với chênh lệch. Vì vậy với $n = 5\cdot10^7$ và $p = 16$, \textbf{cutoff trong khoảng $[2^{10}, 2^{18}]$ hầu như không ảnh hưởng tới thời gian}. Lý do: đệ quy chia đôi tới khi đoạn không quá cutoff, nên ngay cả với cutoff lớn nhất vẫn có $2^8 = 256$ đoạn lá, gấp 16 lần số luồng, đủ để chia đều; còn với cutoff nhỏ nhất, khoảng $6{,}5\cdot10^4$ task vẫn chỉ tốn chi phí tạo task nhỏ so với 1~giây sắp xếp. Cutoff chỉ trở nên quan trọng khi $n$ nhỏ hơn nhiều hoặc $p$ lớn hơn nhiều, điều nhóm chưa đo. Số liệu S3 nhất quán với S1: cùng cấu hình cutoff 16384 cho 1028~ms ở S3 và 1002~ms ở S1, lệch 2,6\%.
 
 \paragraph{Bộ nhớ phụ.} Merge sort dùng đúng một buffer $n$ phần tử \texttt{int32\_t}, tức $4n$ byte: 200~MB khi $n = 5\cdot10^7$, bằng kích thước mảng vào, không phụ thuộc cutoff và số luồng (mục~\ref{sec:merge-sort}). \texttt{std::sort} không cần bộ nhớ phụ đáng kể; đây là cái giá của tính ổn định và khả năng song song hóa.
 
-\subsection{Tỉ lệ tuần tự thực nghiệm Karp--Flatt}
+\subsection{Tỉ lệ tuần tự thực nghiệm Karp-Flatt}
 \label{ssec:karpflatt}
 
 \begin{table}[h]
 \centering
-\caption[Tỉ lệ tuần tự thực nghiệm Karp--Flatt $f(p)$ (lượt D2, M2, S2)]{Tỉ lệ tuần tự thực nghiệm $f(p)$ theo công thức~\eqref{eq:karpflatt} (lượt D2, M2, S2)}
+\caption[Tỉ lệ tuần tự thực nghiệm Karp-Flatt $f(p)$ (lượt D2, M2, S2)]{Tỉ lệ tuần tự thực nghiệm $f(p)$ theo công thức~\eqref{eq:karpflatt} (lượt D2, M2, S2)}
 \label{tab:karpflatt}
 \small
 \bang{tab_karp_flatt}
@@ -558,10 +558,10 @@ Ba giá trị cutoff cho thời gian rất gần nhau: 1016~ms (1024), 1028~ms (
 
 Bảng~\ref{tab:karpflatt} cho thấy bốn kiểu mất mát khác nhau.
 \begin{itemize}
-  \item \textbf{v1 trên nearly\_sorted: $f = 0{,}49$--$0{,}57$, gần như không đổi.} Lý thuyết cho $f = 1/2$: toàn bộ mảng $B$, tức một nửa số phần tử, do một luồng trộn. Thay $f = 1/2$ vào luật Amdahl~\eqref{eq:amdahl} được đúng $2p/(p+1)$, cận đã tìm ra bằng cách khác ở mục~\ref{subsec:merge-canbang}. Lệch tải của v1 vì vậy tương đương một phần tuần tự chiếm một nửa chương trình.
-  \item \textbf{v2 trên random: $f = 0{,}03$--$0{,}08$.} Rất nhỏ, phù hợp với việc v2 không có phần tuần tự.
-  \item \textbf{v2 trên nearly\_sorted và dup\_heavy: $f = 0{,}28$--$0{,}41$,} dù thuật toán cũng là v2 đó. Phần này không phải mã tuần tự mà là băng thông bộ nhớ: tài nguyên dùng chung không tăng theo $p$ có tác dụng giống một phần tuần tự. Riêng ở $p = 2$, băng thông chưa bão hòa và $f = 0{,}41$ trên nearly\_sorted chủ yếu do hai nửa công việc không tốn thời gian như nhau (mục~\ref{ssec:canbang}).
-  \item \textbf{Tích vô hướng: $f$ tăng từ 0,01--0,04 ($p \le 4$) lên 0,13--0,22 ($p \ge 8$),} dấu hiệu của băng thông bắt đầu bão hòa giữa $p = 4$ và $p = 8$. Merge sort thì ngược lại: $f$ giảm từ 0,21--0,31 ở $p = 4$ xuống 0,08--0,15 ở $p = 32$, nên vẫn còn tăng tốc được.
+  \item \textbf{v1 trên nearly\_sorted: $f = 0{,}49$-$0{,}57$, gần như không đổi.} Lý thuyết cho $f = 1/2$: toàn bộ mảng $B$, tức một nửa số phần tử, do một luồng trộn. Thay $f = 1/2$ vào luật Amdahl~\eqref{eq:amdahl} được đúng $2p/(p+1)$, cận đã tìm ra bằng cách khác ở mục~\ref{subsec:merge-canbang}. Lệch tải của v1 vì vậy tương đương một phần tuần tự chiếm một nửa chương trình.
+  \item \textbf{v2 trên random: $f = 0{,}03$-$0{,}08$.} Rất nhỏ, phù hợp với việc v2 không có phần tuần tự.
+  \item \textbf{v2 trên nearly\_sorted và dup\_heavy: $f = 0{,}28$-$0{,}41$,} dù thuật toán cũng là v2 đó. Phần này không phải mã tuần tự mà là băng thông bộ nhớ: tài nguyên dùng chung không tăng theo $p$ có tác dụng giống một phần tuần tự. Riêng ở $p = 2$, băng thông chưa bão hòa và $f = 0{,}41$ trên nearly\_sorted chủ yếu do hai nửa công việc không tốn thời gian như nhau (mục~\ref{ssec:canbang}).
+  \item \textbf{Tích vô hướng: $f$ tăng từ 0,01-0,04 ($p \le 4$) lên 0,13-0,22 ($p \ge 8$),} dấu hiệu của băng thông bắt đầu bão hòa giữa $p = 4$ và $p = 8$. Merge sort thì ngược lại: $f$ giảm từ 0,21-0,31 ở $p = 4$ xuống 0,08-0,15 ở $p = 32$, nên vẫn còn tăng tốc được.
 \end{itemize}
 Các con số trên chỉ xét thời gian thuật toán. Nếu tính cả chương trình, việc sinh và sắp xếp dữ liệu vào chạy tuần tự: với merge trên random, $t_{init} \approx 12{,}9$~s so với $T_{seq} = 0{,}546$~s, tức $f \approx 0{,}96$, và theo luật Amdahl cả chương trình không thể nhanh hơn 1,04 lần.
 
@@ -575,7 +575,7 @@ Các con số trên chỉ xét thời gian thuật toán. Nếu tính cả chư�
 \label{fig:merge-boxplot}
 \end{figure}
 
-\texttt{check\_report.txt} ghi 51 cấu hình có $\tilde t \ge 1$~ms và $\mathit{IQR}/\tilde t > 10\%$ trong tổng số 157 (55 nếu tính cả các cấu hình ngắn hơn 1~ms), trong đó 29 cấu hình ở $p = 16 = L$. Lớn nhất là v2 trên random $n = m = 10^5$, $p = 16$ (241\%) và \texttt{reduction} với $n = 10^6$, $p = 16$ (114\%), đều là phép đo ngắn dưới vài mili giây. Bốn cảnh báo ``thời gian bị chặn dưới'' cũng đều thuộc lượt M1 ở $p = 16$ với $n$ nhỏ. Ở lượt M2, trung vị của $\mathit{IQR}/\tilde t$ theo $p$ chỉ 5--9\%, trừ $p = 4$ (16\%).
+\texttt{check\_report.txt} ghi 51 cấu hình có $\tilde t \ge 1$~ms và $\mathit{IQR}/\tilde t > 10\%$ trong tổng số 157 (55 nếu tính cả các cấu hình ngắn hơn 1~ms), trong đó 29 cấu hình ở $p = 16 = L$. Lớn nhất là v2 trên random $n = m = 10^5$, $p = 16$ (241\%) và \texttt{reduction} với $n = 10^6$, $p = 16$ (114\%), đều là phép đo ngắn dưới vài mili giây. Bốn cảnh báo ``thời gian bị chặn dưới'' cũng đều thuộc lượt M1 ở $p = 16$ với $n$ nhỏ. Ở lượt M2, trung vị của $\mathit{IQR}/\tilde t$ theo $p$ chỉ 5-9\%, trừ $p = 4$ (16\%).
 
 Dao động ở $p = 16$ có một phần \textbf{không ngẫu nhiên}. Trong 57 cấu hình ở $p = 16$, có 11 cấu hình mà 5 lần đo giảm dần liên tục từ lần 1 tới lần 5 và không có cấu hình nào tăng dần; nếu thứ tự các lần đo là ngẫu nhiên thì trung bình chỉ khoảng 0,5 cấu hình như vậy ($57/5!$). Rõ nhất là merge trên random với $n = m = 5\cdot10^7$: v2 cho 91,0; 71,9; 66,7; 50,9; 39,4~ms, v1 cũng giảm từ 92,3 xuống 42,5~ms, và lượt M1 đo riêng cho cùng xu hướng. Ở $p = 2, 4, 8$ không có cấu hình nào như vậy trong 36 cấu hình. Điều này cho thấy một lần khởi động là chưa đủ để đạt trạng thái ổn định khi dùng hết $L$ luồng; nhóm chưa xác định được nguyên nhân. Vì vậy trung vị ở $p = 16$ trên random là giá trị giữa của một dãy đang giảm, không phải giá trị ổn định, và cần đo lại với nhiều lần khởi động hơn.
 
@@ -585,10 +585,10 @@ Phần dao động còn lại có thể giải thích như sau: khi chương tr�
 \label{ssec:tomtat}
 
 \begin{itemize}
-  \item \textbf{RQ1.} Merge Path nhanh hơn v1 khoảng 1,2--1,4 lần trên nearly\_sorted với $p \ge 4$; v1 bị chặn bởi cận $2p/(p+1)$ với $\lambda_e = (p+1)/2$ đúng như lý thuyết. Trên random và dup\_heavy hai bản ngang nhau (tỉ số 0,88--1,20 ở lượt M2, $n = m = 5\cdot10^7$).
+  \item \textbf{RQ1.} Merge Path nhanh hơn v1 khoảng 1,2-1,4 lần trên nearly\_sorted với $p \ge 4$; v1 bị chặn bởi cận $2p/(p+1)$ với $\lambda_e = (p+1)/2$ đúng như lý thuyết. Trên random và dup\_heavy hai bản ngang nhau (tỉ số 0,88-1,20 ở lượt M2, $n = m = 5\cdot10^7$).
   \item \textbf{RQ2.} Với $p = 16$, song song hóa có lợi ở mọi phân phối từ $n = m = 10^7$. Ở $5\cdot10^7$, speedup của v2 đạt 9,32 trên random (lượt M1; lượt M2 cho 8,18) nhưng chỉ 2,36 trên nearly\_sorted và 2,72 trên dup\_heavy; efficiency tại $p = P = 8$ là 0,85 với random.
-  \item \textbf{RQ3.} Merge trên nearly\_sorted và dup\_heavy bị giới hạn bởi băng thông bộ nhớ (đứng ở 25--27~GB/s từ $p = 8$); trên random bị giới hạn bởi dự đoán rẽ nhánh trong từng lõi và còn mở rộng được.
+  \item \textbf{RQ3.} Merge trên nearly\_sorted và dup\_heavy bị giới hạn bởi băng thông bộ nhớ (đứng ở 25-27~GB/s từ $p = 8$); trên random bị giới hạn bởi dự đoán rẽ nhánh trong từng lõi và còn mở rộng được.
   \item \textbf{RQ4.} Cutoff từ 1024 tới 262144 cho thời gian chênh nhau không quá 4\%, trong phạm vi dao động đo; bộ nhớ phụ là $4n$ byte (200~MB với $n = 5\cdot10^7$). Merge sort song song nhanh hơn \texttt{std::sort} 5,4 lần với 16 luồng.
-  \item \textbf{Chi phí phụ.} Chi phí đồng bộ của merge dưới 1,5\% thời gian với $p \le 8$, 2--14\% ở $p = 16$ và 10--28\% ở $p = 32$. Phần mất mát lớn nhất là lệch tải (v1, nearly\_sorted) và tranh băng thông (v2 trên nearly\_sorted, cả hai bản trên dup\_heavy).
+  \item \textbf{Chi phí phụ.} Chi phí đồng bộ của merge dưới 1,5\% thời gian với $p \le 8$, 2-14\% ở $p = 16$ và 10-28\% ở $p = 32$. Phần mất mát lớn nhất là lệch tải (v1, nearly\_sorted) và tranh băng thông (v2 trên nearly\_sorted, cả hai bản trên dup\_heavy).
   \item Chi phí phân hoạch của cả hai bản dưới 0,4\% thời gian thuật toán; mọi 785 lần đo đều cho kết quả đúng.
 \end{itemize}

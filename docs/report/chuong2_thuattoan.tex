@@ -129,7 +129,7 @@ và khi $a_t = n$ (hết $A$) thì $b_t = m$. Luồng $t$ trộn $A[a_t..a_{t+1}
 vị trí $a_t + b_t$ (Thuật toán~\ref{alg:merge-v1}).
 
 \begin{algorithm}[h]
-\caption{v1 -- chia đều $A$ (\texttt{merge\_par\_naive})}
+\caption{v1 - chia đều $A$ (\texttt{merge\_par\_naive})}
 \label{alg:merge-v1}
 \begin{algorithmic}[1]
 \Require $A$ độ dài $n$, $B$ độ dài $m$ đã sắp; số luồng $p$
@@ -265,7 +265,7 @@ $[2, 5]$; $\mathit{mid} = 3$: $A_3 = 7 \le B_2 = 6$ sai, $\mathit{hi} = 3$; $\ma
 đúng 3 phần tử, so với $4, 4, 1$ của v1 trên cùng dữ liệu.
 
 \begin{algorithm}[h]
-\caption{v2 -- Merge Path (\texttt{merge\_par\_path})}
+\caption{v2 - Merge Path (\texttt{merge\_par\_path})}
 \label{alg:merge-v2}
 \begin{algorithmic}[1]
 \Require $A$ độ dài $n$, $B$ độ dài $m$ đã sắp; số luồng $p$
@@ -359,7 +359,7 @@ không phải đo thời gian; số liệu thời gian từng luồng ở mục~
 \toprule
 Thuật toán & Tìm điểm cắt (mỗi luồng) & Trộn (luồng nặng nhất) & Bộ nhớ phụ \\
 \midrule
-\texttt{merge\_seq} & -- & $\Theta(N)$ & $O(1)$ \\
+\texttt{merge\_seq} & - & $\Theta(N)$ & $O(1)$ \\
 v1 \texttt{merge\_par\_naive} & $O(\log m)$ & $O(n/p + m)$ xấu nhất & $O(p)$ \\
 v2 \texttt{merge\_par\_path} & $O(\log \min(n, m))$ & $\lceil N/p \rceil$ phần tử, $O(N/p)$ & $O(p)$ \\
 \bottomrule
@@ -372,7 +372,7 @@ Bộ nhớ phụ $O(p)$ chỉ gồm các điểm cắt và mảng thống kê; k
 cắt xong là trộn ngay), nên \texttt{t\_partition\_ms} và \texttt{t\_merge\_ms} được lấy là \emph{giá trị lớn nhất} theo các
 luồng. v1 và v2 đo theo đúng cùng một cách để so sánh công bằng.
 
-\paragraph{Work--span.} Với v2, tổng công việc là $T_1 = \Theta(N + p\log\min(n, m))$: phần thêm so với bản tuần tự chỉ là
+\paragraph{Work-span.} Với v2, tổng công việc là $T_1 = \Theta(N + p\log\min(n, m))$: phần thêm so với bản tuần tự chỉ là
 $2p$ lần tìm nhị phân, nên v2 tối ưu về công việc khi $p = O(N/\log N)$. Nếu chia mịn tới mức mỗi đoạn dài $\Theta(\log N)$
 phần tử thì đường găng là $T_\infty = \Theta(\log N)$ và độ song song $T_1/T_\infty = \Theta(N/\log N)$. Vì vậy với
 $N = 10^8$ và $p \le 32$, thuật toán không phải là chỗ giới hạn tăng tốc của v2; giới hạn nằm ở phần cứng
@@ -464,7 +464,7 @@ giải phóng.
         $n$ phần tử, cộng $O(32\,n)$ cho insertion sort ở lá). Với $p$ luồng, mỗi mức đều chia được thành $\ge p$ mẩu việc
         (mức trên nhờ \texttt{merge\_tasks}, mức dưới nhờ số nút), nên thời gian lý tưởng là $O\big((n \log n)/p\big)$ cộng
         chi phí tạo task và $O(\log n)$ lần \texttt{co\_rank} trên mỗi nhánh.
-  \item \textbf{Work--span}: chỉ đếm số phần tử được trộn, $T_1 \approx n\log_2(n/32)$. Khi $p$ là lũy thừa của 2 và
+  \item \textbf{Work-span}: chỉ đếm số phần tử được trộn, $T_1 \approx n\log_2(n/32)$. Khi $p$ là lũy thừa của 2 và
         $n \gg p \cdot \texttt{cutoff}$, ở mức $\ell = 0, \dots, \log_2 p$ mỗi nút trộn $n/2^\ell$ phần tử bằng $p/2^\ell$
         task, nên mỗi mức góp $n/p$ vào đường găng; các mức dưới trộn tuần tự góp $n/(2p) + n/(4p) + \dots < n/p$. Vậy
         \begin{equation}
