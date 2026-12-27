@@ -51,17 +51,78 @@ D1, D2 (tích vô hướng) dùng cùng máy và cùng quy trình.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Dữ liệu random: v1 và Merge Path tăng tốc như nhau}
-\centering
-\hinh[0.7\linewidth]{merge_speedup_random.png}
+% ---- Mỗi câu hỏi nghiên cứu một (hoặc hai) slide, tiêu đề là câu trả lời. Bảng *_slide do tables.py sinh. ----
+
+\begin{frame}{RQ1: Merge Path chỉ nhanh hơn v1 khi v1 bị lệch tải}
+\centering\small
+Tỉ số thời gian v1 / Merge Path, $n = m = 5\cdot10^7$ \quad ($> 1$: Merge Path nhanh hơn)
+
+\vspace{0.4em}
+\input{../../results/tables/tab_v1_vs_v2}
+
+\vspace{0.8em}
+\raggedright
+\begin{itemize}
+  \item \texttt{random}, \texttt{dup\_heavy}: tỉ số 0,88--1,20, \alert{hai bản ngang nhau} (trong phạm vi dao động đo):
+        chia đều $A$ thì phần $B$ của mỗi luồng cũng gần đều
+  \item \texttt{nearly\_sorted}, $p \ge 4$: Merge Path nhanh hơn \alert{1,29--1,41 lần}
+  \item Tìm điểm cắt bằng \texttt{co\_rank} tốn dưới 0,4\% thời gian
+\end{itemize}
 \end{frame}
 
-\begin{frame}{v1 dồn 53\% phần tử vào một luồng, Merge Path chia đều}
-\centering
-\hinh[0.7\linewidth]{merge_loadbalance_nearly_sorted.png}
+\begin{frame}{RQ1 -- nguyên nhân: v1 dồn 53\% phần tử vào một luồng}
+\centering\small
+\texttt{nearly\_sorted}, $p = 16$: v1 có $\lambda_e = 8{,}5$ (một luồng nhận $8{,}5/16 \approx 53\%$ phần tử), Merge Path luôn có $\lambda_e = 1$
+
+\vspace{0.4em}
+\hinh[0.85\linewidth]{merge_loadbalance_nearly_sorted.png}
 \end{frame}
 
-\begin{frame}{Merge Path bỏ được lệch tải nhưng chạm giới hạn băng thông}
+\begin{frame}{RQ2: Speedup phụ thuộc mạnh vào phân phối dữ liệu}
+\begin{columns}[T]
+\begin{column}{0.49\linewidth}
+\centering
+\hinh[\linewidth]{merge_speedup_random.png}
+\end{column}
+\begin{column}{0.49\linewidth}
+\centering
+\hinh[\linewidth]{merge_speedup_nearly_sorted.png}
+\end{column}
+\end{columns}
+\small
+\begin{itemize}
+  \item \textbf{Theo số luồng} ($n = m = 5\cdot10^7$, Merge Path): \texttt{random} đạt 6,8 ở $p = 8$ ($E = 0{,}85$) và
+        \alert{8,2--9,3} từ $p = 16$; \texttt{nearly\_sorted}, \texttt{dup\_heavy} chỉ \alert{2,4--2,8}
+  \item \textbf{Theo kích thước} ($p = 16$): có lợi ở mọi phân phối từ $n = m = 10^7$; ở $10^5$ Merge Path còn chậm hơn
+        bản tuần tự vì chi phí tạo luồng lớn hơn công việc
+\end{itemize}
+\end{frame}
+
+\begin{frame}{RQ3: nearly\_sorted, dup\_heavy bị RAM chặn; random thì không}
+\begin{columns}[T]
+\begin{column}{0.40\linewidth}
+\centering
+\hinh[\linewidth]{merge_bandwidth_nearly_sorted.png}
+\end{column}
+\begin{column}{0.58\linewidth}
+\small
+\begin{itemize}
+  \item Lý thuyết $B_{peak} = 89{,}6$~GB/s; thực tế tối đa đo bằng tích vô hướng: 50,7~GB/s
+  \item \texttt{nearly\_sorted}: đứng ở 25--26~GB/s từ $p = 8$ (khoảng 39~GB/s nếu tính cả write-allocate)
+  \item \texttt{random}: tối đa 13,7~GB/s, \alert{chưa chạm trần}; giới hạn bởi rẽ nhánh sai trong từng lõi
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.3em}
+\centering\scriptsize
+Trần speedup do băng thông: $S_{mem} = T_{seq} / T_{mem}$, với $T_{mem} = Q / 50{,}7$~GB/s
+
+\vspace{0.2em}
+\input{../../results/tables/tab_mem_bound}
+\end{frame}
+
+\begin{frame}{RQ1, RQ3: Hết lệch tải thì chạm trần băng thông}
 \centering\small
 Phân rã $p\,T_p$ (\%), $n = m = 5\cdot10^7$
 
@@ -75,24 +136,20 @@ Phân rã $p\,T_p$ (\%), $n = m = 5\cdot10^7$
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Merge sort: cutoff 1024--262144 chênh nhau không quá 4\%}
-\centering
-\hinh[0.7\linewidth]{sort_cutoff_random.png}
-\end{frame}
-
-\begin{frame}{Băng thông bộ nhớ (RQ3)}
+\begin{frame}{RQ4: Cutoff ít ảnh hưởng; merge sort nhanh hơn std::sort 5,4 lần}
 \begin{columns}[T]
 \begin{column}{0.52\linewidth}
 \centering
-\hinh[\linewidth]{merge_bandwidth_nearly_sorted.png}
+\hinh[\linewidth]{sort_cutoff_random.png}
 \end{column}
 \begin{column}{0.46\linewidth}
 \small
 \begin{itemize}
-  \item Lý thuyết: $B_{peak} = 89{,}6$~GB/s (DDR5-5600, giả định 2 kênh)
-  \item Tích vô hướng: 50,7~GB/s ($\approx 57\%$), dừng từ $p = 8$
-  \item Merge v2, nearly\_sorted: đứng ở 25--26~GB/s từ $p = 8$; tính cả write-allocate $\approx 39$~GB/s
-  \item Random: tối đa 13,7~GB/s, chưa chạm trần; giới hạn bởi rẽ nhánh sai
+  \item Cutoff 1024 / 16\,384 / 262\,144: 1016 / 1028 / 987~ms, \alert{chênh nhau không quá 4\%}; mặc định $2^{14}$ hợp lý
+  \item Cutoff nhỏ: tốn chi phí tạo task; lớn: khó chia đều cho $p$ luồng
+  \item $n = 5\cdot10^7$, \texttt{random}, $p = 16$ (lượt S1): 1002~ms, so với \texttt{std::sort} 5430~ms
+        (\alert{5,4 lần}) và merge sort tuần tự 6684~ms (6,7 lần)
+  \item Bộ nhớ phụ $4n$ byte (200~MB với $n = 5\cdot10^7$), cấp phát một lần
 \end{itemize}
 \end{column}
 \end{columns}
