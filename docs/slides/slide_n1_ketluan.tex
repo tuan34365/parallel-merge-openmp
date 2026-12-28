@@ -25,7 +25,7 @@ Song song hóa chỉ mở rộng tốt khi mỗi byte đọc vào đi kèm đủ
 \textbf{Hạn chế}
 \begin{itemize}
   \item Một máy đo, trong WSL2
-  \item Không ghim luồng; $p = 16$ dao động mạnh
+  \item $p = 16$ cần nhiều lần khởi động hơn; ghim luồng không giúp
   \item Băng thông là cận dưới, không đo bằng bộ đếm phần cứng
   \item Cutoff chỉ thử 3 giá trị
 \end{itemize}
@@ -33,7 +33,7 @@ Song song hóa chỉ mở rộng tốt khi mỗi byte đọc vào đi kèm đủ
 \begin{column}{0.54\linewidth}
 \textbf{Hướng phát triển}
 \begin{itemize}
-  \item Đo trên máy nhiều kênh bộ nhớ, ghim luồng
+  \item Đo trên máy nhiều kênh bộ nhớ
   \item Giảm lưu lượng bộ nhớ: non-temporal store, \texttt{float}
   \item GPU (CUDA): Merge Path tự tìm điểm cắt, không cần đồng bộ
   \item MPI: \texttt{MPI\_Allreduce} cho tích vô hướng, trộn trên dữ liệu phân tán

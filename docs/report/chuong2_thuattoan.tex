@@ -359,7 +359,7 @@ không phải đo thời gian; số liệu thời gian từng luồng ở mục~
 \toprule
 Thuật toán & Tìm điểm cắt (mỗi luồng) & Trộn (luồng nặng nhất) & Bộ nhớ phụ \\
 \midrule
-\texttt{merge\_seq} & - & $\Theta(N)$ & $O(1)$ \\
+\texttt{merge\_seq} & không có & $\Theta(N)$ & $O(1)$ \\
 v1 \texttt{merge\_par\_naive} & $O(\log m)$ & $O(n/p + m)$ xấu nhất & $O(p)$ \\
 v2 \texttt{merge\_par\_path} & $O(\log \min(n, m))$ & $\lceil N/p \rceil$ phần tử, $O(N/p)$ & $O(p)$ \\
 \bottomrule
