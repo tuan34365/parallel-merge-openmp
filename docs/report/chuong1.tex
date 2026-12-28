@@ -62,7 +62,7 @@ Phân hoạch & Phân rã miền dữ liệu: mỗi chỉ số $i$ là một tá
 Truyền thông & Các tác vụ nhân không trao đổi dữ liệu. Truyền thông chỉ có ở bước cộng gộp: một phép thu gọn
             (\emph{reduction}) toàn cục, theo sơ đồ cây cần $\lceil \log_2 n \rceil$ bước. Nếu mọi tác vụ cộng thẳng vào
             một biến chung thì có tranh chấp dữ liệu (\emph{race condition}). \\
-Gộp & Gom $n$ tác vụ (cỡ $10^6$-$10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
+Gộp & Gom $n$ tác vụ (cỡ $10^6$ tới $10^8$) thành $p$ khối liền nhau, khối $t$ gồm các chỉ số trong
          $\bigl[\lfloor tn/p \rfloor,\ \lfloor (t+1)n/p \rfloor\bigr)$. Mỗi khối cộng vào một tổng cục bộ; phép thu gọn
          toàn cục chỉ còn cộng $p$ tổng thay vì $n$ tích. \\
 Ánh xạ & Gán tĩnh khối $t$ cho luồng $t$ (\texttt{schedule(static)}): mọi phần tử có chi phí như nhau nên không cần
@@ -259,14 +259,15 @@ nhớ. Đây chính là hệ quả của cường độ tính toán thấp~\eqre
 $B_{peak} = 89{,}6$~GB/s của RAM (giả định hai kênh, mục~\ref{ssec:chiso}), mức đạt được khoảng 57\%; phần chênh lệch
 là bình thường vì băng thông lý thuyết không tính độ trễ truy cập và chi phí của bộ điều khiển bộ nhớ. Nói theo mô hình
 Roofline~\cite{williams2009} (mục~\ref{ssec:mohinh}), với $I = 0{,}125$ FLOP/byte thì trần do bộ nhớ là
-$I \cdot B_{peak} = 0{,}125 \times 89{,}6 = 11{,}2$~GFLOP/s; bản tuần tự đạt $2n/\tilde t_{seq} \approx 1{,}5$~GFLOP/s và
-\texttt{reduction} với 8 luồng đạt khoảng 6,3~GFLOP/s. Tỉ lệ tuần tự Karp-Flatt của \texttt{reduction}
+$I \cdot B$: 11,2~GFLOP/s nếu lấy $B_{peak}$, và 6,3~GFLOP/s nếu lấy băng thông đạt được 50,7~GB/s như mục~\ref{ssec:mohinh}.
+Bản tuần tự đạt $2n/\tilde t_{seq} \approx 1{,}5$~GFLOP/s, còn \texttt{reduction} với 8 luồng đạt 6,3~GFLOP/s, tức nằm
+đúng trên trần thực tế; điều này đúng theo cách chọn $B$, nên nó chỉ minh họa mô hình chứ không phải một phép kiểm tra độc lập. Tỉ lệ tuần tự Karp-Flatt của \texttt{reduction}
 (Bảng~\ref{tab:karpflatt}) cho cùng kết luận: gần 0 tới $p = 4$ rồi tăng lên 0,13-0,22 từ $p = 8$, tức phần mất mát
 lớn dần theo $p$ chứ không phải do một đoạn mã tuần tự cố định. Ở $n = 10^6$
 ($p = 16$), \texttt{reduction} chỉ mất 1,11~ms so với 1,29~ms của bản tuần tự (Bảng~\ref{tab:dot-d1}): chi phí đánh
 thức 16 luồng và rào chắn cuối vùng song song đã cùng bậc với khối lượng tính, nên song song hóa gần như không có lợi.
 
-\paragraph{False sharing làm chậm tới 8 lần.}
+\paragraph{False sharing làm chậm tới 8,4 lần.}
 Tỉ số thời gian \texttt{partial}/\texttt{partial\_pad} đo trực tiếp chi phí của false sharing, vì hai bản chỉ khác
 nhau ở vị trí các ô tổng trong bộ nhớ. Với $n = 10^8$, tỉ số này là 0,97 tại $p = 1$ (không có luồng nào khác để
 tranh dòng cache), rồi tăng lên 2,4 ($p = 2$), 5,7 ($p = 4$), 8,4 ($p = 8$), 8,2 ($p = 16$) và giảm còn 5,0 tại

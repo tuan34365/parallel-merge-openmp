@@ -65,7 +65,7 @@ Tỉ số thời gian v1 / Merge Path, $n = m = 5\cdot10^7$ \quad ($> 1$: Merge 
 \begin{itemize}
   \item \texttt{random}, \texttt{dup\_heavy}: tỉ số 0,88--1,20, \alert{hai bản ngang nhau} (trong phạm vi dao động đo):
         chia đều $A$ thì phần $B$ của mỗi luồng cũng gần đều
-  \item \texttt{nearly\_sorted}, $p \ge 4$: Merge Path nhanh hơn \alert{1,29--1,41 lần}
+  \item \texttt{nearly\_sorted}, $p \ge 4$: Merge Path nhanh hơn \alert{1,29--1,41 lần} (lần chạy M2 đầu: 1,21--1,42)
   \item Tìm điểm cắt bằng \texttt{co\_rank} tốn dưới 0,4\% thời gian
 \end{itemize}
 \end{frame}
@@ -92,9 +92,9 @@ Tỉ số thời gian v1 / Merge Path, $n = m = 5\cdot10^7$ \quad ($> 1$: Merge 
 \small
 \begin{itemize}
   \item \textbf{Theo số luồng} ($n = m = 5\cdot10^7$, Merge Path): \texttt{random} đạt 6,8 ở $p = 8$ ($E = 0{,}85$) và
-        \alert{8,2--9,3} từ $p = 16$; \texttt{nearly\_sorted}, \texttt{dup\_heavy} chỉ \alert{2,4--2,8}
+        \alert{8,2--9,0} ở $p = 16, 32$ (đo lại với 5 lần khởi động: 7,7 ở $p = 16$); \texttt{nearly\_sorted}, \texttt{dup\_heavy} chỉ \alert{2,4--2,8}
   \item \textbf{Theo kích thước} ($p = 16$): có lợi ở mọi phân phối từ $n = m = 10^7$; ở $10^5$ Merge Path còn chậm hơn
-        bản tuần tự vì chi phí tạo luồng lớn hơn công việc
+        bản tuần tự vì chi phí đánh thức luồng và rào chắn lớn hơn công việc
 \end{itemize}
 \end{frame}
 

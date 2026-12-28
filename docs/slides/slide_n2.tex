@@ -152,7 +152,7 @@
 \begin{block}{Trộn song song ở $\approx \log_2 p$ mức trên}
 \begin{itemize}
   \item \texttt{merge\_tasks}: mỗi task tự tính \texttt{co\_rank} hai đầu đoạn của mình
-  \item Trộn tuần tự ở gốc: tăng tốc tối đa chỉ \alert{$\approx \log_2(n/32)/2 \approx 9$} với $n = 10^7$
+  \item Nếu trộn tuần tự ở gốc: tăng tốc tối đa chỉ \alert{$\approx \log_2(n/32)/2 \approx 9$} với $n = 10^7$
   \item Không gọi \texttt{merge\_par\_path} trong task: sẽ thành song song lồng nhau
 \end{itemize}
 \end{block}
